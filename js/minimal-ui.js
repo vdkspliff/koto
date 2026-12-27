@@ -124,7 +124,7 @@ export function updateMinimalHome() {
       const streakDays = calculateStreak(history || {});
       if (todayReviewedEl) todayReviewedEl.textContent = String(reviewedToday);
       if (streakEl) streakEl.textContent = `${streakDays} ${streakDays === 1 ? 'day' : 'days'}`;
-    }).catch(() => {});
+    }).catch(() => { });
   }
 
   const totalCards = cardState.allCards.filter(c => !c.deleted).length;

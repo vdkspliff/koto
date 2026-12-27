@@ -51,9 +51,15 @@ await test('Again repeats the updated schedule and supports consecutive undo', a
   await seed(1);
   study.startStudySession(false, state.allCards);
   await study.submitCardGrade(1); await sleep(220);
-  assert.equal(state.studySessionCards[1].fsrs_stats.lapses, 1);
+  // Failing a brand-new card moves it to Learning (state 1) without counting as a lapse
+  assert.equal(state.studySessionCards[1].fsrs_stats.state, 1);
+  assert.equal(state.studySessionCards[1].fsrs_stats.lapses, 0);
+  const firstReview = state.studySessionCards[1].fsrs_stats.last_review;
   await study.submitCardGrade(1); await sleep(220);
-  assert.equal((await db.getCards())[0].fsrs_stats.lapses, 2);
+  const secondStats = (await db.getCards())[0].fsrs_stats;
+  assert.equal(secondStats.state, 1);
+  assert.equal(secondStats.lapses, 0);
+  assert.ok(secondStats.last_review >= firstReview);
   await study.undoLastStudyCard();
   await study.undoLastStudyCard();
   assert.equal(state.currentCardIndex, 0);

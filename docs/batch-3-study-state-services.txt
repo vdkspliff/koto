@@ -1,0 +1,5198 @@
+========================================================================
+FILE: js/study.js
+========================================================================
+import { cardState, selectionState, studyState, gestureState } from "./state.js";
+import { dom, showToast, showModal, showPracticeModeModal, switchView } from "./ui.js";
+import { sanitizeHTML, shuffle, formatDeckSelectionLabel, limitText } from "./utils.js";
+import { Rating, calculateProjectedIntervals, getTargetRetention } from "../fsrs.js";
+import { PRACTICE_CONFIG, createPracticeSession, pickNextPracticeCard, processPracticeGrade, skipPracticeCard } from "./domain/practice.js";
+export { PRACTICE_CONFIG, createPracticeSession, pickNextPracticeCard, processPracticeGrade, skipPracticeCard } from "./domain/practice.js";
+import { gradeReview, undoReview } from "./services/reviews.js";
+import { loadCardsFromDB } from "./cards.js";
+import { recordDailyReview, filterCards, invalidateStatsCache } from "./dashboard.js";
+
+let onSyncRequest = () => {};
+export function onSyncNeeded(cb) { onSyncRequest = cb; }
+
+let currentSessionPool = [];
+let currentSessionIsForce = false;
+let isGradingInProgress = false;
+let studyUndoStack = [];
+let currentCardStartTime = 0;
+
+let practiceSession = null;
+export const isStudyBusy = () => isGradingInProgress;
+export const getPracticeSession = () => practiceSession;
+
+export function updatePracticeMasteryBadges(streak = 0, target = 3) {
+  const pills = [
+    document.getElementById("practice-mastery-pill-front") || dom.practiceMasteryPillFront,
+    document.getElementById("practice-mastery-pill-back") || dom.practiceMasteryPillBack
+  ].filter(Boolean);
+
+  if (pills.length === 0) return;
+
+  if (!currentSessionIsForce || !practiceSession || target <= 1) {
+    pills.forEach(p => p.classList.add("hidden"));
+    return;
+  }
+
+  const cappedStreak = Math.min(target, Math.max(0, streak));
+
+  pills.forEach(p => {
+    p.classList.remove("hidden");
+    p.classList.remove("streak-0", "streak-1", "streak-2", "streak-3");
+    p.classList.add(`streak-${cappedStreak}`);
+
+    let dots = "";
+    for (let i = 0; i < target; i++) {
+      dots += (i < cappedStreak ? "● " : "○ ");
+    }
+    const dotsEl = p.querySelector(".mastery-dots");
+    const labelEl = p.querySelector(".mastery-label");
+    if (dotsEl) dotsEl.textContent = dots.trim();
+    if (labelEl) {
+      labelEl.textContent = cappedStreak >= target
+        ? `${cappedStreak}/${target} Mastered`
+        : `${cappedStreak}/${target} Streak`;
+    }
+  });
+}
+
+function updateUndoButtonState() {
+  const undoBtn = document.getElementById("btn-undo-study") || dom.btnUndoStudy;
+  if (undoBtn) {
+    undoBtn.disabled = (studyUndoStack.length === 0);
+  }
+}
+
+export function startStudySession(force = false, customCards = null, sessionTitle = null, recordFSRS = null) {
+  if (isGradingInProgress) return;
+  // If starting an unscheduled practice session and user hasn't chosen FSRS mode yet, ask them first!
+  if (force && recordFSRS === null) {
+    showPracticeModeModal(
+      () => startStudySession(true, customCards, sessionTitle, false), // Practice Only
+      () => startStudySession(true, customCards, sessionTitle, true),  // Count towards FSRS
+      () => {} // Cancel
+    );
+    return;
+  }
+
+  let pool = [];
+  currentSessionIsForce = force;
+  studyUndoStack = [];
+  updateUndoButtonState();
+
+  if (customCards && Array.isArray(customCards)) {
+    pool = customCards.filter(c => !c.deleted);
+    currentSessionPool = [...pool];
+  } else if (force) {
+    pool = filterCards();
+    currentSessionPool = [...pool];
+  } else {
+    const due = cardState.dueCards || [];
+    if (due.length > 0) {
+      pool = [...due];
+      currentSessionPool = [...filterCards()]; // Fallback for restart
+    } else {
+      // If no cards are due, ask user before launching practice mode
+      const allInDeck = filterCards();
+      if (allInDeck.length > 0) {
+        if (recordFSRS === null) {
+          showPracticeModeModal(
+            () => startStudySession(true, customCards, sessionTitle, false),
+            () => startStudySession(true, customCards, sessionTitle, true),
+            () => {}
+          );
+          return;
+        }
+        pool = [...allInDeck];
+        currentSessionPool = [...pool];
+        currentSessionIsForce = true;
+      }
+    }
+  }
+
+  if (!pool || pool.length === 0) {
+    showToast("No flashcards found in this collection to study", "info");
+    return;
+  }
+
+  const cap = parseInt(localStorage.getItem("app-review-cap") ?? "10", 10);
+  if (cap > 0 && pool.length > cap) {
+    const originalCount = pool.length;
+    pool = pool.slice(0, cap);
+    showToast(`A ${cap}-card session. You can always do more later.`, "info");
+  }
+
+  const isFSRSEnabled = (recordFSRS !== null) ? recordFSRS : true;
+  const rawTitle = sessionTitle || formatDeckSelectionLabel(selectionState.selectedDeck);
+  const displayTitle = limitText(rawTitle, 24);
+  studyState.studySessionInfo = {
+    name: displayTitle,
+    fullName: rawTitle,
+    isForce: currentSessionIsForce,
+    recordFSRS: isFSRSEnabled,
+    count: pool.length
+  };
+
+  if (dom.studyDeckBadge) {
+    dom.studyDeckBadge.textContent = currentSessionIsForce ? `${displayTitle} (Practice)` : displayTitle;
+    dom.studyDeckBadge.title = currentSessionIsForce
+      ? (isFSRSEnabled
+          ? `${rawTitle} — Practice Mode (FSRS recorded)`
+          : `${rawTitle} — Practice Mode (FSRS untouched)`)
+      : rawTitle;
+  }
+
+  if (currentSessionIsForce) {
+    const shuffledPool = shuffle([...pool]);
+    practiceSession = createPracticeSession(shuffledPool, { ...PRACTICE_CONFIG, TARGET_STREAK: 1 });
+    const firstCard = pickNextPracticeCard(practiceSession);
+    practiceSession.currentCard = firstCard;
+    studyState.studySessionCards = firstCard ? [firstCard] : [];
+    studyState.currentCardIndex = 0;
+  } else {
+    practiceSession = null;
+    studyState.studySessionCards = shuffle([...pool]);
+    studyState.currentCardIndex = 0;
+  }
+
+  studyState.isFlipped = false;
+  document.querySelector('.card-front')?.setAttribute('aria-hidden', 'false');
+  document.querySelector('.card-back')?.setAttribute('aria-hidden', 'true');
+  dom.flashcard?.setAttribute('aria-label', 'Show answer');
+  gestureState.isSwipeActive = false;
+  gestureState.touchMoveX = 0;
+  gestureState.touchMoveY = 0;
+  isGradingInProgress = false;
+
+  if (dom.subviewDashboard) dom.subviewDashboard.classList.remove("active");
+  if (dom.subviewStudy) dom.subviewStudy.classList.add("active");
+  renderCurrentStudyCard();
+}
+
+export function restartStudySession() {
+  if (isGradingInProgress) return;
+  let pool = (currentSessionPool.length > 0 ? currentSessionPool : filterCards())
+    .map(card => cardState.allCards.find(current => current.id === card.id) || card).filter(card => !card.deleted);
+  const cap = Number.parseInt(localStorage.getItem("app-review-cap") ?? "10", 10);
+  if (cap > 0) pool = pool.slice(0, cap);
+  if (!pool || pool.length === 0) {
+    showToast("No cards available to review", "info");
+    exitStudySession();
+    return;
+  }
+  studyUndoStack = [];
+  updateUndoButtonState();
+
+  const isPracticeOnly = studyState.studySessionInfo && studyState.studySessionInfo.recordFSRS === false;
+
+  if (currentSessionIsForce) {
+    const shuffledPool = shuffle([...pool]);
+    practiceSession = createPracticeSession(shuffledPool, { ...PRACTICE_CONFIG, TARGET_STREAK: 1 });
+    const firstCard = pickNextPracticeCard(practiceSession);
+    practiceSession.currentCard = firstCard;
+    studyState.studySessionCards = firstCard ? [firstCard] : [];
+    studyState.currentCardIndex = 0;
+  } else {
+    practiceSession = null;
+    studyState.studySessionCards = shuffle([...pool]);
+    studyState.currentCardIndex = 0;
+  }
+
+  studyState.isFlipped = false;
+  document.querySelector('.card-front')?.setAttribute('aria-hidden', 'false');
+  document.querySelector('.card-back')?.setAttribute('aria-hidden', 'true');
+  dom.flashcard?.setAttribute('aria-label', 'Show answer');
+  gestureState.isSwipeActive = false;
+  gestureState.touchMoveX = 0;
+  gestureState.touchMoveY = 0;
+  isGradingInProgress = false;
+
+  if (dom.studyDeckBadge && studyState.studySessionInfo?.name) {
+    dom.studyDeckBadge.textContent = currentSessionIsForce
+      ? `${studyState.studySessionInfo.name} (Practice)`
+      : studyState.studySessionInfo.name;
+    dom.studyDeckBadge.title = currentSessionIsForce
+      ? (isPracticeOnly
+          ? `${studyState.studySessionInfo.fullName || studyState.studySessionInfo.name} — Practice Mode (FSRS untouched)`
+          : `${studyState.studySessionInfo.fullName || studyState.studySessionInfo.name} — Practice Mode (FSRS recorded)`)
+      : (studyState.studySessionInfo.fullName || studyState.studySessionInfo.name);
+  }
+
+  renderCurrentStudyCard();
+  showToast(`Restarted session (${pool.length} cards)`, "info");
+}
+
+function updateGradeButtonIntervals(card) {
+  if (!card) return;
+  const isPracticeOnly = studyState.studySessionInfo && studyState.studySessionInfo.recordFSRS === false;
+  const int1 = document.getElementById("grade-interval-1");
+  const int2 = document.getElementById("grade-interval-2");
+  const int3 = document.getElementById("grade-interval-3");
+  const int4 = document.getElementById("grade-interval-4");
+
+  if (currentSessionIsForce && practiceSession) {
+    const cardId = card.id || card._id;
+    const st = practiceSession.cardStates.get(cardId) || { streak: 0 };
+    const s = st.streak || 0;
+    const target = practiceSession.targetStreak || 3;
+
+    if (int1) int1.textContent = "Reset 0/3";
+    if (int2) int2.textContent = `${s}/${target} Repeat`;
+    if (int3) {
+      const nextS = s + 1;
+      int3.textContent = nextS >= target ? "Master 🎉" : `+1 (${nextS}/${target})`;
+    }
+    if (int4) {
+      const nextS = s + 2;
+      int4.textContent = nextS >= target ? "Master 🎉" : `+2 (${Math.min(target, nextS)}/${target})`;
+    }
+    return;
+  }
+
+  if (isPracticeOnly) {
+    if (int1) int1.textContent = "< 10m";
+    if (int2) int2.textContent = "Pass";
+    if (int3) int3.textContent = "Pass";
+    if (int4) int4.textContent = "Pass";
+    return;
+  }
+
+  const proj = calculateProjectedIntervals(card, Date.now(), getTargetRetention());
+  if (int1) int1.textContent = proj.again;
+  if (int2) int2.textContent = proj.hard;
+  if (int3) int3.textContent = proj.good;
+  if (int4) int4.textContent = proj.easy;
+}
+
+export function renderCurrentStudyCard() {
+  updateUndoButtonState();
+
+  let card = null;
+  if (currentSessionIsForce && practiceSession) {
+    if (!practiceSession.workingSet || practiceSession.workingSet.length === 0) {
+      finishStudySession();
+      return;
+    }
+    card = practiceSession.currentCard;
+    if (!card) {
+      card = pickNextPracticeCard(practiceSession);
+      practiceSession.currentCard = card;
+    }
+    if (!card) {
+      finishStudySession();
+      return;
+    }
+    studyState.studySessionCards = [card];
+    studyState.currentCardIndex = 0;
+  } else {
+    if (studyState.currentCardIndex >= studyState.studySessionCards.length) {
+      finishStudySession();
+      return;
+    }
+    card = studyState.studySessionCards[studyState.currentCardIndex];
+    if (!card) {
+      finishStudySession();
+      return;
+    }
+  }
+
+  studyState.isFlipped = false;
+  document.querySelector('.card-front')?.setAttribute('aria-hidden', 'false');
+  document.querySelector('.card-back')?.setAttribute('aria-hidden', 'true');
+  dom.flashcard?.setAttribute('aria-label', 'Show answer');
+  gestureState.isSwipeActive = false;
+  gestureState.touchMoveX = 0;
+  gestureState.touchMoveY = 0;
+  isGradingInProgress = false;
+  currentCardStartTime = Date.now();
+  const extraRatings = document.querySelector(".extra-ratings");
+  if (extraRatings) extraRatings.open = false;
+
+  if (currentSessionIsForce && practiceSession) {
+    const total = practiceSession.totalCards;
+    const graduated = practiceSession.graduatedCards.length;
+    const active = practiceSession.workingSet.length;
+    const target = practiceSession.targetStreak || 3;
+    const deferredCount = practiceSession.deferredQueue ? practiceSession.deferredQueue.length : 0;
+
+    if (dom.studyProgressText) {
+      const parkedText = deferredCount > 0 ? `, ${deferredCount} parked` : "";
+      dom.studyProgressText.textContent = `${graduated} of ${total} remembered`;
+    }
+
+    if (dom.studyProgressBar) {
+      const totalPoints = total * target;
+      let earnedPoints = graduated * target;
+      for (const c of practiceSession.workingSet) {
+        const cs = practiceSession.cardStates.get(c.id || c._id);
+        if (cs) earnedPoints += Math.min(target, cs.streak);
+      }
+      const pct = Math.min(100, Math.round((earnedPoints / Math.max(1, totalPoints)) * 100));
+      dom.studyProgressBar.style.width = `${pct}%`;
+    }
+
+    const st = practiceSession.cardStates.get(card.id || card._id);
+    updatePracticeMasteryBadges(st ? st.streak : 0, target);
+  } else {
+    if (dom.studyProgressText) {
+      dom.studyProgressText.textContent = `Card ${studyState.currentCardIndex + 1} of ${studyState.studySessionCards.length}`;
+    }
+
+    if (dom.studyProgressBar) {
+      const pct = ((studyState.currentCardIndex) / studyState.studySessionCards.length) * 100;
+      dom.studyProgressBar.style.width = `${pct}%`;
+    }
+
+    updatePracticeMasteryBadges(0);
+  }
+
+  if (dom.cardFrontContent) dom.cardFrontContent.innerHTML = renderCardContent(card.front, false);
+  if (dom.cardBackContent) dom.cardBackContent.innerHTML = renderCardContent(card.back, true);
+
+  if (dom.cardFrontSub && dom.cardBackSub) {
+    if (card.sub) {
+      dom.cardFrontSub.textContent = card.sub;
+      dom.cardFrontSub.classList.remove("hidden");
+      dom.cardBackSub.textContent = card.sub;
+      dom.cardBackSub.classList.remove("hidden");
+    } else {
+      dom.cardFrontSub.textContent = "";
+      dom.cardFrontSub.classList.add("hidden");
+      dom.cardBackSub.textContent = "";
+      dom.cardBackSub.classList.add("hidden");
+    }
+  }
+
+  if (dom.cardBackDescription && dom.cardBackDivider) {
+    if (card.description) {
+      dom.cardBackDescription.innerHTML = sanitizeHTML(card.description);
+      dom.cardBackDescription.classList.remove("hidden");
+      dom.cardBackDivider.classList.remove("hidden");
+    } else {
+      dom.cardBackDescription.innerHTML = "";
+      dom.cardBackDescription.classList.add("hidden");
+      dom.cardBackDivider.classList.add("hidden");
+    }
+  }
+
+  updateGradeButtonIntervals(card);
+
+  if (dom.flashcard) {
+    // Suppress CSS transition while resetting so the new card appears directly on the front face
+    // without visibly spinning/unfolding in reverse
+    dom.flashcard.style.transition = "none";
+    dom.flashcard.className = "flashcard";
+    dom.flashcard.style.transform = "";
+    dom.flashcard.style.borderColor = "";
+    void dom.flashcard.offsetHeight;
+    dom.flashcard.style.transition = "";
+  }
+  if (dom.studyHintBar) dom.studyHintBar.classList.remove("hidden");
+  if (dom.studyGradingBar) dom.studyGradingBar.classList.add("hidden");
+
+  if (dom.cardFrontContent?.parentElement) dom.cardFrontContent.parentElement.scrollTop = 0;
+  if (dom.cardBackContent?.parentElement) dom.cardBackContent.parentElement.scrollTop = 0;
+}
+
+export function flipCard() {
+  if (isGradingInProgress) return;
+  studyState.isFlipped = !studyState.isFlipped;
+  document.querySelector('.card-front')?.setAttribute('aria-hidden', String(studyState.isFlipped));
+  document.querySelector('.card-back')?.setAttribute('aria-hidden', String(!studyState.isFlipped));
+  dom.flashcard?.setAttribute('aria-label', studyState.isFlipped ? 'Show question' : 'Show answer');
+  if (dom.flashcard) {
+    dom.flashcard.style.transform = "";
+    dom.flashcard.classList.toggle("flipped", studyState.isFlipped);
+  }
+  if (dom.studyHintBar) dom.studyHintBar.classList.toggle("hidden", studyState.isFlipped);
+  if (dom.studyGradingBar) dom.studyGradingBar.classList.toggle("hidden", !studyState.isFlipped);
+}
+
+export async function submitCardGrade(grade) {
+  if (isGradingInProgress || (currentSessionIsForce && practiceSession?.workingSet.length === 0)) return;
+
+  const card = (currentSessionIsForce && practiceSession)
+    ? practiceSession.currentCard
+    : studyState.studySessionCards[studyState.currentCardIndex];
+
+  if (!card) return;
+
+  isGradingInProgress = true;
+
+  let fsrsRating = Rating.Good;
+  if (grade === 1) fsrsRating = Rating.Again;
+  else if (grade === 2) fsrsRating = Rating.Hard;
+  else if (grade === 3) fsrsRating = Rating.Good;
+  else if (grade === 4) fsrsRating = Rating.Easy;
+
+  const now = Date.now();
+  const durationMs = currentCardStartTime > 0 ? Math.max(100, Math.min(300000, now - currentCardStartTime)) : 0;
+  const cardBefore = JSON.parse(JSON.stringify(card));
+  const isPracticeOnly = studyState.studySessionInfo?.recordFSRS === false;
+  let receipt;
+  try {
+    receipt = await gradeReview(card, fsrsRating, {
+      now, durationMs, mode: currentSessionIsForce ? "practice" : "scheduled",
+      recordFSRS: !isPracticeOnly
+    });
+  } catch (error) {
+    isGradingInProgress = false;
+    showToast(error.message || "Unable to save review. Please retry.", "error");
+    return;
+  }
+
+  // Push to Undo Stack
+  if (currentSessionIsForce && practiceSession) {
+    const cardStatesCopy = new Map();
+    for (const [k, v] of practiceSession.cardStates.entries()) {
+      cardStatesCopy.set(k, { ...v, history: [...(v.history || [])] });
+    }
+    studyUndoStack.push({
+      isPractice: true,
+      cardBefore,
+      practiceSnapshot: {
+        currentTurn: practiceSession.currentTurn,
+        lastCardId: practiceSession.lastCardId,
+        currentCard: practiceSession.currentCard,
+        workingSet: [...practiceSession.workingSet],
+        pendingQueue: [...practiceSession.pendingQueue],
+        deferredQueue: [...(practiceSession.deferredQueue || [])],
+        graduatedCards: [...practiceSession.graduatedCards],
+        cardStates: cardStatesCopy
+      },
+      receipt
+    });
+  } else {
+    studyUndoStack.push({
+      isPractice: false,
+      cardBefore,
+      cardIndex: studyState.currentCardIndex,
+      wasPushedAgain: (fsrsRating === Rating.Again),
+      receipt
+    });
+  }
+  updateUndoButtonState();
+
+  const updated = receipt.updated;
+  if (!isPracticeOnly) {
+    const allIdx = cardState.allCards.findIndex(c => c.id === card.id);
+    if (allIdx !== -1) cardState.allCards[allIdx] = updated;
+    invalidateStatsCache();
+    if (practiceSession) {
+      const wsIdx = practiceSession.workingSet.findIndex(c => c.id === card.id);
+      if (wsIdx !== -1) practiceSession.workingSet[wsIdx] = updated;
+    }
+    await recordDailyReview();
+    onSyncRequest();
+  }
+
+  // Visual card exit animation
+  animateCardExit(fsrsRating);
+
+  if (currentSessionIsForce && practiceSession) {
+    processPracticeGrade(practiceSession, card, fsrsRating);
+
+    if (practiceSession.workingSet.length === 0) {
+      setTimeout(() => {
+        isGradingInProgress = false;
+        finishStudySession();
+      }, 180);
+      return;
+    }
+
+    const nextCard = pickNextPracticeCard(practiceSession);
+    practiceSession.currentCard = nextCard;
+    studyState.studySessionCards = nextCard ? [nextCard] : [];
+    studyState.currentCardIndex = 0;
+
+    setTimeout(() => {
+      renderCurrentStudyCard();
+    }, 180);
+  } else {
+    // Standard daily review
+    if (fsrsRating === Rating.Again) {
+      studyState.studySessionCards.push({ ...updated });
+    }
+
+    studyState.currentCardIndex++;
+    setTimeout(() => {
+      renderCurrentStudyCard();
+    }, 180);
+  }
+}
+
+function animateCardExit(rating) {
+  if (!dom.flashcard) return;
+  const anim = rating === Rating.Again ? "card-exit-left" : "card-exit-right";
+  if (dom.flashcard) {
+    dom.flashcard.style.transform = "";
+    dom.flashcard.classList.add(anim);
+  }
+  setTimeout(() => {
+    if (dom.flashcard) dom.flashcard.classList.remove(anim);
+  }, 160);
+}
+
+/**
+ * Reverts the immediately preceding card review in the active study session.
+ * Fully restores both session index, in-memory state, and IndexedDB data.
+ */
+export async function undoLastStudyCard() {
+  if (isGradingInProgress || studyUndoStack.length === 0) return;
+
+  const last = studyUndoStack[studyUndoStack.length - 1];
+  isGradingInProgress = true;
+  let restored;
+  try {
+    restored = last.receipt ? await undoReview(last.receipt) : last.cardBefore;
+  } catch (error) {
+    isGradingInProgress = false;
+    showToast(error.message || "Unable to undo. Please retry.", "error");
+    return;
+  }
+  studyUndoStack.pop();
+  const previous = studyUndoStack[studyUndoStack.length - 1];
+  if (last.receipt?.recordFSRS && previous?.receipt?.updated.id === restored.id) {
+    previous.receipt.updated = structuredClone(restored);
+  }
+  updateUndoButtonState();
+
+  if (!last || !last.cardBefore) { isGradingInProgress = false; return; }
+
+  if (last.isPractice && practiceSession) {
+    practiceSession.currentTurn = last.practiceSnapshot.currentTurn;
+    practiceSession.lastCardId = last.practiceSnapshot.lastCardId;
+    practiceSession.currentCard = last.practiceSnapshot.currentCard;
+    practiceSession.workingSet = [...last.practiceSnapshot.workingSet];
+    practiceSession.pendingQueue = [...last.practiceSnapshot.pendingQueue];
+    practiceSession.deferredQueue = [...(last.practiceSnapshot.deferredQueue || [])];
+    practiceSession.graduatedCards = [...last.practiceSnapshot.graduatedCards];
+    practiceSession.cardStates = last.practiceSnapshot.cardStates;
+    if (last.receipt?.recordFSRS) {
+      practiceSession.workingSet = practiceSession.workingSet.map(c => c.id === restored.id ? restored : c);
+      if (practiceSession.currentCard?.id === restored.id) practiceSession.currentCard = restored;
+    }
+
+    studyState.studySessionCards = practiceSession.currentCard ? [practiceSession.currentCard] : [];
+    studyState.currentCardIndex = 0;
+  } else {
+    if (last.wasSkipped) {
+      studyState.studySessionCards.pop();
+      studyState.studySessionCards.splice(last.cardIndex, 0, last.cardBefore);
+      studyState.currentCardIndex = last.cardIndex;
+    } else {
+      // If card was re-appended for 'Again', remove the appended instance from pool
+      if (last.wasPushedAgain && studyState.studySessionCards.length > last.cardIndex + 1) {
+        const lastItem = studyState.studySessionCards[studyState.studySessionCards.length - 1];
+        if (lastItem && (lastItem.id || lastItem._id) === (last.cardBefore.id || last.cardBefore._id)) {
+          studyState.studySessionCards.pop();
+        }
+      }
+      studyState.studySessionCards[last.cardIndex] = restored;
+      studyState.currentCardIndex = last.cardIndex;
+    }
+  }
+
+  // Restore session card and in-memory allCards if FSRS was tracked
+  const allIdx = cardState.allCards.findIndex(c => (c.id || c._id) === (last.cardBefore.id || last.cardBefore._id));
+  if (allIdx !== -1 && last.receipt?.recordFSRS) {
+    cardState.allCards[allIdx] = { ...restored };
+  }
+  invalidateStatsCache();
+
+  await recordDailyReview();
+  if (last.receipt?.recordFSRS) onSyncRequest();
+
+  studyState.isFlipped = false;
+  isGradingInProgress = false;
+  renderCurrentStudyCard();
+  showToast("Reverted last action", "info");
+}
+
+/**
+ * Defers/parks the currently presented card until the end of the study/practice session.
+ * Prevents leech cards from jamming the 4-card practice buffer.
+ */
+export function skipCurrentCard() {
+  if (isGradingInProgress) return;
+
+  const card = (currentSessionIsForce && practiceSession)
+    ? practiceSession.currentCard
+    : studyState.studySessionCards[studyState.currentCardIndex];
+
+  if (!card) return;
+
+  if (currentSessionIsForce && practiceSession) {
+    const totalRemaining = practiceSession.workingSet.length + 
+      (practiceSession.pendingQueue ? practiceSession.pendingQueue.length : 0) + 
+      (practiceSession.deferredQueue ? practiceSession.deferredQueue.length : 0);
+      
+    if (totalRemaining <= 1) {
+      showToast("Only 1 card left in session", "info");
+      return;
+    }
+
+    // Save undo state
+    const cardStatesCopy = new Map();
+    for (const [k, v] of practiceSession.cardStates.entries()) {
+      cardStatesCopy.set(k, { ...v, history: [...(v.history || [])] });
+    }
+    studyUndoStack.push({
+      isPractice: true,
+      wasSkipped: true,
+      cardBefore: JSON.parse(JSON.stringify(card)),
+      practiceSnapshot: {
+        currentTurn: practiceSession.currentTurn,
+        lastCardId: practiceSession.lastCardId,
+        currentCard: practiceSession.currentCard,
+        workingSet: [...practiceSession.workingSet],
+        pendingQueue: [...(practiceSession.pendingQueue || [])],
+        deferredQueue: [...(practiceSession.deferredQueue || [])],
+        graduatedCards: [...practiceSession.graduatedCards],
+        cardStates: cardStatesCopy
+      },
+      logId: null
+    });
+    updateUndoButtonState();
+
+    skipPracticeCard(practiceSession, card);
+
+    if (practiceSession.workingSet.length === 0) {
+      if (practiceSession.deferredQueue && practiceSession.deferredQueue.length > 0) {
+        while (practiceSession.deferredQueue.length > 0 && practiceSession.workingSet.length < practiceSession.batchSize) {
+          practiceSession.workingSet.push(practiceSession.deferredQueue.shift());
+        }
+      } else {
+        finishStudySession();
+        return;
+      }
+    }
+
+    const nextCard = pickNextPracticeCard(practiceSession);
+    practiceSession.currentCard = nextCard;
+    studyState.studySessionCards = nextCard ? [nextCard] : [];
+    studyState.currentCardIndex = 0;
+
+    animateCardExit(Rating.Easy);
+    setTimeout(() => {
+      renderCurrentStudyCard();
+      showToast("Card parked until end of session", "info");
+    }, 180);
+  } else {
+    // Normal review: move current card to the end of the session cards
+    if (studyState.studySessionCards.length <= 1) {
+      showToast("Only 1 card left in session", "info");
+      return;
+    }
+
+    studyUndoStack.push({
+      isPractice: false,
+      wasSkipped: true,
+      cardBefore: JSON.parse(JSON.stringify(card)),
+      cardIndex: studyState.currentCardIndex,
+      wasPushedAgain: false,
+      logId: null
+    });
+    updateUndoButtonState();
+
+    const removed = studyState.studySessionCards.splice(studyState.currentCardIndex, 1)[0];
+    studyState.studySessionCards.push(removed);
+
+    animateCardExit(Rating.Easy);
+    setTimeout(() => {
+      renderCurrentStudyCard();
+      showToast("Card moved to end of session", "info");
+    }, 180);
+  }
+}
+
+export function exitStudySession() {
+  if (isGradingInProgress) { showToast("Finishing your review save. Please try again in a moment.", "info"); return false; }
+  const subStudy = document.getElementById("subview-study") || dom.subviewStudy;
+  const subDash = document.getElementById("subview-dashboard") || dom.subviewDashboard;
+  if (subStudy) subStudy.classList.remove("active");
+  if (subDash) subDash.classList.add("active");
+  isGradingInProgress = false;
+  gestureState.isSwipeActive = false;
+  studyState.isFlipped = false;
+  gestureState.touchMoveX = 0;
+  gestureState.touchMoveY = 0;
+  studyUndoStack = [];
+  updateUndoButtonState();
+  practiceSession = null;
+  updatePracticeMasteryBadges(0);
+
+  if (dom.flashcard) {
+    dom.flashcard.style.transition = "none";
+    dom.flashcard.className = "flashcard";
+    dom.flashcard.style.transform = "";
+    dom.flashcard.style.borderColor = "";
+    void dom.flashcard.offsetHeight;
+    dom.flashcard.style.transition = "";
+  }
+  loadCardsFromDB();
+  onSyncRequest(500);
+  return true;
+}
+
+function finishStudySession() {
+  isGradingInProgress = false;
+  if (dom.studyProgressBar) dom.studyProgressBar.style.width = "100%";
+  onSyncRequest();
+
+  const deckName = studyState.studySessionInfo?.fullName || studyState.studySessionInfo?.name || "this collection";
+  const count = (currentSessionIsForce && practiceSession)
+    ? practiceSession.totalCards
+    : (studyState.studySessionInfo?.count || studyState.studySessionCards.length);
+  const isPracticeOnly = studyState.studySessionInfo && studyState.studySessionInfo.recordFSRS === false;
+
+  let modalTitle = "Nicely done.";
+  let modalMsg = `${count} ${count === 1 ? "card" : "cards"} reviewed. A little more remembered. Your progress is saved.`;
+
+  if (currentSessionIsForce) {
+    modalTitle = "Practice complete.";
+    modalMsg = `${count} ${count === 1 ? "card" : "cards"} practiced. A small step worth taking.`;
+  }
+
+  showModal(
+    modalTitle,
+    modalMsg,
+    () => {
+      exitStudySession();
+    },
+    async () => {
+      if (currentSessionIsForce) { restartStudySession(); return; }
+      await loadCardsFromDB();
+      if (cardState.dueCards.length) startStudySession(false);
+      else startStudySession(true, null, null, false);
+    },
+    {
+      confirmText: "Back to Today",
+      confirmClass: "btn btn-primary",
+      cancelText: "Do another session",
+      cancelClass: "btn btn-secondary",
+      onDismiss: () => {
+        exitStudySession();
+      }
+    }
+  );
+}
+
+export function renderCardContent(text, isBack = false) {
+  if (!text) return "";
+  let html = sanitizeHTML(text);
+
+  // 1. Handle explicit {{c1::answer}} or {{c1::answer::hint}}
+  if (/\{\{c\d+::.*?\}\}/i.test(html)) {
+    if (isBack) {
+      html = html.replace(/\{\{c\d+::(.*?)(?:::.*?)?\}\}/gi, '<span class="cloze-answer">$1</span>');
+    } else {
+      html = html.replace(/\{\{c\d+::(?:.*?)::(.*?)\}\}/gi, '<span class="cloze-blank">[ $1 ]</span>');
+      html = html.replace(/\{\{c\d+::(.*?)\}\}/gi, '<span class="cloze-blank">[ ... ]</span>');
+    }
+  }
+
+  // 2. Handle expanded cloze blanks on front: [ ... ] or [ … ]
+  if (!isBack) {
+    html = html.replace(/\[\s*(?:\.{3}|…)\s*\]/g, '<span class="cloze-blank">[ ... ]</span>');
+  }
+
+  return html;
+}
+
+export function speakCardText(text, card = null) {
+  if (!("speechSynthesis" in window)) { showToast("Speech not supported", "info"); return; }
+  window.speechSynthesis.cancel();
+  const clean = text.replace(/<[^>]+>/g, "").replace(/\[([^\]]+)\]/g, "$1").replace(/\{\{c\d+::([^}]+)\}\}/g, "$1").trim();
+  if (!clean) return;
+  const u = new SpeechSynthesisUtterance(clean);
+  const explicitLang = card?.lang || localStorage.getItem("app-speech-lang") || "auto";
+  if (explicitLang && explicitLang !== "auto") {
+    u.lang = explicitLang;
+  } else {
+    if (/[áéíóúüñ¿¡]/i.test(clean)) u.lang = "es-ES";
+    else if (/[\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff]/.test(clean)) u.lang = "ja-JP";
+    else if (/[а-яА-ЯёЁ]/.test(clean)) u.lang = "ru-RU";
+    else if (/[äöüß]/i.test(clean)) u.lang = "de-DE";
+    else if (/[éàèùâêîôûëïç]/i.test(clean)) u.lang = "fr-FR";
+    else if (/[\u4e00-\u9fa5]/.test(clean)) u.lang = "zh-CN";
+    else if (/[\uac00-\ud7af]/.test(clean)) u.lang = "ko-KR";
+    else if (/[àèìòù]/i.test(clean)) u.lang = "it-IT";
+  }
+  window.speechSynthesis.speak(u);
+}
+
+export function initTouchGestures() {
+  if (!dom.flashcard) return;
+  dom.flashcard.addEventListener("touchstart", e => {
+    if (e.touches.length !== 1 || !studyState.isFlipped || isGradingInProgress) return;
+    const t = e.touches[0];
+    gestureState.touchStartX = t.clientX;
+    gestureState.touchStartY = t.clientY;
+    gestureState.touchMoveX = 0;
+    gestureState.touchMoveY = 0;
+    gestureState.isSwipeActive = false;
+  }, { passive: true });
+
+  dom.flashcard.addEventListener("touchmove", e => {
+    if (!studyState.isFlipped || isGradingInProgress) return;
+    const t = e.touches[0];
+    gestureState.touchMoveX = t.clientX - gestureState.touchStartX;
+    gestureState.touchMoveY = t.clientY - gestureState.touchStartY;
+
+    if (!gestureState.isSwipeActive) {
+      if (Math.abs(gestureState.touchMoveX) > 10 && Math.abs(gestureState.touchMoveX) > Math.abs(gestureState.touchMoveY)) {
+        gestureState.isSwipeActive = true;
+        dom.flashcard.style.transition = "none";
+      } else {
+        return;
+      }
+    }
+
+    if (Math.abs(gestureState.touchMoveX) > Math.abs(gestureState.touchMoveY) && e.cancelable) e.preventDefault();
+    const rot = gestureState.touchMoveX * 0.05;
+    dom.flashcard.style.transform = `rotateY(180deg) translate3d(${gestureState.touchMoveX}px, ${gestureState.touchMoveY}px, 0) rotate(${rot}deg)`;
+    dom.flashcard.style.borderColor = gestureState.touchMoveX > 40 ? "var(--accent-color)" : gestureState.touchMoveX < -40 ? "var(--danger-color)" : "var(--panel-border)";
+  }, { passive: false });
+
+  const endSwipe = () => {
+    if (!gestureState.isSwipeActive) {
+      gestureState.touchMoveX = 0;
+      gestureState.touchMoveY = 0;
+      return;
+    }
+    gestureState.isSwipeActive = false;
+    dom.flashcard.style.transition = "";
+    dom.flashcard.style.borderColor = "";
+    dom.flashcard.style.transform = "";
+    const threshold = 120;
+    const moveX = gestureState.touchMoveX;
+    gestureState.touchMoveX = 0;
+    gestureState.touchMoveY = 0;
+    if (moveX > threshold) {
+      submitCardGrade(3);
+    } else if (moveX < -threshold) {
+      submitCardGrade(1);
+    }
+  };
+
+  dom.flashcard.addEventListener("touchend", endSwipe);
+  dom.flashcard.addEventListener("touchcancel", endSwipe);
+}
+
+export function initKeyboardShortcuts() {
+  window.addEventListener("keydown", e => {
+    if (document.querySelector(".modal-overlay:not(.hidden)")) return;
+    const studyView = document.getElementById("subview-study");
+    if (!studyView || !studyView.classList.contains("active")) return;
+    if (["INPUT","TEXTAREA","SELECT"].includes(e.target.tagName)) return;
+    if (e.target.closest?.('button, summary') && (e.key === 'Enter' || e.key === ' ' || e.code === 'Space')) return;
+
+    // Ctrl+Z or Cmd+Z for Undo
+    if ((e.ctrlKey || e.metaKey) && (e.key === "z" || e.key === "Z" || e.code === "KeyZ")) {
+      e.preventDefault();
+      undoLastStudyCard();
+      return;
+    }
+
+    // S key: skip/park card to end of session
+    if (e.key === "s" || e.key === "S" || e.code === "KeyS") {
+      e.preventDefault();
+      skipCurrentCard();
+      return;
+    }
+
+    if (e.code === "Space" || e.code === "Enter" || e.key === " ") {
+      e.preventDefault();
+      flipCard();
+      return;
+    }
+
+    let grade = null;
+    if (e.key === "1" || e.code === "Digit1" || e.code === "Numpad1") grade = 1;
+    else if (e.key === "2" || e.code === "Digit2" || e.code === "Numpad2") grade = 2;
+    else if (e.key === "3" || e.code === "Digit3" || e.code === "Numpad3") grade = 3;
+    else if (e.key === "4" || e.code === "Digit4" || e.code === "Numpad4") grade = 4;
+
+    if (grade !== null) {
+      e.preventDefault();
+      if (!studyState.isFlipped) {
+        flipCard();
+      }
+      submitCardGrade(grade);
+      return;
+    }
+
+    if (e.key === "r" || e.key === "R" || e.code === "KeyR") {
+      const card = studyState.studySessionCards[studyState.currentCardIndex];
+      if (card) speakCardText(studyState.isFlipped ? card.back : card.front, card);
+    } else if (e.code === "Escape" || e.key === "Escape") {
+      exitStudySession();
+    }
+  });
+}
+
+export function initStudyEventListeners() {
+  if (dom.btnStartReview) dom.btnStartReview.addEventListener("click", () => startStudySession(false));
+  if (dom.btnForceReview) dom.btnForceReview.addEventListener("click", () => startStudySession(true, null, null, false));
+  if (dom.btnRestartStudy) dom.btnRestartStudy.addEventListener("click", () => {
+    showModal(
+      "Restart Review Session?",
+      "Do you want to restart reviewing this collection from the beginning?",
+      () => {
+        restartStudySession();
+      },
+      null,
+      {
+        confirmText: "Restart Session",
+        confirmClass: "btn btn-primary",
+        cancelText: "Keep Reviewing"
+      }
+    );
+  });
+
+  const skipBtn = document.getElementById("btn-skip-card") || dom.btnSkipCard;
+  if (skipBtn) {
+    skipBtn.addEventListener("click", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      skipCurrentCard();
+    });
+  }
+
+  const undoBtn = document.getElementById("btn-undo-study") || dom.btnUndoStudy;
+  if (undoBtn) {
+    undoBtn.addEventListener("click", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      undoLastStudyCard();
+    });
+  }
+
+  const exitBtn = document.getElementById("btn-cancel-study");
+  if (exitBtn) {
+    exitBtn.onclick = (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      exitStudySession();
+    };
+  }
+
+  if (dom.flashcard) {
+    dom.flashcard.addEventListener("click", e => {
+      if (e.target.closest(".btn-grade") || gestureState.isSwipeActive) return;
+      flipCard();
+    });
+  }
+
+  if (dom.studyHintBar) {
+    dom.studyHintBar.addEventListener("click", () => {
+      if (!studyState.isFlipped) flipCard();
+    });
+  }
+  
+  // Grade button clicks: delegate on grading bar
+  const gradingBar = document.getElementById("study-grading-bar");
+  if (gradingBar) {
+    gradingBar.addEventListener("click", e => {
+      const btn = e.target.closest(".btn-grade");
+      if (!btn) return;
+      e.stopPropagation();
+      const grade = parseInt(btn.getAttribute("data-grade"), 10);
+      if (!isNaN(grade)) submitCardGrade(grade);
+    });
+  }
+
+  if (dom.btnTtsSpeak) {
+    dom.btnTtsSpeak.addEventListener("click", e => {
+      e.stopPropagation();
+      const card = studyState.studySessionCards[studyState.currentCardIndex];
+      if (card) speakCardText(studyState.isFlipped ? card.back : card.front, card);
+    });
+  }
+}
+
+
+
+
+
+========================================================================
+FILE: js/cards.js
+========================================================================
+/**
+ * Cards Coordination Module
+ *
+ * Owns loadCardsFromDB() and a lightweight subscriber pattern that
+ * notifies all UI modules after the card dataset changes.
+ *
+ * This breaks the circular dependency that previously existed because
+ * dashboard.js called browser.js refresh functions, browser.js called
+ * dashboard.js's loadCardsFromDB, and import.js / explorer.js did the same.
+ *
+ * After this refactor the dependency DAG is:
+ *   cards.js → state.js, db.js, ui.js   (no app-level imports)
+ *   dashboard.js → cards.js             (not browser/explorer/import)
+ *   browser.js   → cards.js             (not dashboard)
+ *   import.js    → cards.js             (not dashboard)
+ *   explorer.js  → cards.js             (not dashboard for loadCards)
+ *   app.js       → cards.js             (registers all subscribers)
+ */
+
+import { cardState } from "./state.js";
+import * as db from "../db.js";
+import { showToast } from "./ui.js";
+
+/** @type {Array<Function>} */
+const refreshSubscribers = [];
+
+/**
+ * Register a callback to run every time cards are reloaded from IndexedDB.
+ * Subscribers are called in registration order. Async subscribers are awaited.
+ * @param {Function} fn
+ */
+export function onCardsRefreshed(fn) {
+  refreshSubscribers.push(fn);
+  return () => { const index = refreshSubscribers.indexOf(fn); if (index >= 0) refreshSubscribers.splice(index, 1); };
+}
+
+/**
+ * Load all cards from IndexedDB into cardState.allCards, then call every
+ * registered refresh subscriber in order.
+ */
+let activeRefresh = null;
+let refreshRequested = false;
+export function loadCardsFromDB() {
+  refreshRequested = true;
+  if (activeRefresh) return activeRefresh;
+  activeRefresh = (async () => {
+    // A request made during a read schedules one final read, rather than N queued reads.
+    while (refreshRequested) { refreshRequested = false; await refreshCards(); }
+  })().finally(() => { activeRefresh = null; });
+  return activeRefresh;
+}
+
+async function refreshCards() {
+  try {
+    const cards = await db.getCards();
+
+    cardState.allCards = cards;
+    for (const fn of refreshSubscribers) {
+      try {
+        await fn();
+      } catch (subscriberErr) {
+        console.error("Card refresh subscriber error:", subscriberErr);
+      }
+    }
+  } catch (e) {
+    console.error("Error loading cards from DB:", e);
+    showToast("Failed to load local database", "error");
+    throw e;
+  }
+}
+
+
+========================================================================
+FILE: js/state.js
+========================================================================
+import { getSyncCredentials } from '../sync.js';
+
+export const cardState = { allCards: [], dueCards: [], newCards: [] };
+export const selectionState = { selectedDeck: 'all' };
+export const studyState = {
+  studySessionCards: [], studySessionInfo: { name: 'All Collections', type: 'all', count: 0, isForce: false },
+  currentCardIndex: 0, isFlipped: false
+};
+export const gestureState = { isSwipeActive: false, touchStartX: 0, touchStartY: 0, touchMoveX: 0, touchMoveY: 0 };
+export const dialogState = {
+  modalConfirmCallback: null, modalCancelCallback: null, modalDismissCallback: null,
+  promptModalConfirmCallback: null, promptModalCancelCallback: null
+};
+export const settingsState = { syncCredentials: getSyncCredentials() };
+export const importState = { tempParsedCards: [] };
+
+// Compatibility facade for existing integrations. New code imports its owned slice.
+export const state = {};
+for (const slice of [cardState, selectionState, studyState, gestureState, dialogState, settingsState, importState]) {
+  for (const key of Object.keys(slice)) Object.defineProperty(state, key, {
+    enumerable: true, get: () => slice[key], set: value => { slice[key] = value; }
+  });
+}
+
+
+========================================================================
+FILE: js/dashboard.js
+========================================================================
+import { updateMinimalHome } from "./minimal-ui.js";
+import { cardState, selectionState } from "./state.js";
+import { dom, showToast, showModal, switchView } from "./ui.js";
+import { getCardFolder, getCardDeck, getCardFullHierarchy, matchesDeckSelection, formatDeckSelectionLabel, limitText, escapeHTML, generateUUID, getLocalDateString } from "./utils.js";
+import { isCardDue, isCardNew, createDefaultFSRSStats } from "../fsrs.js";
+import * as db from "../db.js";
+import { loadCardsFromDB } from "./cards.js";
+import { openCollectionPicker } from "./picker.js";
+import { loadN5KanjiDeck } from "./presets.js";
+
+let onSyncRequest = () => {};
+export function onSyncNeeded(cb) { onSyncRequest = cb; }
+
+/**
+ * Called by cards.js subscriber after every loadCardsFromDB().
+ * Registered in app.js via onCardsRefreshed(refreshDashboard).
+ */
+export async function refreshDashboard() {
+  await recordDailyReview();
+  invalidateStatsCache();
+  populateDeckDropdown();
+  calculateStats();
+  updateUIStats();
+  renderFoldersTree();
+  renderHeatmap();
+}
+
+/**
+ * Review Collections Explorer State
+ */
+export const reviewExplorerState = {
+  currentFolder: null, // null = root (all folders + standalone decks); string = active folder name
+  searchQuery: "",
+  viewMode: "grid" // "grid" | "list"
+};
+
+/**
+ * Set the active deck/collection filter across the application.
+ * @param {string} selection e.g. "all", "folder:Spanish", "deck:Spanish / Verbs", "deck:Verbs"
+ */
+export function setActiveDeckSelection(selection = "all") {
+  selectionState.selectedDeck = selection || "all";
+
+  // If selection is inside a folder, auto-open that folder in review explorer
+  if (selection.startsWith("folder:")) {
+    reviewExplorerState.currentFolder = selection.slice(7);
+  } else if (selection.startsWith("deck:")) {
+    const raw = selection.slice(5);
+    const parts = raw.split(" / ");
+    if (parts.length > 1) {
+      reviewExplorerState.currentFolder = parts[0];
+    }
+  }
+
+  // Sync hidden deckSelect dropdown for backwards compatibility
+  if (dom.deckSelect && dom.deckSelect.options) {
+    let exists = Array.from(dom.deckSelect.options).some(o => o.value === selectionState.selectedDeck);
+    if (!exists && selectionState.selectedDeck !== "all") {
+      const o = document.createElement("option");
+      o.value = selectionState.selectedDeck;
+      o.textContent = formatDeckSelectionLabel(selectionState.selectedDeck);
+      dom.deckSelect.appendChild(o);
+    }
+    dom.deckSelect.value = selectionState.selectedDeck;
+  }
+
+  calculateStats();
+  updateUIStats();
+  renderFoldersTree();
+  if (selection && selection !== "all") {
+    showToast(`Active Collection: ${formatDeckSelectionLabel(selection)}`, "info");
+  }
+}
+
+export function populateDeckDropdown() {
+  if (!dom.deckSelect) return;
+  const currentSel = selectionState.selectedDeck || "all";
+  const folderMap = new Map();
+  const standaloneDecks = new Set();
+  const allFolderNames = new Set();
+  const allDeckNames = new Set();
+
+  cardState.allCards.forEach(card => {
+    if (card.deleted) return;
+    const folder = getCardFolder(card);
+    const deck = getCardDeck(card);
+    if (folder) {
+      allFolderNames.add(folder);
+      if (!folderMap.has(folder)) folderMap.set(folder, new Set());
+      folderMap.get(folder).add(deck);
+    } else {
+      standaloneDecks.add(deck || "Default");
+    }
+    if (deck) allDeckNames.add(deck);
+  });
+
+  if (dom.folderSuggestions) {
+    dom.folderSuggestions.innerHTML = "";
+    allFolderNames.forEach(f => {
+      const o = document.createElement("option"); o.value = f;
+      dom.folderSuggestions.appendChild(o);
+    });
+  }
+  if (dom.deckSuggestions) {
+    dom.deckSuggestions.innerHTML = "";
+    allDeckNames.forEach(d => {
+      const o = document.createElement("option"); o.value = d;
+      dom.deckSuggestions.appendChild(o);
+    });
+  }
+
+  dom.deckSelect.innerHTML = "";
+  const optAll = document.createElement("option");
+  optAll.value = "all"; optAll.textContent = "📁 All Collections";
+  dom.deckSelect.appendChild(optAll);
+
+  Array.from(folderMap.keys()).sort().forEach(folder => {
+    const grp = document.createElement("optgroup");
+    grp.label = `📁 ${folder}`;
+    const oAll = document.createElement("option");
+    oAll.value = `folder:${folder}`; oAll.textContent = `📁 ${folder} (All Collections)`;
+    grp.appendChild(oAll);
+    Array.from(folderMap.get(folder)).sort().forEach(deck => {
+      const o = document.createElement("option");
+      o.value = `deck:${folder} / ${deck}`; o.textContent = `  ↳ ${deck}`;
+      grp.appendChild(o);
+    });
+    dom.deckSelect.appendChild(grp);
+  });
+
+  if (standaloneDecks.size > 0) {
+    const grp = document.createElement("optgroup");
+    grp.label = "Collections";
+    Array.from(standaloneDecks).sort().forEach(deck => {
+      const o = document.createElement("option");
+      o.value = `deck:${deck}`; o.textContent = deck;
+      grp.appendChild(o);
+    });
+    dom.deckSelect.appendChild(grp);
+  }
+
+  const exists = Array.from(dom.deckSelect.options).some(o => o.value === currentSel);
+  if (exists) {
+    dom.deckSelect.value = currentSel;
+  } else {
+    selectionState.selectedDeck = "all";
+    dom.deckSelect.value = "all";
+  }
+}
+
+// Memoized stats cache
+let statsCache = new Map();
+let cardsRevision = 0;
+
+export function invalidateStatsCache() {
+  cardsRevision++;
+  statsCache.clear();
+}
+
+export function filterCards(customSelected = null) {
+  const selected = customSelected !== null ? customSelected : (selectionState.selectedDeck || "all");
+  const cacheKey = `${selected}_rev${cardsRevision}_n${cardState.allCards.length}`;
+  if (statsCache.has(cacheKey)) {
+    return statsCache.get(cacheKey);
+  }
+  const result = cardState.allCards.filter(card => matchesDeckSelection(card, selected));
+  statsCache.set(cacheKey, result);
+  return result;
+}
+
+export function calculateStats() {
+  const now = Date.now();
+  const filtered = filterCards();
+  cardState.dueCards = filtered.filter(c => isCardDue(c, now));
+  cardState.newCards = filtered.filter(c => isCardNew(c));
+}
+
+export function updateUIStats() {
+  const now = Date.now();
+  const filteredTotal = filterCards().length;
+  const due = cardState.dueCards.length;
+  const newCount = cardState.newCards.length;
+
+  if (dom.statDueCount) dom.statDueCount.textContent = String(due);
+  if (dom.statNewCount) dom.statNewCount.textContent = String(newCount);
+  if (dom.statTotalCount) dom.statTotalCount.textContent = String(filteredTotal);
+
+  const overallDue = cardState.allCards.filter(c => isCardDue(c, now)).length;
+  if (dom.navDueBadge) {
+    dom.navDueBadge.textContent = overallDue;
+    dom.navDueBadge.classList.toggle("hidden", overallDue === 0);
+  }
+
+  // Primary Start Due Button
+  if (dom.btnStartReview) {
+    dom.btnStartReview.classList.toggle("hidden", due === 0);
+    dom.btnStartReview.innerHTML = `<span>Start reviewing</span> <kbd class="kbd-space-badge">Space</kbd>`;
+  }
+
+  // Unlimited Practice Review Button
+  if (dom.btnForceReview) {
+    dom.btnForceReview.classList.toggle("hidden", filteredTotal === 0);
+    if (due === 0 && filteredTotal > 0) {
+      dom.btnForceReview.innerHTML = `<svg class="btn-icon-svg" viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg> Practice All Cards (${filteredTotal} Cards)`;
+    } else {
+      dom.btnForceReview.innerHTML = `<svg class="btn-icon-svg" viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg> Practice All (${filteredTotal} Cards)`;
+    }
+  }
+
+  // Empty State Display
+  if (dom.dashboardEmptyState) {
+    if (filteredTotal === 0) {
+      dom.dashboardEmptyState.classList.remove("hidden");
+      const isLibraryEmpty = cardState.allCards.filter(c => !c.deleted).length === 0;
+      if (isLibraryEmpty) {
+        dom.dashboardEmptyState.querySelector("h3").textContent = "Your first card starts here.";
+        dom.dashboardEmptyState.querySelector("p").textContent = "Add something you want to remember, or import a deck from Settings.";
+      } else {
+        dom.dashboardEmptyState.querySelector("h3").textContent = "There are no cards available in this collection";
+        dom.dashboardEmptyState.querySelector("p").textContent = "Choose another deck above, or add a card.";
+      }
+    } else {
+      dom.dashboardEmptyState.classList.add("hidden");
+    }
+  }
+
+  updateDashboardPickerDisplay();
+  updateMinimalHome();
+}
+
+export function updateDashboardPickerDisplay() {
+  const currentVal = selectionState.selectedDeck || "all";
+  const titleEl = document.getElementById("dashboard-deck-name");
+  const subEl = document.getElementById("dashboard-deck-stats");
+  const duePillEl = document.getElementById("dashboard-deck-due-pill");
+  const resetBtn = document.getElementById("btn-dashboard-reset-deck");
+  const resetFsrsBtn = document.getElementById("btn-dashboard-reset-fsrs");
+
+  const filtered = filterCards();
+  const due = cardState.dueCards.length;
+  const total = filtered.length;
+
+  const fullLabel = formatDeckSelectionLabel(currentVal);
+  if (titleEl) {
+    titleEl.textContent = limitText(fullLabel, 32);
+    titleEl.title = fullLabel;
+  }
+
+  if (subEl) {
+    subEl.textContent = currentVal === "all"
+      ? `Entire Library • ${total} cards`
+      : `${total} cards in this collection`;
+  }
+
+  if (duePillEl) {
+    duePillEl.textContent = `${due} due`;
+    duePillEl.classList.toggle("has-due", due > 0);
+  }
+
+  if (resetBtn) {
+    resetBtn.classList.toggle("hidden", currentVal === "all");
+    resetBtn.style.display = currentVal === "all" ? "none" : "inline-flex";
+  }
+
+  if (resetFsrsBtn) {
+    resetFsrsBtn.classList.toggle("hidden", currentVal === "all");
+    resetFsrsBtn.style.display = currentVal === "all" ? "none" : "inline-flex";
+  }
+
+  const heroDueNumEl = document.getElementById("hero-due-large-num");
+  const heroDueTitleEl = document.getElementById("hero-due-status-title");
+  if (heroDueNumEl) {
+    heroDueNumEl.textContent = due;
+  }
+  if (heroDueTitleEl) {
+    heroDueTitleEl.textContent = due > 0 ? "Cards Due for Review" : "All Caught Up!";
+  }
+}
+
+export function initDashboardPickerButton() {
+  const btn = document.getElementById("btn-dashboard-deck-picker");
+  if (btn) {
+    btn.addEventListener("click", () => {
+      const currentVal = selectionState.selectedDeck || "all";
+      let initFolder, initDeck;
+      if (currentVal.startsWith("folder:")) {
+        initFolder = currentVal.substring(7);
+        initDeck = "all";
+      } else if (currentVal.startsWith("deck:")) {
+        const full = currentVal.substring(5);
+        const parts = full.split(" / ");
+        if (parts.length > 1) {
+          initFolder = parts[0];
+          initDeck = parts.slice(1).join(" / ");
+        } else {
+          initDeck = parts[0];
+        }
+      } else {
+        initDeck = "all";
+      }
+
+      openCollectionPicker({
+        title: "Select Collection to Study / Practice",
+        initialFolder: initFolder,
+        initialDeck: initDeck,
+        allowRoot: true,
+        onSelect: (folder, deck) => {
+          let sel = "all";
+          if (deck === "all" && folder) {
+            sel = `folder:${folder}`;
+          } else if (deck === "all" || (!folder && !deck)) {
+            sel = "all";
+          } else if (folder) {
+            sel = `deck:${folder} / ${deck}`;
+          } else {
+            sel = `deck:${deck}`;
+          }
+          setActiveDeckSelection(sel);
+        }
+      });
+    });
+  }
+
+  const resetBtn = document.getElementById("btn-dashboard-reset-deck");
+  if (resetBtn) {
+    resetBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      e.preventDefault();
+      setActiveDeckSelection("all");
+      showToast("Reset to All Collections", "info");
+    });
+  }
+
+  const resetFsrsBtn = document.getElementById("btn-dashboard-reset-fsrs");
+  if (resetFsrsBtn) {
+    resetFsrsBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      e.preventDefault();
+      promptResetCurrentSelectionFSRS();
+    });
+  }
+
+  const exportBtn = document.getElementById("btn-dashboard-export-deck");
+  if (exportBtn) {
+    exportBtn.addEventListener("click", async (e) => {
+      e.stopPropagation();
+      e.preventDefault();
+      const currentVal = selectionState.selectedDeck || "all";
+      let folder, deck;
+      if (currentVal.startsWith("folder:")) {
+        folder = currentVal.slice(7);
+      } else if (currentVal.startsWith("deck:")) {
+        const full = currentVal.slice(5);
+        const parts = full.split(" / ");
+        if (parts.length > 1) {
+          folder = parts[0];
+          deck = parts.slice(1).join(" / ");
+        } else {
+          deck = parts[0];
+        }
+      }
+      const { openExportModal } = await import("./explorer-actions.js");
+      openExportModal(folder, deck);
+    });
+  }
+
+  if (dom.btnDashboardAllDecks) {
+    dom.btnDashboardAllDecks.addEventListener("click", () => {
+      switchView("view-decks");
+    });
+  }
+
+  // Review Explorer Toolbar Controls
+  const btnReviewUp = document.getElementById("btn-review-explorer-up");
+  if (btnReviewUp) {
+    btnReviewUp.addEventListener("click", () => {
+      if (reviewExplorerState.searchQuery) {
+        reviewExplorerState.searchQuery = "";
+        const searchInput = document.getElementById("review-explorer-search-input");
+        if (searchInput) searchInput.value = "";
+      } else if (reviewExplorerState.currentFolder !== null) {
+        reviewExplorerState.currentFolder = null;
+      }
+      renderFoldersTree();
+    });
+  }
+
+  const reviewSearchInput = document.getElementById("review-explorer-search-input");
+  if (reviewSearchInput) {
+    reviewSearchInput.addEventListener("input", (e) => {
+      reviewExplorerState.searchQuery = (e.target.value || "").trim().toLowerCase();
+      renderFoldersTree();
+    });
+  }
+
+  const btnReviewGrid = document.getElementById("btn-review-view-grid");
+  const btnReviewList = document.getElementById("btn-review-view-list");
+  if (btnReviewGrid) {
+    btnReviewGrid.addEventListener("click", () => {
+      reviewExplorerState.viewMode = "grid";
+      btnReviewGrid.classList.add("active");
+      if (btnReviewList) btnReviewList.classList.remove("active");
+      renderFoldersTree();
+    });
+  }
+  if (btnReviewList) {
+    btnReviewList.addEventListener("click", () => {
+      reviewExplorerState.viewMode = "list";
+      btnReviewList.classList.add("active");
+      if (btnReviewGrid) btnReviewGrid.classList.remove("active");
+      renderFoldersTree();
+    });
+  }
+
+  const btnEmptyLoadN5 = document.getElementById("btn-empty-load-n5-kanji");
+  if (btnEmptyLoadN5) {
+    btnEmptyLoadN5.addEventListener("click", async () => {
+      btnEmptyLoadN5.disabled = true;
+      try {
+        await loadN5KanjiDeck({ notify: true });
+      } catch (err) {
+        console.error("Failed to load preset deck:", err);
+      } finally {
+        btnEmptyLoadN5.disabled = false;
+      }
+    });
+  }
+}
+
+/**
+ * Render the Review Collections Explorer widget
+ */
+export function renderFoldersTree() {
+  const container = dom.foldersTreeContainer || document.getElementById("folders-tree-container");
+  if (!container) return;
+
+  const breadcrumbsEl = document.getElementById("review-explorer-breadcrumbs");
+  const btnUp = document.getElementById("btn-review-explorer-up");
+  const isAtRoot = reviewExplorerState.currentFolder === null && !reviewExplorerState.searchQuery;
+
+  if (btnUp) {
+    btnUp.disabled = isAtRoot;
+  }
+
+  // Update Breadcrumbs
+  if (breadcrumbsEl) {
+    breadcrumbsEl.innerHTML = "";
+
+    // Root chip: All Collections
+    const rootChip = document.createElement("button");
+    rootChip.type = "button";
+    rootChip.className = `breadcrumb-chip ${isAtRoot ? "active" : ""}`;
+    rootChip.innerHTML = `<svg class="chip-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg><span>All Collections</span>`;
+    rootChip.title = "View all collections";
+    rootChip.addEventListener("click", () => {
+      reviewExplorerState.currentFolder = null;
+      reviewExplorerState.searchQuery = "";
+      const searchInput = document.getElementById("review-explorer-search-input");
+      if (searchInput) searchInput.value = "";
+      renderFoldersTree();
+    });
+    breadcrumbsEl.appendChild(rootChip);
+
+    // Active Folder Chip
+    if (reviewExplorerState.currentFolder) {
+      const sep = document.createElement("span");
+      sep.className = "breadcrumb-sep";
+      sep.textContent = "›";
+      breadcrumbsEl.appendChild(sep);
+
+      const folderChip = document.createElement("button");
+      folderChip.type = "button";
+      folderChip.className = `breadcrumb-chip ${!reviewExplorerState.searchQuery ? "active" : ""}`;
+      folderChip.innerHTML = `<svg class="chip-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg><span>${escapeHTML(reviewExplorerState.currentFolder)}</span>`;
+      folderChip.title = `Folder: ${reviewExplorerState.currentFolder}`;
+      folderChip.addEventListener("click", () => {
+        reviewExplorerState.searchQuery = "";
+        const searchInput = document.getElementById("review-explorer-search-input");
+        if (searchInput) searchInput.value = "";
+        renderFoldersTree();
+      });
+      breadcrumbsEl.appendChild(folderChip);
+    }
+
+    // Active Search Query Chip
+    if (reviewExplorerState.searchQuery) {
+      const sep = document.createElement("span");
+      sep.className = "breadcrumb-sep";
+      sep.textContent = "›";
+      breadcrumbsEl.appendChild(sep);
+
+      const searchChip = document.createElement("button");
+      searchChip.type = "button";
+      searchChip.className = "breadcrumb-chip active";
+      searchChip.innerHTML = `<svg class="chip-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><span>"${escapeHTML(reviewExplorerState.searchQuery)}"</span>`;
+      searchChip.title = "Click to clear search";
+      searchChip.addEventListener("click", () => {
+        reviewExplorerState.searchQuery = "";
+        const searchInput = document.getElementById("review-explorer-search-input");
+        if (searchInput) searchInput.value = "";
+        renderFoldersTree();
+      });
+      breadcrumbsEl.appendChild(searchChip);
+    }
+  }
+
+  container.className = `folders-tree-container review-explorer-viewport ${
+    reviewExplorerState.viewMode === "list" ? "review-explorer-list" : "review-explorer-grid"
+  }`;
+  container.innerHTML = "";
+
+  const now = Date.now();
+  const folderMap = new Map();
+  const standaloneMap = new Map();
+
+  cardState.allCards.forEach(card => {
+    if (card.deleted) return;
+    const folder = getCardFolder(card);
+    const deck = getCardDeck(card);
+    const isDue = isCardDue(card, now);
+    if (folder) {
+      if (!folderMap.has(folder)) folderMap.set(folder, new Map());
+      const dm = folderMap.get(folder);
+      if (!dm.has(deck)) dm.set(deck, { total: 0, due: 0 });
+      const s = dm.get(deck);
+      s.total++;
+      if (isDue) s.due++;
+    } else {
+      const d = deck || "Default";
+      if (!standaloneMap.has(d)) standaloneMap.set(d, { total: 0, due: 0 });
+      const s = standaloneMap.get(d);
+      s.total++;
+      if (isDue) s.due++;
+    }
+  });
+
+  if (folderMap.size === 0 && standaloneMap.size === 0) {
+    container.innerHTML = "<p class='help-text' style='padding: 14px 10px; width: 100%;'>No collections created yet. Add cards or import decks to begin.</p>";
+    return;
+  }
+
+  const query = reviewExplorerState.searchQuery.toLowerCase();
+
+  // Mode 1: Search Filter Active across all collections
+  if (query) {
+    let matchedCount = 0;
+
+    // Matching Folders
+    Array.from(folderMap.keys()).sort().forEach(folder => {
+      const dm = folderMap.get(folder);
+      let totalCards = 0, totalDue = 0;
+      dm.forEach(s => { totalCards += s.total; totalDue += s.due; });
+
+      if (folder.toLowerCase().includes(query)) {
+        matchedCount++;
+        container.appendChild(createFolderTile(folder, totalCards, totalDue, dm.size));
+      }
+    });
+
+    // Matching Sub-decks inside folders
+    Array.from(folderMap.keys()).sort().forEach(folder => {
+      const dm = folderMap.get(folder);
+      Array.from(dm.keys()).sort().forEach(deck => {
+        if (deck.toLowerCase().includes(query)) {
+          matchedCount++;
+          const s = dm.get(deck);
+          container.appendChild(createDeckTile(folder, deck, s.total, s.due));
+        }
+      });
+    });
+
+    // Matching Standalone Decks
+    Array.from(standaloneMap.keys()).sort().forEach(deck => {
+      if (deck.toLowerCase().includes(query)) {
+        matchedCount++;
+        const s = standaloneMap.get(deck);
+        container.appendChild(createDeckTile(null, deck, s.total, s.due));
+      }
+    });
+
+    if (matchedCount === 0) {
+      container.innerHTML = `<p class='help-text' style='padding: 14px 10px; width: 100%;'>No collections match "<strong>${escapeHTML(query)}</strong>".</p>`;
+    }
+    return;
+  }
+
+  // Mode 2: Drilled down into a folder
+  if (reviewExplorerState.currentFolder !== null) {
+    const folder = reviewExplorerState.currentFolder;
+    if (!folderMap.has(folder)) {
+      reviewExplorerState.currentFolder = null;
+      renderFoldersTree();
+      return;
+    }
+
+    const dm = folderMap.get(folder);
+    Array.from(dm.keys()).sort().forEach(deck => {
+      const s = dm.get(deck);
+      container.appendChild(createDeckTile(folder, deck, s.total, s.due));
+    });
+    return;
+  }
+
+  // Mode 3: Root Level (Folders + Standalone Decks)
+  // 1. Folders
+  Array.from(folderMap.keys()).sort().forEach(folder => {
+    const dm = folderMap.get(folder);
+    let totalCards = 0, totalDue = 0;
+    dm.forEach(s => { totalCards += s.total; totalDue += s.due; });
+    container.appendChild(createFolderTile(folder, totalCards, totalDue, dm.size));
+  });
+
+  // 2. Standalone Collections
+  Array.from(standaloneMap.keys()).sort().forEach(deck => {
+    const s = standaloneMap.get(deck);
+    container.appendChild(createDeckTile(null, deck, s.total, s.due));
+  });
+}
+
+/**
+ * Create an interactive folder tile for the Review Explorer
+ */
+function createFolderTile(folder, totalCards, totalDue, subdeckCount) {
+  const isSelected = selectionState.selectedDeck === `folder:${folder}`;
+  const tile = document.createElement("div");
+  tile.className = `review-explorer-tile ${isSelected ? "is-active-deck" : ""}`;
+  tile.title = `Click to open folder "${folder}"`;
+
+  const header = document.createElement("div");
+  header.className = "review-tile-header";
+
+  const titleGroup = document.createElement("div");
+  titleGroup.className = "review-tile-title-group";
+  titleGroup.innerHTML = `
+    <div class="review-tile-icon">📁</div>
+    <div class="review-tile-text">
+      <div class="review-tile-title">${escapeHTML(folder)}</div>
+      <div class="review-tile-sub">${subdeckCount} collection${subdeckCount === 1 ? "" : "s"}</div>
+    </div>
+  `;
+
+  const badge = document.createElement("span");
+  badge.className = `review-tile-badge ${totalDue > 0 ? "due" : ""}`;
+  badge.textContent = `${totalCards} cards${totalDue > 0 ? ` • ${totalDue} due` : ""}`;
+
+  header.appendChild(titleGroup);
+  header.appendChild(badge);
+  tile.appendChild(header);
+
+  const actions = document.createElement("div");
+  actions.className = "review-tile-actions";
+
+  const btnOpen = document.createElement("button");
+  btnOpen.type = "button";
+  btnOpen.className = "btn-review-tile-action";
+  btnOpen.textContent = "Open ↳";
+  btnOpen.title = `Open folder "${folder}"`;
+  btnOpen.addEventListener("click", (e) => {
+    e.stopPropagation();
+    reviewExplorerState.currentFolder = folder;
+    reviewExplorerState.searchQuery = "";
+    const searchInput = document.getElementById("review-explorer-search-input");
+    if (searchInput) searchInput.value = "";
+    renderFoldersTree();
+  });
+  actions.appendChild(btnOpen);
+
+  if (totalDue > 0) {
+    const btnStudy = document.createElement("button");
+    btnStudy.type = "button";
+    btnStudy.className = "btn-review-tile-action btn-study";
+    btnStudy.textContent = `Study (${totalDue})`;
+    btnStudy.title = `Study due cards in folder "${folder}"`;
+    btnStudy.addEventListener("click", async (e) => {
+      e.stopPropagation();
+      setActiveDeckSelection(`folder:${folder}`);
+      switchView("view-review");
+      const { startStudySession } = await import("./study.js");
+      startStudySession(false);
+    });
+    actions.appendChild(btnStudy);
+  }
+
+  const btnPractice = document.createElement("button");
+  btnPractice.type = "button";
+  btnPractice.className = "btn-review-tile-action";
+  btnPractice.textContent = "Practice";
+  btnPractice.title = `Practice all ${totalCards} cards in "${folder}"`;
+  btnPractice.addEventListener("click", async (e) => {
+    e.stopPropagation();
+    setActiveDeckSelection(`folder:${folder}`);
+    switchView("view-review");
+    const { startStudySession } = await import("./study.js");
+    startStudySession(true);
+  });
+  actions.appendChild(btnPractice);
+
+  const btnReset = document.createElement("button");
+  btnReset.type = "button";
+  btnReset.className = "btn-review-tile-action btn-icon-only";
+  btnReset.title = `Reset FSRS spaced repetition data for folder "${folder}"`;
+  btnReset.innerHTML = `<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>`;
+  btnReset.addEventListener("click", (e) => {
+    e.stopPropagation();
+    promptResetFolderFSRS(folder, totalCards);
+  });
+  actions.appendChild(btnReset);
+
+  const btnDelete = document.createElement("button");
+  btnDelete.type = "button";
+  btnDelete.className = "btn-review-tile-action btn-icon-only";
+  btnDelete.title = `Delete folder "${folder}" and all its collections`;
+  btnDelete.innerHTML = `<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>`;
+  btnDelete.addEventListener("click", (e) => {
+    e.stopPropagation();
+    deleteFolder(folder, totalCards);
+  });
+  actions.appendChild(btnDelete);
+
+  tile.appendChild(actions);
+
+  tile.addEventListener("click", () => {
+    reviewExplorerState.currentFolder = folder;
+    reviewExplorerState.searchQuery = "";
+    const searchInput = document.getElementById("review-explorer-search-input");
+    if (searchInput) searchInput.value = "";
+    renderFoldersTree();
+  });
+
+  return tile;
+}
+
+/**
+ * Create an interactive deck tile for the Review Explorer
+ */
+function createDeckTile(folder, deck, total, due) {
+  const selectionKey = folder ? `deck:${folder} / ${deck}` : `deck:${deck}`;
+  const isSelected = selectionState.selectedDeck === selectionKey;
+  const tile = document.createElement("div");
+  tile.className = `review-explorer-tile ${isSelected ? "is-active-deck" : ""}`;
+  tile.title = `Select collection "${deck}"`;
+
+  const header = document.createElement("div");
+  header.className = "review-tile-header";
+
+  const titleGroup = document.createElement("div");
+  titleGroup.className = "review-tile-title-group";
+  titleGroup.innerHTML = `
+    <div class="review-tile-icon">🗃️</div>
+    <div class="review-tile-text">
+      <div class="review-tile-title">${escapeHTML(deck)}</div>
+      <div class="review-tile-sub">${folder ? escapeHTML(folder) : "Standalone collection"}</div>
+    </div>
+  `;
+
+  const badge = document.createElement("span");
+  badge.className = `review-tile-badge ${due > 0 ? "due" : ""}`;
+  badge.textContent = `${total} cards${due > 0 ? ` • ${due} due` : ""}`;
+
+  header.appendChild(titleGroup);
+  header.appendChild(badge);
+  tile.appendChild(header);
+
+  const actions = document.createElement("div");
+  actions.className = "review-tile-actions";
+
+  if (due > 0) {
+    const btnStudy = document.createElement("button");
+    btnStudy.type = "button";
+    btnStudy.className = "btn-review-tile-action btn-study";
+    btnStudy.textContent = `Study (${due})`;
+    btnStudy.title = `Study due cards in "${deck}"`;
+    btnStudy.addEventListener("click", async (e) => {
+      e.stopPropagation();
+      setActiveDeckSelection(selectionKey);
+      switchView("view-review");
+      const { startStudySession } = await import("./study.js");
+      startStudySession(false);
+    });
+    actions.appendChild(btnStudy);
+  }
+
+  const btnPractice = document.createElement("button");
+  btnPractice.type = "button";
+  btnPractice.className = "btn-review-tile-action";
+  btnPractice.textContent = "Practice";
+  btnPractice.title = `Practice all ${total} cards in "${deck}"`;
+  btnPractice.addEventListener("click", async (e) => {
+    e.stopPropagation();
+    setActiveDeckSelection(selectionKey);
+    switchView("view-review");
+    const { startStudySession } = await import("./study.js");
+    startStudySession(true);
+  });
+  actions.appendChild(btnPractice);
+
+  const btnReset = document.createElement("button");
+  btnReset.type = "button";
+  btnReset.className = "btn-review-tile-action btn-icon-only";
+  btnReset.title = `Reset FSRS spaced repetition data for "${deck}"`;
+  btnReset.innerHTML = `<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>`;
+  btnReset.addEventListener("click", (e) => {
+    e.stopPropagation();
+    promptResetDeckFSRS(folder, deck, total);
+  });
+  actions.appendChild(btnReset);
+
+  const btnDelete = document.createElement("button");
+  btnDelete.type = "button";
+  btnDelete.className = "btn-review-tile-action btn-icon-only";
+  btnDelete.title = `Delete collection "${deck}"`;
+  btnDelete.innerHTML = `<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>`;
+  btnDelete.addEventListener("click", (e) => {
+    e.stopPropagation();
+    deleteDeck(folder, deck, total);
+  });
+  actions.appendChild(btnDelete);
+
+  tile.appendChild(actions);
+
+  tile.addEventListener("click", () => {
+    setActiveDeckSelection(selectionKey);
+  });
+
+  return tile;
+}
+
+export function deleteDeck(folderName, deckName, count) {
+  const label = folderName ? `${folderName} / ${deckName}` : deckName;
+  showModal(
+    `Delete Collection "${label}"?`,
+    `Are you sure you want to delete this collection (${count} cards)? This will remove all of its cards.`,
+    async () => {
+      const now = Date.now();
+      const toDelete = cardState.allCards.filter(c => {
+        if (c.deleted) return false;
+        if (folderName) {
+          return getCardFolder(c).toLowerCase() === folderName.toLowerCase() &&
+                 getCardDeck(c).toLowerCase() === deckName.toLowerCase();
+        } else {
+          return !getCardFolder(c) && getCardDeck(c).toLowerCase() === deckName.toLowerCase();
+        }
+      }).map(c => ({ ...c, deleted: true, last_modified: now }));
+
+      if (toDelete.length > 0) {
+        try {
+          await db.saveCards(toDelete);
+          showToast(`Deleted collection "${label}" (${toDelete.length} cards)`, "success");
+          await loadCardsFromDB();
+          onSyncRequest();
+        } catch (err) {
+          console.error("Delete deck error:", err);
+          showToast("Failed to delete collection locally", "error");
+        }
+      }
+    }
+  );
+}
+
+export function deleteFolder(folderName, count) {
+  showModal(
+    `Delete Folder "${folderName}"?`,
+    `Are you sure you want to delete the folder "${folderName}" and ALL of its collections (${count} total cards)?`,
+    async () => {
+      const now = Date.now();
+      const toDelete = cardState.allCards.filter(c => {
+        if (c.deleted) return false;
+        return getCardFolder(c).toLowerCase() === folderName.toLowerCase();
+      }).map(c => ({ ...c, deleted: true, last_modified: now }));
+
+      if (toDelete.length > 0) {
+        try {
+          await db.saveCards(toDelete);
+          showToast(`Deleted folder "${folderName}" (${toDelete.length} cards)`, "success");
+          await loadCardsFromDB();
+          onSyncRequest();
+        } catch (err) {
+          console.error("Delete folder error:", err);
+          showToast("Failed to delete folder locally", "error");
+        }
+      }
+    }
+  );
+}
+
+export async function executeResetCardsFSRS(cardsToReset, label) {
+  if (!cardsToReset || cardsToReset.length === 0) {
+    showToast("No cards to reset", "info");
+    return;
+  }
+
+  const now = Date.now();
+  const updatedCards = cardsToReset.map(c => {
+    const copy = { ...c, fsrs_stats: createDefaultFSRSStats(), last_modified: now };
+    delete copy.sm2_stats;
+    return copy;
+  });
+
+  try {
+    await db.resetCardProgress(updatedCards);
+    showToast(`Reset FSRS data for ${updatedCards.length} cards in "${label}"`, "success");
+    await loadCardsFromDB();
+    onSyncRequest();
+  } catch (err) {
+    console.error("Reset FSRS data error:", err);
+    showToast("Failed to reset FSRS data", "error");
+  }
+}
+
+export function promptResetCurrentSelectionFSRS() {
+  const currentVal = selectionState.selectedDeck || "all";
+  if (currentVal === "all") {
+    showToast("Select a specific collection or folder to reset FSRS data", "info");
+    return;
+  }
+
+  const label = formatDeckSelectionLabel(currentVal);
+  const targetCards = cardState.allCards.filter(c => !c.deleted && matchesDeckSelection(c, currentVal));
+
+  if (targetCards.length === 0) {
+    showToast(`No cards found in "${label}"`, "info");
+    return;
+  }
+
+  showModal(
+    `Reset FSRS Data for "${label}"?`,
+    `Are you sure you want to completely erase FSRS spaced repetition data and review logs for all ${targetCards.length} cards in this collection? All cards will return to New state, but card content will NOT be deleted.`,
+    () => executeResetCardsFSRS(targetCards, label)
+  );
+}
+
+export function promptResetDeckFSRS(folderName, deckName, count) {
+  const label = folderName ? `${folderName} / ${deckName}` : deckName;
+  const targetCards = cardState.allCards.filter(c => {
+    if (c.deleted) return false;
+    if (folderName) {
+      return getCardFolder(c).toLowerCase() === folderName.toLowerCase() &&
+             getCardDeck(c).toLowerCase() === deckName.toLowerCase();
+    } else {
+      return !getCardFolder(c) && getCardDeck(c).toLowerCase() === deckName.toLowerCase();
+    }
+  });
+
+  const cardCount = count !== undefined ? count : targetCards.length;
+  showModal(
+    `Reset FSRS Data for "${label}"?`,
+    `Are you sure you want to completely erase FSRS spaced repetition data and review logs for this collection (${cardCount} cards)? All cards will return to New state, but card content will NOT be deleted.`,
+    () => executeResetCardsFSRS(targetCards, label)
+  );
+}
+
+export function promptResetFolderFSRS(folderName, count) {
+  const targetCards = cardState.allCards.filter(c => {
+    if (c.deleted) return false;
+    return getCardFolder(c).toLowerCase() === folderName.toLowerCase();
+  });
+
+  const cardCount = count !== undefined ? count : targetCards.length;
+  showModal(
+    `Reset FSRS Data for Folder "${folderName}"?`,
+    `Are you sure you want to completely erase FSRS spaced repetition data and review logs for ALL collections in folder "${folderName}" (${cardCount} cards)? All cards will return to New state, but card content will NOT be deleted.`,
+    () => executeResetCardsFSRS(targetCards, folderName)
+  );
+}
+
+let reviewHistory = {};
+export async function recordDailyReview() {
+  let legacy = {};
+  try { legacy = JSON.parse(localStorage.getItem("app-review-history") || "{}"); } catch {}
+  try {
+    reviewHistory = await db.getReviewHistory(legacy);
+    renderHeatmap();
+  } catch (error) {
+    console.warn("Unable to refresh review history:", error);
+  }
+}
+
+export function calculateStreak(h = {}) {
+  let streak = 0;
+  const d = new Date();
+  const todayKey = getLocalDateString(d);
+  if (h[todayKey] > 0) {
+    streak++;
+    d.setDate(d.getDate() - 1);
+  } else {
+    d.setDate(d.getDate() - 1);
+    const yest = getLocalDateString(d);
+    if (!h[yest] || h[yest] <= 0) return 0;
+    streak++;
+    d.setDate(d.getDate() - 1);
+  }
+  for (let limit = 0; limit < 3650; limit++) {
+    const key = getLocalDateString(d);
+    if (h[key] > 0) {
+      streak++;
+      d.setDate(d.getDate() - 1);
+    } else {
+      break;
+    }
+  }
+  return streak;
+}
+
+export function renderHeatmap() {
+  if (!dom.dashboardHeatmapGrid) return;
+  const h = reviewHistory;
+  dom.dashboardHeatmapGrid.innerHTML = "";
+  let total = 0;
+  const today = new Date();
+  for (let i = 59; i >= 0; i--) {
+    const d = new Date(today.getFullYear(), today.getMonth(), today.getDate() - i);
+    const key = getLocalDateString(d);
+    const count = h[key] || 0;
+    total += count;
+    const cell = document.createElement("div");
+    cell.className = "heatmap-cell";
+    cell.title = `${key}: ${count} reviews`;
+    cell.classList.add(count === 0 ? "level-0" : count <= 5 ? "level-1" : count <= 15 ? "level-2" : count <= 30 ? "level-3" : "level-4");
+    dom.dashboardHeatmapGrid.appendChild(cell);
+  }
+  const sub = document.getElementById("heatmap-reviews-count");
+  if (sub) sub.textContent = `${total} reviews in last 60 days`;
+  const streakVal = calculateStreak(h);
+  const streak = document.getElementById("stat-streak-days");
+  if (streak) streak.textContent = streakVal;
+  const heroStreak = document.getElementById("hero-streak-days");
+  if (heroStreak) heroStreak.textContent = `${streakVal}d`;
+}
+
+let quickAddBusy = false;
+export async function handleQuickAddCard() {
+  if (quickAddBusy) return;
+  const front = dom.quickFront?.value.trim();
+  const back = dom.quickBack?.value.trim();
+  if (!front || !back) { showToast("Please enter both Front and Back content", "error"); return; }
+
+  const now = Date.now();
+  const card = {
+    id: generateUUID(),
+    front,
+    sub: dom.quickSub?.value.trim() || undefined,
+    back,
+    description: dom.quickDescription?.value.trim() || undefined,
+    folder: dom.quickFolder?.value.trim() || undefined,
+    deck: dom.quickDeck?.value.trim() || "Default",
+    lang: dom.quickLang?.value || undefined,
+    fsrs_stats: createDefaultFSRSStats(),
+    last_modified: now
+  };
+
+  quickAddBusy = true;
+  if (dom.btnQuickAdd) dom.btnQuickAdd.disabled = true;
+  try {
+    await db.saveCard(card);
+    showToast("Card saved.", "success");
+    dom.quickFront.value = ""; dom.quickSub.value = "";
+    dom.quickBack.value = ""; dom.quickDescription.value = "";
+    await loadCardsFromDB();
+    onSyncRequest();
+  } catch (err) {
+    console.error("Quick add error:", err);
+    showToast("Failed to save card locally", "error");
+  } finally { quickAddBusy = false; if (dom.btnQuickAdd) dom.btnQuickAdd.disabled = false; }
+}
+
+
+========================================================================
+FILE: js/analytics.js
+========================================================================
+/**
+ * anamnesis — Data Science Cognitive Intelligence & Memory Analytics Engine
+ *
+ * Implements research-grade cognitive modeling and memory efficiency analytics:
+ * 1. Wilson Score 95% Confidence Intervals for Empirical Retention
+ * 2. Multi-Level Deck Health & Retention Matrix
+ * 3. Leech Severity Index (LSI) & Memory Trap Diagnostics
+ * 4. Response Dwell Time & Cognitive Friction Latency
+ * 5. Circadian Efficiency Profiler (24-Hour Recall Performance)
+ * 6. Timeliness & Overdue Forgetting Curve Degradation
+ * 7. FSRS-5 Reliability Diagram & Brier Calibration Score
+ * 8. Automated Heuristic Reflection & Prescription Engine
+ */
+
+import { calculateRetrievability, DEFAULT_TARGET_RETENTION } from "../fsrs.js";
+import { getCardFolder, getCardDeck, matchesDeckSelection } from "./utils.js";
+
+// ============================================================================
+// 1. STATISTICAL CONFIDENCE INTERVALS (Wilson Score Interval)
+// ============================================================================
+
+/**
+ * Calculates Wilson Score Interval for a binomial proportion (retention rate).
+ * Provides statistical rigor for decks with low review counts where simple percentages lie.
+ *
+ * @param {number} successes Number of recalled reviews (grades 2, 3, 4)
+ * @param {number} total Total review attempts (grades 1, 2, 3, 4)
+ * @param {number} confidence Confidence level (default 0.95 for 95% CI, z ~ 1.95996)
+ * @returns {{ center: number, lower: number, upper: number, margin: number, p: number, formatted: string }}
+ */
+export function wilsonScoreInterval(successes, total, confidence = 0.95) {
+  const n = Math.max(0, parseInt(total, 10) || 0);
+  const s = Math.max(0, parseInt(successes, 10) || 0);
+
+  if (n <= 0) {
+    return {
+      center: 0,
+      lower: 0,
+      upper: 0,
+      margin: 0,
+      p: 0,
+      formatted: "0.0% (±0.0%)"
+    };
+  }
+
+  const p = Math.min(1, Math.max(0, s / n));
+  // Standard normal quantile for confidence level
+  let z = 1.95996398454; // 95% CI
+  if (Math.abs(confidence - 0.90) < 0.01) z = 1.64485362695;
+  if (Math.abs(confidence - 0.99) < 0.01) z = 2.57582930355;
+
+  const z2 = z * z;
+  const denominator = 1 + z2 / n;
+  const center = (p + z2 / (2 * n)) / denominator;
+  const radicand = (p * (1 - p)) / n + z2 / (4 * n * n);
+  const margin = (z * Math.sqrt(Math.max(0, radicand))) / denominator;
+
+  const lower = Math.max(0, center - margin);
+  const upper = Math.min(1, center + margin);
+
+  const pct = (p * 100).toFixed(1);
+  const mPct = (margin * 100).toFixed(1);
+
+  return {
+    center: Math.round(center * 10000) / 10000,
+    lower: Math.round(lower * 10000) / 10000,
+    upper: Math.round(upper * 10000) / 10000,
+    margin: Math.round(margin * 10000) / 10000,
+    p: Math.round(p * 10000) / 10000,
+    formatted: `${pct}% (±${mPct}%)`
+  };
+}
+
+// ============================================================================
+// 2. WORD / CARD COGNITIVE FRICTION (Leech Severity Index)
+// ============================================================================
+
+/**
+ * Computes the Leech Severity Index (LSI) for an individual card.
+ *
+ * LSI combines:
+ * - Repeated memory lapses (L)
+ * - Intrinsic FSRS difficulty (D in [1, 10])
+ * - Memory stability stagnation (S in days)
+ *
+ * Formula: LSI = Lapses * (Difficulty / 10) * (1 / log2(max(0.1, Stability) + 2))
+ *
+ * @param {number} lapses Number of failed reviews (lapses)
+ * @param {number} difficulty FSRS difficulty rating (1..10)
+ * @param {number} stability FSRS stability rating in days
+ * @param {number} reps Total repetitions
+ * @returns {number} Dynamic Leech Severity score (0.0 to 20.0+)
+ */
+export function calculateLeechSeverity(lapses = 0, difficulty = 5.0, stability = 0.1, reps = 0) {
+  const l = Math.max(0, Number(lapses) || 0);
+  if (l === 0) return 0;
+
+  const d = Math.min(10, Math.max(1, Number(difficulty) || 5.0));
+  const s = Math.max(0.01, Number(stability) || 0.1);
+
+  // log2(S + 2): as stability grows (e.g. S=30 -> log2(32) = 5), LSI attenuates drastically
+  const logTerm = Math.log2(s + 2);
+  const lsi = l * (d / 10) * (1 / Math.max(0.5, logTerm));
+
+  return Math.round(lsi * 100) / 100;
+}
+
+/**
+ * Calculates Memory Return-on-Investment (Stability Days gained per minute spent)
+ *
+ * @param {number} stabilityDelta Net stability gained (S_after - S_before)
+ * @param {number} durationMs Active dwell time in milliseconds
+ * @returns {number} Days gained per minute of active recall
+ */
+export function calculateCardMemoryROI(stabilityDelta = 0, durationMs = 0) {
+  const delta = Math.max(0, Number(stabilityDelta) || 0);
+  const mins = Math.max(0.05, (Number(durationMs) || 5000) / 60000);
+  return Math.round((delta / mins) * 10) / 10;
+}
+
+// ============================================================================
+// 3. COMPOSITE EFFICIENCY SCORE
+// ============================================================================
+
+/**
+ * Computes a standardized 0-100 composite efficiency score and letter grade.
+ *
+ * Balanced weights:
+ * - Empirical Retention vs Target (40%)
+ * - Stability Velocity (30%)
+ * - Difficulty Management (15%)
+ * - Dwell Latency Efficiency (15%)
+ *
+ * @param {Object} params
+ * @returns {{ score: number, grade: string }}
+ */
+export function calculateEfficiencyScore({
+  retentionRate = 0,
+  targetRetention = 0.90,
+  stabilityVelocity = 0,
+  avgDifficulty = 5.0,
+  avgDurationMs = 0
+}) {
+  const target = Math.max(0.70, Number(targetRetention) || 0.90);
+  const ret = Math.min(1, Math.max(0, Number(retentionRate) || 0));
+
+  // 1. Retention component (40 pts)
+  const retRatio = Math.min(1.15, ret / target);
+  const retPoints = Math.min(40, retRatio * 38);
+
+  // 2. Stability velocity component (30 pts) — benchmark: 3.0 days/review = 30 pts
+  const vel = Math.max(0, Number(stabilityVelocity) || 0);
+  const velPoints = Math.min(30, (vel / 3.0) * 30);
+
+  // 3. Difficulty component (15 pts) — lower average difficulty = cleaner cards
+  const diff = Math.min(10, Math.max(1, Number(avgDifficulty) || 5.0));
+  const diffPoints = Math.max(0, (1 - diff / 10)) * 15;
+
+  // 4. Latency component (15 pts) — target: <= 4000ms = 15 pts, >= 15000ms = 2 pts
+  const durSec = avgDurationMs > 0 ? avgDurationMs / 1000 : 4.5;
+  const latPoints = Math.max(2, Math.min(15, 15 * (1 - (durSec - 2) / 16)));
+
+  const totalScore = Math.round(Math.min(100, Math.max(0, retPoints + velPoints + diffPoints + latPoints)) * 10) / 10;
+
+  let grade = "C";
+  if (totalScore >= 92) grade = "A+";
+  else if (totalScore >= 84) grade = "A";
+  else if (totalScore >= 75) grade = "B+";
+  else if (totalScore >= 66) grade = "B";
+  else if (totalScore >= 55) grade = "C";
+  else grade = "D";
+
+  return { score: totalScore, grade };
+}
+
+// ============================================================================
+// 4. DECK-LEVEL RETENTION & HEALTH MATRIX AGGREGATOR
+// ============================================================================
+
+/**
+ * Generates comprehensive deck-level data-science analytics across all collections.
+ *
+ * @param {Array<Object>} cards All flashcards in database
+ * @param {Array<Object>} reviewLogs Historical review logs
+ * @param {Object} options Configuration options
+ * @returns {{ decks: Array<Object>, summary: Object }}
+ */
+export function analyzeDecks(cards = [], reviewLogs = [], options = {}) {
+  const targetRetention = options.targetRetention ?? DEFAULT_TARGET_RETENTION;
+  const timeHorizonDays = options.timeHorizonDays || null;
+  const now = options.now ?? Date.now();
+  const timeLimit = timeHorizonDays ? now - (timeHorizonDays * 24 * 60 * 60 * 1000) : 0;
+
+  // Build card lookup map
+  const cardMap = new Map();
+  const validCards = (cards || []).filter(c => !c.deleted);
+  validCards.forEach(c => {
+    const cid = c.id || c._id;
+    if (cid) cardMap.set(cid, c);
+  });
+
+  // Filter relevant review logs
+  const filteredLogs = (reviewLogs || []).filter(log => {
+    if (!log || !log.timestamp) return false;
+    if (timeLimit > 0 && log.timestamp < timeLimit) return false;
+    return true;
+  });
+
+  // Group cards by deck key (folder / deck)
+  const deckCardsMap = new Map();
+  validCards.forEach(card => {
+    const folder = getCardFolder(card);
+    const deck = getCardDeck(card) || "Default";
+    const key = folder ? `${folder} / ${deck}` : deck;
+    if (!deckCardsMap.has(key)) {
+      deckCardsMap.set(key, { folder, deck, cards: [] });
+    }
+    deckCardsMap.get(key).cards.push(card);
+  });
+
+  // Group logs by deck key
+  const deckLogsMap = new Map();
+  filteredLogs.forEach(log => {
+    let key = "Default";
+    if (log.folder && log.deck) {
+      key = `${log.folder} / ${log.deck}`;
+    } else if (log.deck) {
+      key = log.deck;
+    } else if (log.card_id && cardMap.has(log.card_id)) {
+      const c = cardMap.get(log.card_id);
+      const folder = getCardFolder(c);
+      const deck = getCardDeck(c) || "Default";
+      key = folder ? `${folder} / ${deck}` : deck;
+    }
+
+    if (!deckLogsMap.has(key)) {
+      deckLogsMap.set(key, []);
+    }
+    deckLogsMap.get(key).push(log);
+  });
+
+  // Combine unique keys
+  const allKeys = new Set([...deckCardsMap.keys(), ...deckLogsMap.keys()]);
+  const deckResults = [];
+
+  let overallCardsCount = 0;
+  let overallReviewsCount = 0;
+  let overallPassesCount = 0;
+  let overallLapsesCount = 0;
+  let overallStabilityGain = 0;
+  let overallDurationMs = 0;
+  let overallDurationCount = 0;
+
+  allKeys.forEach(key => {
+    const deckInfo = deckCardsMap.get(key) || { folder: "", deck: key, cards: [] };
+    const dCards = deckInfo.cards;
+    const dLogs = deckLogsMap.get(key) || [];
+
+    // Card state distributions
+    let newCount = 0;
+    let learningCount = 0;
+    let reviewCount = 0;
+    let matureCount = 0; // Stability >= 21 days
+    let totalDifficulty = 0;
+    let totalStability = 0;
+    let reviewedCardCount = 0;
+    let leechCount = 0;
+
+    dCards.forEach(card => {
+      const fsrs = card.fsrs_stats || {};
+      const st = fsrs.state ?? 0;
+      const s = fsrs.stability || 0;
+      const d = fsrs.difficulty || 5.0;
+      const lapses = fsrs.lapses || 0;
+      const reps = fsrs.repetitions || 0;
+
+      if (st === 0 || reps === 0) {
+        newCount++;
+      } else if (st === 1 || st === 3) {
+        learningCount++;
+        reviewedCardCount++;
+        totalStability += s;
+        totalDifficulty += d;
+      } else {
+        reviewCount++;
+        reviewedCardCount++;
+        totalStability += s;
+        totalDifficulty += d;
+        if (s >= 21) matureCount++;
+      }
+
+      const lsi = calculateLeechSeverity(lapses, d, s, reps);
+      if (lsi >= 2.0 || lapses >= 3) {
+        leechCount++;
+      }
+    });
+
+    // Review statistics
+    let passes = 0;
+    let fails = 0;
+    let hardCount = 0;
+    let goodCount = 0;
+    let easyCount = 0;
+    let netStabilityGain = 0;
+    let totalDuration = 0;
+    let durationLogCount = 0;
+
+    dLogs.forEach(log => {
+      const g = Number(log.grade) || 0;
+      if (g >= 2) passes++;
+      else if (g === 1) fails++;
+
+      if (g === 2) hardCount++;
+      else if (g === 3) goodCount++;
+      else if (g === 4) easyCount++;
+
+      const sBefore = Number(log.stability_before) || 0;
+      const sAfter = Number(log.stability_after) || 0;
+      netStabilityGain += Math.max(0, sAfter - sBefore);
+
+      if (log.duration_ms && log.duration_ms > 0) {
+        totalDuration += Math.min(180000, log.duration_ms);
+        durationLogCount++;
+      }
+    });
+
+    const totalReviews = passes + fails;
+    const empiricalRetention = totalReviews > 0 ? passes / totalReviews : 0;
+    const wilson = wilsonScoreInterval(passes, totalReviews);
+    const calibrationDelta = totalReviews > 0 ? empiricalRetention - targetRetention : 0;
+
+    const avgStability = reviewedCardCount > 0 ? Math.round((totalStability / reviewedCardCount) * 10) / 10 : 0;
+    const avgDifficulty = reviewedCardCount > 0 ? Math.round((totalDifficulty / reviewedCardCount) * 10) / 10 : 5.0;
+    const stabilityVelocity = totalReviews > 0 ? Math.round((netStabilityGain / totalReviews) * 100) / 100 : 0;
+    const avgDurationMs = durationLogCount > 0 ? Math.round(totalDuration / durationLogCount) : 0;
+
+    const { score: efficiencyScore, grade: efficiencyGrade } = calculateEfficiencyScore({
+      retentionRate: empiricalRetention,
+      targetRetention,
+      stabilityVelocity,
+      avgDifficulty,
+      avgDurationMs
+    });
+
+    // Determine Health Status
+    let healthStatus = "optimal";
+    let healthLabel = "Optimal Health";
+    if (totalReviews < 5 && dCards.length < 5) {
+      healthStatus = "insufficient_data";
+      healthLabel = "Emerging / Low Data";
+    } else if (totalReviews >= 5 && (empiricalRetention < 0.78 || calibrationDelta < -0.12)) {
+      healthStatus = "critical_friction";
+      healthLabel = "Critical Friction";
+    } else if (totalReviews >= 5 && (empiricalRetention < 0.85 || calibrationDelta < -0.05)) {
+      healthStatus = "needs_attention";
+      healthLabel = "Needs Attention";
+    } else if (totalReviews >= 25 && empiricalRetention > 0.97) {
+      healthStatus = "over_practiced";
+      healthLabel = "High Over-Practice";
+    }
+
+    deckResults.push({
+      key,
+      folder: deckInfo.folder || "",
+      deck: deckInfo.deck || key,
+      totalCards: dCards.length,
+      newCards: newCount,
+      learningCards: learningCount,
+      reviewCards: reviewCount,
+      matureCards: matureCount,
+      totalReviews,
+      passedReviews: passes,
+      failedReviews: fails,
+      hardCount,
+      goodCount,
+      easyCount,
+      empiricalRetention: Math.round(empiricalRetention * 1000) / 1000,
+      wilsonCI: wilson,
+      targetRetention,
+      calibrationDelta: Math.round(calibrationDelta * 1000) / 1000,
+      avgStability,
+      avgDifficulty,
+      stabilityVelocity,
+      avgDurationMs,
+      leechCount,
+      efficiencyScore,
+      efficiencyGrade,
+      healthStatus,
+      healthLabel
+    });
+
+    // Rollup accumulators
+    overallCardsCount += dCards.length;
+    overallReviewsCount += totalReviews;
+    overallPassesCount += passes;
+    overallLapsesCount += fails;
+    overallStabilityGain += netStabilityGain;
+    overallDurationMs += totalDuration;
+    overallDurationCount += durationLogCount;
+  });
+
+  // Sort decks: Most reviewed first by default
+  deckResults.sort((a, b) => b.totalReviews - a.totalReviews || b.totalCards - a.totalCards);
+
+  // Overall Library Summary
+  const overallRetention = overallReviewsCount > 0 ? overallPassesCount / overallReviewsCount : 0;
+  const overallWilson = wilsonScoreInterval(overallPassesCount, overallReviewsCount);
+  const overallCalibrationDelta = overallReviewsCount > 0 ? overallRetention - targetRetention : 0;
+  const overallVelocity = overallReviewsCount > 0 ? Math.round((overallStabilityGain / overallReviewsCount) * 100) / 100 : 0;
+  const overallAvgDurationMs = overallDurationCount > 0 ? Math.round(overallDurationMs / overallDurationCount) : 0;
+
+  const { score: overallEfficiencyScore, grade: overallEfficiencyGrade } = calculateEfficiencyScore({
+    retentionRate: overallRetention,
+    targetRetention,
+    stabilityVelocity: overallVelocity,
+    avgDifficulty: 5.0,
+    avgDurationMs: overallAvgDurationMs
+  });
+
+  return {
+    decks: deckResults,
+    summary: {
+      totalDecks: deckResults.length,
+      totalCards: overallCardsCount,
+      totalReviews: overallReviewsCount,
+      passedReviews: overallPassesCount,
+      failedReviews: overallLapsesCount,
+      empiricalRetention: Math.round(overallRetention * 1000) / 1000,
+      wilsonCI: overallWilson,
+      targetRetention,
+      calibrationDelta: Math.round(overallCalibrationDelta * 1000) / 1000,
+      stabilityVelocity: overallVelocity,
+      avgDurationMs: overallAvgDurationMs,
+      efficiencyScore: overallEfficiencyScore,
+      efficiencyGrade: overallEfficiencyGrade
+    }
+  };
+}
+
+// ============================================================================
+// 5. WORD & CARD FRICTION DIAGNOSTICS (Memory Traps & Leech Radar)
+// ============================================================================
+
+/**
+ * Analyzes individual cards to locate cognitive traps, excessive response latency,
+ * and high-friction leeches dragging down deck efficiency.
+ *
+ * @param {Array<Object>} cards Flashcard objects
+ * @param {Array<Object>} reviewLogs Review logs
+ * @param {Object} options Filter options
+ * @returns {Array<Object>} Ranked friction cards with prescriptions
+ */
+export function analyzeCardFriction(cards = [], reviewLogs = [], options = {}) {
+  const limit = options.limit || 30;
+  const selectedDeck = options.selectedDeck || "all";
+
+  // Group review logs by card ID for telemetry
+  const logStatsByCard = new Map();
+  (reviewLogs || []).forEach(log => {
+    if (!log || !log.card_id) return;
+    const cid = log.card_id;
+    if (!logStatsByCard.has(cid)) {
+      logStatsByCard.set(cid, {
+        reviews: 0,
+        fails: 0,
+        totalDuration: 0,
+        durationCount: 0,
+        lastGrade: null,
+        lastTimestamp: 0
+      });
+    }
+    const st = logStatsByCard.get(cid);
+    st.reviews++;
+    if (log.grade === 1) st.fails++;
+    if (log.duration_ms && log.duration_ms > 0) {
+      st.totalDuration += Math.min(180000, log.duration_ms);
+      st.durationCount++;
+    }
+    if (log.timestamp > st.lastTimestamp) {
+      st.lastTimestamp = log.timestamp;
+      st.lastGrade = log.grade;
+    }
+  });
+
+  const frictionCards = [];
+
+  (cards || []).forEach(card => {
+    if (card.deleted) return;
+    if (selectedDeck !== "all" && !matchesDeckSelection(card, selectedDeck)) return;
+
+    const fsrs = card.fsrs_stats || {};
+    const lapses = fsrs.lapses || 0;
+    const reps = fsrs.repetitions || 0;
+    const stability = fsrs.stability || 0;
+    const difficulty = fsrs.difficulty || 5.0;
+
+    const cLogs = logStatsByCard.get(card.id || card._id) || {
+      reviews: reps,
+      fails: lapses,
+      totalDuration: 0,
+      durationCount: 0,
+      lastGrade: null
+    };
+
+    const avgDurationMs = cLogs.durationCount > 0 ? Math.round(cLogs.totalDuration / cLogs.durationCount) : 0;
+    const lsi = calculateLeechSeverity(lapses, difficulty, stability, reps);
+
+    // Friction flags
+    const flags = [];
+    let prescription = "";
+
+    if (lsi >= 2.2 || lapses >= 4) {
+      flags.push("leech_trap");
+      prescription = `Lapsed ${lapses} times with high difficulty (${difficulty.toFixed(1)}). Prompt may be vague or test multiple facts at once.`;
+    } else if (reps >= 5 && stability <= 3.0) {
+      flags.push("memory_treadmill");
+      prescription = `Reviewed ${reps} times but memory stability is trapped under 3 days. Recommend adding an associative mnemonic.`;
+    } else if (avgDurationMs >= 9000) {
+      flags.push("slow_dwell");
+      prescription = `Average recall time is ${(avgDurationMs / 1000).toFixed(1)}s (high cognitive friction). Consider shortening the question.`;
+    } else if (lapses >= 2 && stability <= 1.5) {
+      flags.push("unstable");
+      prescription = `Recent relapse into relearning state. Requires reinforcement.`;
+    }
+
+    if (flags.length > 0 || lsi > 0.8 || lapses >= 2) {
+      frictionCards.push({
+        id: card.id || card._id,
+        front: card.front || "",
+        back: card.back || "",
+        sub: card.sub || "",
+        folder: getCardFolder(card),
+        deck: getCardDeck(card) || "Default",
+        lapses,
+        repetitions: reps,
+        stability: Math.round(stability * 10) / 10,
+        difficulty: Math.round(difficulty * 10) / 10,
+        lsi,
+        reviewsCount: cLogs.reviews,
+        avgDurationMs,
+        flags,
+        prescription: prescription || "Moderate friction. Monitor in upcoming review sessions."
+      });
+    }
+  });
+
+  // Rank by LSI descending, then lapses descending, then difficulty descending
+  frictionCards.sort((a, b) => b.lsi - a.lsi || b.lapses - a.lapses || b.difficulty - a.difficulty);
+
+  return frictionCards.slice(0, limit);
+}
+
+// ============================================================================
+// 6. METHOD & HABIT ERGONOMICS (Circadian, Timeliness, Mode Comparison)
+// ============================================================================
+
+/**
+ * Analyzes study methods, circadian time-of-day efficiency, and overdue review degradation.
+ *
+ * @param {Array<Object>} reviewLogs Review logs
+ * @returns {Object} Ergonomic analytics
+ */
+export function analyzeErgonomics(reviewLogs = []) {
+  // 1. Circadian 24-Hour Profile
+  const hourlyBins = Array.from({ length: 24 }, (_, i) => ({
+    hour: i,
+    label: `${String(i).padStart(2, '0')}:00`,
+    reviews: 0,
+    passes: 0,
+    fails: 0,
+    retention: 0,
+    totalDurationMs: 0,
+    durationCount: 0,
+    avgDurationMs: 0
+  }));
+
+  // 2. Timeliness / Overdue Breakdown
+  const timelinessBins = {
+    early: { label: "Early / Cram (<0.7x interval)", reviews: 0, passes: 0, retention: 0 },
+    on_time: { label: "On-Time (0.7x - 1.3x)", reviews: 0, passes: 0, retention: 0 },
+    overdue_moderate: { label: "Overdue (1.3x - 2.5x)", reviews: 0, passes: 0, retention: 0 },
+    overdue_severe: { label: "Severely Overdue (>2.5x)", reviews: 0, passes: 0, retention: 0 }
+  };
+
+  // 3. Study Mode Comparison
+  const modeStats = {
+    scheduled: { reviews: 0, passes: 0, netStability: 0, totalDuration: 0, durationCount: 0 },
+    practice: { reviews: 0, passes: 0, netStability: 0, totalDuration: 0, durationCount: 0 }
+  };
+
+  (reviewLogs || []).forEach(log => {
+    if (!log || !log.timestamp) return;
+
+    const date = new Date(log.timestamp);
+    const hour = date.getHours();
+    const g = Number(log.grade) || 0;
+    const passed = g >= 2;
+
+    // Circadian binning
+    if (hour >= 0 && hour < 24) {
+      const b = hourlyBins[hour];
+      b.reviews++;
+      if (passed) b.passes++; else b.fails++;
+      if (log.duration_ms && log.duration_ms > 0) {
+        b.totalDurationMs += Math.min(180000, log.duration_ms);
+        b.durationCount++;
+      }
+    }
+
+    // Timeliness binning (requires elapsed_days and prior interval or stability)
+    const elapsed = Number(log.elapsed_days);
+    const interval = Number(log.interval) || 1;
+    if (!isNaN(elapsed) && elapsed > 0 && interval > 0) {
+      const ratio = elapsed / interval;
+      let targetBin = timelinessBins.on_time;
+      if (ratio < 0.7) targetBin = timelinessBins.early;
+      else if (ratio <= 1.3) targetBin = timelinessBins.on_time;
+      else if (ratio <= 2.5) targetBin = timelinessBins.overdue_moderate;
+      else targetBin = timelinessBins.overdue_severe;
+
+      targetBin.reviews++;
+      if (passed) targetBin.passes++;
+    }
+
+    // Mode binning
+    const modeKey = (log.mode === "practice" || log.mode === "practice_buffer") ? "practice" : "scheduled";
+    const m = modeStats[modeKey];
+    m.reviews++;
+    if (passed) m.passes++;
+    const sBefore = Number(log.stability_before) || 0;
+    const sAfter = Number(log.stability_after) || 0;
+    m.netStability += Math.max(0, sAfter - sBefore);
+    if (log.duration_ms && log.duration_ms > 0) {
+      m.totalDuration += Math.min(180000, log.duration_ms);
+      m.durationCount++;
+    }
+  });
+
+  // Normalize Hourly Bins
+  hourlyBins.forEach(b => {
+    b.retention = b.reviews > 0 ? Math.round((b.passes / b.reviews) * 1000) / 1000 : 0;
+    b.avgDurationMs = b.durationCount > 0 ? Math.round(b.totalDurationMs / b.durationCount) : 0;
+  });
+
+  // Calculate Peak & Fatigue Circadian Windows
+  let bestHour = -1;
+  let bestRet = -1;
+  let worstHour = -1;
+  let worstRet = 2.0;
+
+  hourlyBins.forEach(b => {
+    if (b.reviews >= 5) {
+      if (b.retention > bestRet) {
+        bestRet = b.retention;
+        bestHour = b.hour;
+      }
+      if (b.retention < worstRet) {
+        worstRet = b.retention;
+        worstHour = b.hour;
+      }
+    }
+  });
+
+  // Normalize Timeliness Bins
+  Object.values(timelinessBins).forEach(tb => {
+    tb.retention = tb.reviews > 0 ? Math.round((tb.passes / tb.reviews) * 1000) / 1000 : 0;
+  });
+
+  // Normalize Mode Stats
+  const modes = {
+    scheduled: {
+      reviews: modeStats.scheduled.reviews,
+      retention: modeStats.scheduled.reviews > 0 ? Math.round((modeStats.scheduled.passes / modeStats.scheduled.reviews) * 1000) / 1000 : 0,
+      stabilityVelocity: modeStats.scheduled.reviews > 0 ? Math.round((modeStats.scheduled.netStability / modeStats.scheduled.reviews) * 100) / 100 : 0,
+      avgDurationMs: modeStats.scheduled.durationCount > 0 ? Math.round(modeStats.scheduled.totalDuration / modeStats.scheduled.durationCount) : 0
+    },
+    practice: {
+      reviews: modeStats.practice.reviews,
+      retention: modeStats.practice.reviews > 0 ? Math.round((modeStats.practice.passes / modeStats.practice.reviews) * 1000) / 1000 : 0,
+      stabilityVelocity: modeStats.practice.reviews > 0 ? Math.round((modeStats.practice.netStability / modeStats.practice.reviews) * 100) / 100 : 0,
+      avgDurationMs: modeStats.practice.durationCount > 0 ? Math.round(modeStats.practice.totalDuration / modeStats.practice.durationCount) : 0
+    }
+  };
+
+  return {
+    circadian: {
+      hours: hourlyBins,
+      peakHour: bestHour >= 0 ? bestHour : null,
+      peakWindow: bestHour >= 0 ? `${String(bestHour).padStart(2, '0')}:00 – ${String((bestHour + 2) % 24).padStart(2, '0')}:00` : "Insufficient Data",
+      peakRetention: bestRet >= 0 ? Math.round(bestRet * 1000) / 10 : null,
+      fatigueHour: worstHour >= 0 && worstHour !== bestHour ? worstHour : null,
+      fatigueWindow: worstHour >= 0 && worstHour !== bestHour ? `${String(worstHour).padStart(2, '0')}:00 – ${String((worstHour + 2) % 24).padStart(2, '0')}:00` : "None Detected",
+      fatigueRetention: worstRet <= 1.0 && worstHour !== bestHour ? Math.round(worstRet * 1000) / 10 : null
+    },
+    timeliness: timelinessBins,
+    modes
+  };
+}
+
+// ============================================================================
+// 7. FSRS-5 RELIABILITY DIAGRAM & MODEL CALIBRATION (Brier Score)
+// ============================================================================
+
+/**
+ * Computes FSRS-5 model calibration and Brier score.
+ * Evaluates whether predicted retrievability matches real-world recall probabilities.
+ *
+ * @param {Array<Object>} reviewLogs Review logs
+ * @returns {Object} Reliability diagram bins and Brier score
+ */
+export function calculateModelCalibration(reviewLogs = []) {
+  // Define 5 predicted retrievability bins: [0.5-0.6), [0.6-0.7), [0.7-0.8), [0.8-0.9), [0.9-1.0]
+  const bins = [
+    { label: "50% – 60%", minR: 0.50, maxR: 0.60, count: 0, sumPredicted: 0, sumObserved: 0 },
+    { label: "60% – 70%", minR: 0.60, maxR: 0.70, count: 0, sumPredicted: 0, sumObserved: 0 },
+    { label: "70% – 80%", minR: 0.70, maxR: 0.80, count: 0, sumPredicted: 0, sumObserved: 0 },
+    { label: "80% – 90%", minR: 0.80, maxR: 0.90, count: 0, sumPredicted: 0, sumObserved: 0 },
+    { label: "90% – 100%", minR: 0.90, maxR: 1.01, count: 0, sumPredicted: 0, sumObserved: 0 }
+  ];
+
+  let totalValid = 0;
+  let brierSum = 0;
+
+  (reviewLogs || []).forEach(log => {
+    if (!log) return;
+    const g = Number(log.grade) || 0;
+    if (g < 1 || g > 4) return;
+
+    const y = g >= 2 ? 1 : 0; // Binary outcome: 1 = recall, 0 = forget
+    const elapsed = Number(log.elapsed_days) || 0;
+    const sBefore = Number(log.stability_before) || 0;
+
+    // Only compute calibration for reviews where prior stability existed
+    if (sBefore <= 0) return;
+
+    const predR = calculateRetrievability(elapsed, sBefore);
+    brierSum += Math.pow(predR - y, 2);
+    totalValid++;
+
+    // Assign to bin
+    for (const bin of bins) {
+      if (predR >= bin.minR && predR < bin.maxR) {
+        bin.count++;
+        bin.sumPredicted += predR;
+        bin.sumObserved += y;
+        break;
+      }
+    }
+  });
+
+  const brierScore = totalValid > 0 ? Math.round((brierSum / totalValid) * 10000) / 10000 : 0;
+
+  const formattedBins = bins.map(b => {
+    const meanPred = b.count > 0 ? Math.round((b.sumPredicted / b.count) * 1000) / 1000 : (b.minR + b.maxR) / 2;
+    const meanObs = b.count > 0 ? Math.round((b.sumObserved / b.count) * 1000) / 1000 : 0;
+    const delta = b.count > 0 ? Math.round((meanObs - meanPred) * 1000) / 1000 : 0;
+    return {
+      label: b.label,
+      count: b.count,
+      meanPredicted: meanPred,
+      meanObserved: meanObs,
+      delta,
+      isCalibrated: b.count >= 5 ? Math.abs(delta) <= 0.08 : null
+    };
+  });
+
+  return {
+    totalEvaluated: totalValid,
+    brierScore, // 0.0 is perfect prediction, lower is better
+    brierRating: brierScore <= 0.12 ? "Excellent Fit" : brierScore <= 0.18 ? "Good Calibration" : "Needs Retuning",
+    bins: formattedBins
+  };
+}
+
+// ============================================================================
+// 8. PRESCRIPTIVE REFLECTION & DIAGNOSTIC ENGINE
+// ============================================================================
+
+/**
+ * Generates automated founder-grade reflections and actionable interventions.
+ *
+ * @param {Object} context Analyzed metrics bundle
+ * @returns {Array<Object>} List of actionable prescription cards
+ */
+export function generatePrescriptions({
+  deckAnalytics = null,
+  cardFriction = [],
+  ergonomics = null,
+  calibration = null,
+  targetRetention = 0.90
+} = {}) {
+  const prescriptions = [];
+
+  // 1. Deck Friction Diagnostics
+  if (deckAnalytics && deckAnalytics.decks) {
+    const criticalDecks = deckAnalytics.decks.filter(d => d.totalReviews >= 10 && d.healthStatus === "critical_friction");
+    criticalDecks.forEach(d => {
+      const drop = Math.round((targetRetention - d.empiricalRetention) * 100);
+      prescriptions.push({
+        id: `deck_crit_${d.key}`,
+        type: "danger",
+        category: "Deck Friction",
+        title: `Low Retention in "${d.deck}" (${(d.empiricalRetention * 100).toFixed(1)}%)`,
+        message: `This collection is ${drop}% below your target retention of ${Math.round(targetRetention * 100)}%. It contains ${d.leechCount} active leeches consuming study time.`,
+        actionLabel: `Inspect ${d.leechCount} Leech Cards`,
+        actionType: "filter_deck",
+        target: d.key
+      });
+    });
+
+    const overPracticed = deckAnalytics.decks.filter(d => d.totalReviews >= 30 && d.healthStatus === "over_practiced");
+    overPracticed.forEach(d => {
+      prescriptions.push({
+        id: `deck_over_${d.key}`,
+        type: "tip",
+        category: "Over-Practicing",
+        title: `Diminishing Returns in "${d.deck}" (${(d.empiricalRetention * 100).toFixed(1)}%)`,
+        message: `Retention is unusually high (>97%). You are reviewing cards too frequently with minimal marginal memory gains. Consider letting FSRS intervals expand.`,
+        actionLabel: `Review Deck Settings`,
+        actionType: "view_settings",
+        target: "settings"
+      });
+    });
+  }
+
+  // 2. Leech Pareto Concentration Alert
+  if (cardFriction && cardFriction.length > 0) {
+    const top3 = cardFriction.slice(0, 3);
+    const totalFrictionLapses = cardFriction.reduce((acc, c) => acc + c.lapses, 0);
+    const top3Lapses = top3.reduce((acc, c) => acc + c.lapses, 0);
+
+    if (totalFrictionLapses >= 8 && top3Lapses / totalFrictionLapses >= 0.40) {
+      const pct = Math.round((top3Lapses / totalFrictionLapses) * 100);
+      prescriptions.push({
+        id: "pareto_leeches",
+        type: "warning",
+        category: "Memory Traps",
+        title: `Pareto Concentration: 3 Cards Cause ${pct}% of All Lapses`,
+        message: `"${top3.map(c => limitString(c.front, 16)).join('", "')}" are repeatedly failing. Rewording these into atomic prompts will eliminate the majority of your daily review fatigue.`,
+        actionLabel: "Open Leech Radar",
+        actionType: "scroll_leech",
+        target: "leech_radar"
+      });
+    }
+  }
+
+  // 3. Circadian Cognitive Window
+  if (ergonomics && ergonomics.circadian && ergonomics.circadian.peakRetention !== null) {
+    const { peakWindow, peakRetention, fatigueWindow, fatigueRetention } = ergonomics.circadian;
+    if (fatigueRetention !== null && peakRetention - fatigueRetention >= 12.0) {
+      prescriptions.push({
+        id: "circadian_window",
+        type: "insight",
+        category: "Circadian Optimization",
+        title: `Optimal Study Window: ${peakWindow}`,
+        message: `Your recall accuracy reaches ${peakRetention}% during ${peakWindow}, but drops to ${fatigueRetention}% during ${fatigueWindow}. Scheduling major review sessions in your peak window will save study time.`,
+        actionLabel: "View 24h Profile",
+        actionType: "scroll_circadian",
+        target: "circadian_chart"
+      });
+    }
+  }
+
+  // 4. Overdue Backlog Tax
+  if (ergonomics && ergonomics.timeliness) {
+    const onTime = ergonomics.timeliness.on_time;
+    const severe = ergonomics.timeliness.overdue_severe;
+    if (onTime.reviews >= 10 && severe.reviews >= 5) {
+      const drop = Math.round((onTime.retention - severe.retention) * 100);
+      if (drop >= 15) {
+        prescriptions.push({
+          id: "overdue_penalty",
+          type: "warning",
+          category: "Habit Friction",
+          title: `Overdue Penalty: -${drop}% Retention Tax`,
+          message: `Cards reviewed >2.5x past due suffer a ${drop}% drop in recall probability compared to on-time reviews. Maintaining small daily sessions prevents this backlog penalty.`,
+          actionLabel: "Study Due Now",
+          actionType: "start_due",
+          target: "view-review"
+        });
+      }
+    }
+  }
+
+  // 5. High Performance Kudos
+  if (deckAnalytics && deckAnalytics.summary && deckAnalytics.summary.efficiencyGrade === "A+") {
+    prescriptions.push({
+      id: "high_performer",
+      type: "kudos",
+      category: "Elite Cadence",
+      title: "S-Tier Memory Cadence: 92+ Efficiency Score",
+      message: "Your retention rate is well-calibrated against FSRS target intervals with high stability velocity. Your card creation and review habits are operating at peak efficiency.",
+      actionLabel: "Keep Crushing It",
+      actionType: "none",
+      target: null
+    });
+  }
+
+  return prescriptions;
+}
+
+function limitString(str, max = 20) {
+  if (!str) return "";
+  return str.length > max ? str.slice(0, max) + "…" : str;
+}
+
+
+========================================================================
+FILE: js/analytics-ui.js
+========================================================================
+/**
+ * anamnesis — Data-Science Cognitive Analytics & Reflection UI
+ *
+ * Renders the research-grade analytics views:
+ * - KPI summary cards with Wilson Score confidence intervals
+ * - Interactive Deck Health & Retention Matrix with multi-column sorting
+ * - Memory Traps & Leech Radar with 1-click remediation
+ * - Inline SVG Circadian 24-Hour Recall Performance Chart
+ * - Inline SVG FSRS-5 Reliability Calibration Diagram (Brier Score)
+ * - Timeliness & Overdue Forgetting Curve Breakdown
+ * - Prescriptive Reflection & Diagnostic Action Cards
+ */
+
+import { cardState } from "./state.js";
+import { showToast, showModal, switchView } from "./ui.js";
+import { getCardFolder, getCardDeck, escapeHTML, limitText, formatDeckSelectionLabel, matchesDeckSelection } from "./utils.js";
+import { getTargetRetention } from "../fsrs.js";
+import * as db from "../db.js";
+import { openEditCardModal } from "./browser.js";
+import { executeResetCardsFSRS } from "./dashboard.js";
+import { openCollectionPicker } from "./picker.js";
+import {
+  analyzeDecks,
+  analyzeCardFriction,
+  analyzeErgonomics,
+  calculateModelCalibration,
+  generatePrescriptions
+} from "./analytics.js";
+
+// UI Filter State
+let activeTimeHorizon = null; // null = All Time, 7, 30, 90
+let activeDeckFilter = "all";
+let deckSortColumn = "totalReviews";
+let deckSortAsc = false;
+let isRendering = false;
+let renderQueued = false;
+
+// Cached analyzed data for quick UI re-filtering
+let lastAnalyzedDecks = null;
+let lastAnalyzedFriction = null;
+let lastAnalyzedErgo = null;
+let lastAnalyzedCal = null;
+let lastPrescriptions = null;
+
+/**
+ * Set active collection filter for the Analytics view and update GUI controls.
+ * @param {string} selection e.g. "all", "folder:Spanish", "deck:Spanish / Verbs", "deck:Verbs"
+ */
+export function setAnalyticsDeckFilter(selection = "all") {
+  activeDeckFilter = selection || "all";
+  updateAnalyticsDeckPickerUI();
+  renderAnalyticsView();
+}
+
+/**
+ * Update the Deck Browser button title, pill, and clear button
+ */
+function updateAnalyticsDeckPickerUI() {
+  const labelEl = document.getElementById("analytics-deck-filter-label");
+  const countPill = document.getElementById("analytics-deck-count-pill");
+  const clearBtn = document.getElementById("btn-analytics-clear-filter");
+  const selectEl = document.getElementById("analytics-deck-filter");
+
+  const allValidCards = cardState.allCards ? cardState.allCards.filter(c => !c.deleted) : [];
+  const count = (activeDeckFilter === "all")
+    ? allValidCards.length
+    : allValidCards.filter(c => matchesDeckSelection(c, activeDeckFilter)).length;
+
+  if (labelEl) {
+    labelEl.textContent = formatDeckSelectionLabel(activeDeckFilter, 28);
+  }
+  if (countPill) {
+    countPill.textContent = `${count} cards`;
+  }
+  if (clearBtn) {
+    if (activeDeckFilter && activeDeckFilter !== "all") {
+      clearBtn.classList.remove("hidden");
+    } else {
+      clearBtn.classList.add("hidden");
+    }
+  }
+  if (selectEl) {
+    selectEl.value = activeDeckFilter;
+  }
+}
+
+/**
+ * Initialize Analytics view event listeners and time horizon toggles
+ */
+export function initAnalyticsUI() {
+  document.addEventListener('app:section-tab', event => {
+    if (event.detail.barId === 'progress-tabs' && lastAnalyzedDecks) renderActiveAnalytics();
+  });
+  // Time horizon filter buttons
+  document.querySelectorAll(".analytics-horizon-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".analytics-horizon-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      const val = btn.getAttribute("data-days");
+      activeTimeHorizon = val ? parseInt(val, 10) : null;
+      renderAnalyticsView();
+    });
+  });
+
+  // GUI Deck Browser button
+  const btnDeckPicker = document.getElementById("btn-analytics-deck-picker");
+  const btnInsightsDeck = document.getElementById("btn-insights-deck-picker");
+  btnInsightsDeck?.addEventListener("click", () => {
+    if (btnDeckPicker) btnDeckPicker.click();
+  });
+
+  const btnInsightsTime = document.getElementById("btn-insights-time-picker");
+  const timeLabel = document.getElementById("insights-time-filter-label");
+  const horizons = [
+    { days: 30, label: "Last 30 Days" },
+    { days: 90, label: "Last 90 Days" },
+    { days: null, label: "All Time" },
+    { days: 7, label: "Last 7 Days" }
+  ];
+  let currentHorizonIdx = 0;
+  btnInsightsTime?.addEventListener("click", () => {
+    currentHorizonIdx = (currentHorizonIdx + 1) % horizons.length;
+    activeTimeHorizon = horizons[currentHorizonIdx].days;
+    if (timeLabel) timeLabel.textContent = horizons[currentHorizonIdx].label;
+    renderAnalyticsView();
+  });
+
+  if (btnDeckPicker) {
+    btnDeckPicker.addEventListener("click", () => {
+      let initFolder, initDeck;
+      if (activeDeckFilter && activeDeckFilter !== "all") {
+        if (activeDeckFilter.startsWith("folder:")) {
+          initFolder = activeDeckFilter.replace("folder:", "");
+          initDeck = "all";
+        } else if (activeDeckFilter.startsWith("deck:")) {
+          const raw = activeDeckFilter.replace("deck:", "");
+          const parts = raw.split(" / ");
+          if (parts.length > 1) {
+            initFolder = parts[0];
+            initDeck = parts.slice(1).join(" / ");
+          } else {
+            initDeck = parts[0];
+          }
+        } else if (activeDeckFilter.includes(" / ")) {
+          const parts = activeDeckFilter.split(" / ");
+          initFolder = parts[0];
+          initDeck = parts.slice(1).join(" / ");
+        } else {
+          initDeck = activeDeckFilter;
+        }
+      }
+
+      openCollectionPicker({
+        title: "Filter Analytics by Collection",
+        initialFolder: initFolder,
+        initialDeck: initDeck,
+        allowRoot: true,
+        onSelect: (folder, deck) => {
+          let sel = "all";
+          if (deck === "all" && folder) {
+            sel = `folder:${folder}`;
+          } else if (deck === "all" || (!folder && !deck)) {
+            sel = "all";
+          } else if (folder) {
+            sel = `deck:${folder} / ${deck}`;
+          } else {
+            sel = `deck:${deck}`;
+          }
+          setAnalyticsDeckFilter(sel);
+        }
+      });
+    });
+  }
+
+  // Clear filter button
+  const btnClearFilter = document.getElementById("btn-analytics-clear-filter");
+  if (btnClearFilter) {
+    btnClearFilter.addEventListener("click", (e) => {
+      e.stopPropagation();
+      setAnalyticsDeckFilter("all");
+      showToast("Cleared collection filter: All Collections", "info");
+    });
+  }
+
+  // Legacy select dropdown listener for compatibility
+  const deckFilterEl = document.getElementById("analytics-deck-filter");
+  if (deckFilterEl) {
+    deckFilterEl.addEventListener("change", (e) => {
+      setAnalyticsDeckFilter(e.target.value || "all");
+    });
+  }
+
+  // Refresh button
+  const btnRefresh = document.getElementById("btn-refresh-analytics");
+  if (btnRefresh) {
+    btnRefresh.addEventListener("click", () => {
+      renderAnalyticsView(true);
+      showToast("Analytics refreshed", "info");
+    });
+  }
+
+
+}
+
+/**
+ * Main render function for the Analytics view
+ * @param {boolean} forceRefresh If true, forces fresh DB read
+ */
+export async function renderAnalyticsView(forceRefresh = false) {
+  if (!forceRefresh && !document.getElementById("view-analytics")?.classList.contains("active")) return;
+  if (isRendering) { renderQueued = true; return; }
+  isRendering = true;
+
+  try {
+    const targetRetention = getTargetRetention();
+
+    // Fetch cards and historical review logs from IndexedDB
+    const allValidCards = cardState.allCards ? cardState.allCards.filter(c => !c.deleted) : [];
+    const allReviewLogs = await db.getAllReviewLogs();
+
+    // Scope cards and review logs according to the selected collection
+    let cards = allValidCards;
+    let reviewLogs = allReviewLogs;
+
+    if (activeDeckFilter && activeDeckFilter !== "all") {
+      cards = allValidCards.filter(c => matchesDeckSelection(c, activeDeckFilter));
+      const cardIdSet = new Set(cards.map(c => c.id || c._id));
+      reviewLogs = allReviewLogs.filter(l => {
+        if (l.card_id && cardIdSet.has(l.card_id)) return true;
+        return matchesDeckSelection({ folder: l.folder, deck: l.deck }, activeDeckFilter);
+      });
+    }
+
+    // Update GUI button state
+    updateAnalyticsDeckPickerUI();
+    populateAnalyticsDeckDropdown(allValidCards);
+
+    // Run data-science analytics calculations on scoped dataset
+    const deckAnalysis = analyzeDecks(cards, reviewLogs, {
+      targetRetention,
+      timeHorizonDays: activeTimeHorizon
+    });
+
+    const cardFriction = analyzeCardFriction(cards, reviewLogs, {
+      selectedDeck: "all", // Already scoped above
+      limit: 25
+    });
+
+    const ergonomics = analyzeErgonomics(reviewLogs);
+    const calibration = calculateModelCalibration(reviewLogs);
+
+    const prescriptions = generatePrescriptions({
+      deckAnalytics: deckAnalysis,
+      cardFriction,
+      ergonomics,
+      calibration,
+      targetRetention
+    });
+
+    lastAnalyzedDecks = deckAnalysis;
+    lastAnalyzedFriction = cardFriction;
+    lastAnalyzedErgo = ergonomics;
+    lastAnalyzedCal = calibration;
+    lastPrescriptions = prescriptions;
+
+    // Render Sub-Components
+    renderKPICards(deckAnalysis.summary, targetRetention, cardFriction.length);
+    renderStudyForecast(cards);
+    renderTrickyCardsList(cardFriction);
+    renderActiveAnalytics();
+  } catch (err) {
+    console.error("Failed to render analytics view:", err);
+  } finally {
+    isRendering = false;
+    if (renderQueued) { renderQueued = false; queueMicrotask(() => renderAnalyticsView()); }
+  }
+}
+
+/** Detail tabs reuse analyzed data; only visible charts/tables are built. */
+function renderActiveAnalytics() {
+  const active = document.querySelector('#progress-tabs [aria-selected="true"]')?.getAttribute('aria-controls');
+  if (!lastAnalyzedDecks) return;
+  if (active === 'progress-decks') {
+    renderDeckHealthTable(lastAnalyzedDecks.decks); renderLeechRadar(lastAnalyzedFriction);
+  } else if (active === 'progress-patterns') {
+    renderCircadianChart(lastAnalyzedErgo.circadian); renderTimelinessChart(lastAnalyzedErgo.timeliness);
+  } else if (active === 'progress-model') {
+    renderCalibrationChart(lastAnalyzedCal);
+  } else renderPrescriptions(lastPrescriptions);
+}
+
+/**
+ * Populate collection options in the analytics filter dropdown
+ */
+function populateAnalyticsDeckDropdown(cards = []) {
+  const select = document.getElementById("analytics-deck-filter");
+  if (!select) return;
+
+  const current = activeDeckFilter || "all";
+  const uniqueDecks = new Set();
+
+  cards.forEach(c => {
+    const folder = getCardFolder(c);
+    const deck = getCardDeck(c) || "Default";
+    const key = folder ? `${folder} / ${deck}` : deck;
+    uniqueDecks.add(key);
+  });
+
+  const sortedDecks = Array.from(uniqueDecks).sort();
+  select.innerHTML = `<option value="all">📁 All Collections (${cards.length} cards)</option>`;
+
+  sortedDecks.forEach(d => {
+    const opt = document.createElement("option");
+    opt.value = d;
+    opt.textContent = `↳ ${d}`;
+    select.appendChild(opt);
+  });
+
+  if (Array.from(select.options).some(o => o.value === current)) {
+    select.value = current;
+  } else {
+    select.value = "all";
+    activeDeckFilter = "all";
+  }
+}
+
+/**
+ * Render High-Level KPI Summary Cards with Humanized Microcopy
+ */
+function renderKPICards(summary, targetRetention, leechCount = 0) {
+  const retEl = document.getElementById("analytics-kpi-retention");
+  const retCiEl = document.getElementById("analytics-kpi-retention-ci");
+  const retSubEl = document.getElementById("analytics-kpi-retention-sub");
+  const calEl = document.getElementById("analytics-kpi-cal-delta");
+  const calStatusEl = document.getElementById("analytics-kpi-cal-status");
+  const stabEl = document.getElementById("analytics-kpi-velocity");
+  const stabSubEl = document.getElementById("analytics-kpi-velocity-sub");
+  const leechEl = document.getElementById("analytics-kpi-leeches");
+  const leechSubEl = document.getElementById("analytics-kpi-leeches-sub");
+
+  if (!summary) return;
+
+  // 1. Recall Rate (humanized from Empirical Retention)
+  if (retEl) {
+    if (summary.totalReviews === 0) {
+      retEl.textContent = "Unlock after 1st session";
+      retEl.style.fontSize = "18px";
+      if (retSubEl) retSubEl.textContent = "Complete your first session to unlock";
+    } else {
+      retEl.textContent = `${(summary.empiricalRetention * 100).toFixed(1)}%`;
+      retEl.style.fontSize = "";
+      if (retSubEl) retSubEl.textContent = "True observed recall across reviews";
+    }
+  }
+  if (retCiEl) {
+    if (summary.totalReviews === 0) {
+      retCiEl.textContent = "New learner";
+      retCiEl.className = "kpi-badge neutral";
+    } else {
+      const margin = (summary.wilsonCI.margin * 100).toFixed(1);
+      retCiEl.textContent = `95% CI: ±${margin}% (${(summary.wilsonCI.lower * 100).toFixed(0)}%–${(summary.wilsonCI.upper * 100).toFixed(0)}%)`;
+      retCiEl.className = summary.wilsonCI.margin <= 0.05 ? "kpi-badge success" : "kpi-badge info";
+    }
+  }
+
+  // 2. Target Goal (humanized from Target Calibration)
+  if (calEl) {
+    calEl.textContent = `${Math.round(targetRetention * 100)}%`;
+  }
+  if (calStatusEl) {
+    if (summary.totalReviews === 0) {
+      calStatusEl.textContent = "Recommended";
+      calStatusEl.className = "kpi-badge neutral";
+    } else {
+      const delta = summary.calibrationDelta;
+      if (Math.abs(delta) <= 0.04) {
+        calStatusEl.textContent = "🎯 On Track";
+        calStatusEl.className = "kpi-badge success";
+      } else if (delta < -0.04) {
+        calStatusEl.textContent = "⚠️ Catching Up";
+        calStatusEl.className = "kpi-badge danger";
+      } else {
+        calStatusEl.textContent = "📈 Ahead";
+        calStatusEl.className = "kpi-badge warning";
+      }
+    }
+  }
+
+  // 3. Memory Strength (humanized from Stability Gain)
+  if (stabEl && stabSubEl) {
+    if (summary.totalReviews === 0) {
+      stabEl.textContent = "0.0 days";
+      stabSubEl.textContent = "0.0 days average interval";
+    } else {
+      const days = summary.avgStability ? summary.avgStability.toFixed(1) : summary.stabilityVelocity.toFixed(1);
+      stabEl.textContent = `${days} days`;
+      stabSubEl.textContent = `Average memory interval • ${summary.efficiencyGrade || 'Healthy'}`;
+    }
+  }
+
+  // 4. Tricky Cards (humanized from Leech Radar)
+  if (leechEl && leechSubEl) {
+    leechEl.textContent = String(leechCount);
+    if (leechCount === 0) {
+      leechSubEl.textContent = "0 leeches · All clear";
+      leechEl.style.color = "var(--text-primary)";
+    } else if (leechCount <= 3) {
+      leechSubEl.textContent = `${leechCount} ${leechCount === 1 ? 'card' : 'cards'} needing practice`;
+      leechEl.style.color = "var(--status-terracotta)";
+    } else {
+      leechSubEl.textContent = `${leechCount} cards need attention`;
+      leechEl.style.color = "var(--status-terracotta)";
+    }
+  }
+}
+
+/**
+ * Render 7-Day Study Forecast Bar Chart
+ */
+export function renderStudyForecast(cards = []) {
+  const container = document.getElementById("insights-forecast-bars");
+  const totalCountEl = document.getElementById("forecast-total-7d");
+  if (!container) return;
+
+  const validCards = (cards || []).filter(c => !c.deleted);
+  const now = new Date();
+  const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+  const ONE_DAY_MS = 24 * 60 * 60 * 1000;
+
+  const dayBuckets = [0, 0, 0, 0, 0, 0, 0];
+  const dayNames = [];
+
+  for (let i = 0; i < 7; i++) {
+    const d = new Date(startOfToday + i * ONE_DAY_MS);
+    const dayLabel = i === 0 ? "Today" : (i === 1 ? "Tomorrow" : d.toLocaleDateString('en-US', { weekday: 'short' }));
+    dayNames.push(dayLabel);
+  }
+
+  let total7d = 0;
+  for (const card of validCards) {
+    if (!card.fsrs_stats || card.fsrs_stats.state === 0) {
+      // New card
+      dayBuckets[0]++;
+      total7d++;
+    } else if (card.fsrs_stats?.next_review) {
+      const nextTime = card.fsrs_stats.next_review;
+      if (nextTime <= startOfToday + ONE_DAY_MS) {
+        dayBuckets[0]++;
+        total7d++;
+      } else {
+        const diffDays = Math.floor((nextTime - startOfToday) / ONE_DAY_MS);
+        if (diffDays >= 1 && diffDays < 7) {
+          dayBuckets[diffDays]++;
+          total7d++;
+        }
+      }
+    }
+  }
+
+  if (totalCountEl) totalCountEl.textContent = `${total7d} ${total7d === 1 ? 'card' : 'cards'} scheduled`;
+
+  const maxVal = Math.max(...dayBuckets, 1);
+  container.replaceChildren();
+
+  for (let i = 0; i < 7; i++) {
+    const count = dayBuckets[i];
+    const heightPct = Math.max(6, Math.round((count / maxVal) * 88));
+
+    const col = document.createElement("div");
+    col.className = "forecast-col";
+    col.innerHTML = `
+      <span class="forecast-count">${count}</span>
+      <div class="forecast-bar-wrap" title="${count} cards due ${dayNames[i]}">
+        <div class="forecast-bar-fill ${i === 0 ? 'today-bar' : ''}" style="height: ${heightPct}%;"></div>
+      </div>
+      <span class="forecast-day-label">${dayNames[i]}</span>
+    `;
+    container.appendChild(col);
+  }
+}
+
+/**
+ * Render Tricky Cards List with 1-Click Practice Drill
+ */
+export function renderTrickyCardsList(frictions = []) {
+  const container = document.getElementById("insights-tricky-list");
+  if (!container) return;
+
+  const leeches = (frictions || []).filter(f => f.type === "leech" || (f.card?.fsrs_stats?.lapses || 0) >= 2);
+  if (!leeches.length) {
+    container.innerHTML = `
+      <div class="simple-list-empty" style="padding: 20px;">
+        <p style="margin: 0; color: var(--text-secondary);">All clear! No tricky cards detected in your recent reviews.</p>
+      </div>
+    `;
+    return;
+  }
+
+  container.replaceChildren();
+  for (const item of leeches.slice(0, 5)) {
+    const card = item.card;
+    const row = document.createElement("div");
+    row.className = "tricky-card-item";
+    row.innerHTML = `
+      <div>
+        <div class="tricky-card-front">${escapeHTML(card.front)}</div>
+        <div class="tricky-card-meta">${escapeHTML(card.deck || 'Default')} · ${card.fsrs_stats?.lapses || 0} lapses</div>
+      </div>
+      <button type="button" class="btn btn-secondary btn-sm btn-practice-tricky">
+        Practice
+      </button>
+    `;
+
+    row.querySelector(".btn-practice-tricky")?.addEventListener("click", async () => {
+      const { startStudySession } = await import("./study.js");
+      switchView("view-review");
+      startStudySession(true, [card], "Tricky Card Practice", false);
+    });
+
+    container.appendChild(row);
+  }
+}
+
+/**
+ * Render Prescriptive Reflection Insight Cards
+ */
+function renderPrescriptions(prescriptions = []) {
+  const container = document.getElementById("analytics-prescriptions-container");
+  if (!container) return;
+
+  if (!prescriptions || prescriptions.length === 0) {
+    container.innerHTML = `
+      <div class="prescription-empty-card">
+        <span class="prescription-icon">🧠</span>
+        <div class="prescription-content">
+          <h4>Memory Stream Clean</h4>
+          <p>Your study cadence and card designs are balanced. No cognitive traps or significant calibration errors detected.</p>
+        </div>
+      </div>
+    `;
+    return;
+  }
+
+  container.innerHTML = "";
+  prescriptions.forEach(p => {
+    const card = document.createElement("div");
+    card.className = `prescription-card ${p.type}`;
+
+    let icon = "💡";
+    if (p.type === "danger") icon = "⚠️";
+    else if (p.type === "warning") icon = "🚨";
+    else if (p.type === "kudos") icon = "🏆";
+    else if (p.type === "insight") icon = "⚡";
+
+    card.innerHTML = `
+      <div class="prescription-header">
+        <span class="prescription-badge ${p.type}">${escapeHTML(p.category || "Insight")}</span>
+        <span class="prescription-icon-mini">${icon}</span>
+      </div>
+      <h4 class="prescription-title">${escapeHTML(p.title)}</h4>
+      <p class="prescription-message">${escapeHTML(p.message)}</p>
+      ${p.actionLabel && p.actionType !== "none" ? `
+        <button type="button" class="btn-prescription-action" data-action="${p.actionType}" data-target="${escapeHTML(p.target || "")}">
+          ${escapeHTML(p.actionLabel)} →
+        </button>
+      ` : ""}
+    `;
+
+    // Action button wiring
+    const btnAction = card.querySelector(".btn-prescription-action");
+    if (btnAction) {
+      btnAction.addEventListener("click", () => {
+        handlePrescriptionAction(p.actionType, p.target);
+      });
+    }
+
+    container.appendChild(card);
+  });
+}
+
+function handlePrescriptionAction(actionType, target) {
+  if (actionType === "filter_deck") {
+    setAnalyticsDeckFilter(target);
+    scrollToId("analytics-leech-radar-section");
+  } else if (actionType === "scroll_leech") {
+    scrollToId("analytics-leech-radar-section");
+  } else if (actionType === "scroll_circadian") {
+    scrollToId("analytics-circadian-section");
+  } else if (actionType === "start_due") {
+    switchView("view-review");
+  } else if (actionType === "view_settings") {
+    switchView("view-settings");
+  }
+}
+
+function scrollToId(id) {
+  const el = document.getElementById(id);
+  if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+/**
+ * Render Interactive Deck Health & Retention Matrix
+ */
+function renderDeckHealthTable(decks = []) {
+  const tbody = document.getElementById("analytics-deck-table-body");
+  if (!tbody) return;
+
+  if (!decks || decks.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="9" class="table-empty-cell">No collections found in your library.</td></tr>`;
+    return;
+  }
+
+  // Filter if activeDeckFilter is set
+  let displayedDecks = [...decks];
+  if (activeDeckFilter && activeDeckFilter !== "all") {
+    displayedDecks = displayedDecks.filter(d => d.key === activeDeckFilter);
+  }
+
+  // Multi-column sorting
+  displayedDecks.sort((a, b) => {
+    let valA = a[deckSortColumn];
+    let valB = b[deckSortColumn];
+    if (typeof valA === "string") valA = valA.toLowerCase();
+    if (typeof valB === "string") valB = valB.toLowerCase();
+    if (valA < valB) return deckSortAsc ? -1 : 1;
+    if (valA > valB) return deckSortAsc ? 1 : -1;
+    return 0;
+  });
+
+  tbody.innerHTML = "";
+  displayedDecks.forEach(deck => {
+    const tr = document.createElement("tr");
+    tr.className = `deck-health-row status-${deck.healthStatus}`;
+
+    const retPct = (deck.empiricalRetention * 100).toFixed(1);
+    const ciMargin = (deck.wilsonCI.margin * 100).toFixed(1);
+    const barWidth = Math.min(100, Math.max(0, deck.empiricalRetention * 100));
+
+    let statusPillClass = "status-optimal";
+    if (deck.healthStatus === "critical_friction") statusPillClass = "status-critical";
+    else if (deck.healthStatus === "needs_attention") statusPillClass = "status-warning";
+    else if (deck.healthStatus === "over_practiced") statusPillClass = "status-over";
+    else if (deck.healthStatus === "insufficient_data") statusPillClass = "status-neutral";
+
+    tr.innerHTML = `
+      <td class="col-deck-name">
+        <div class="deck-name-wrap">
+          <span class="deck-title-main">${escapeHTML(deck.deck)}</span>
+          ${deck.folder ? `<span class="deck-folder-sub">📁 ${escapeHTML(deck.folder)}</span>` : ""}
+        </div>
+      </td>
+      <td class="col-cards-count">${deck.totalCards}</td>
+      <td class="col-reviews-count">
+        <span>${deck.totalReviews}</span>
+        <span class="reviews-pass-ratio">${deck.passedReviews}✓ / ${deck.failedReviews}✗</span>
+      </td>
+      <td class="col-retention">
+        <div class="retention-cell-wrap">
+          <div class="retention-val-row">
+            <span class="retention-pct-val">${deck.totalReviews > 0 ? `${retPct}%` : "—"}</span>
+            ${deck.totalReviews > 0 ? `<span class="retention-ci-pill">±${ciMargin}%</span>` : ""}
+          </div>
+          <div class="retention-bar-bg">
+            <div class="retention-bar-fill ${deck.healthStatus}" style="width: ${barWidth}%;"></div>
+          </div>
+        </div>
+      </td>
+      <td class="col-stability">${deck.avgStability.toFixed(1)}d</td>
+      <td class="col-velocity">+${deck.stabilityVelocity.toFixed(1)}d</td>
+      <td class="col-difficulty">${deck.avgDifficulty.toFixed(1)}</td>
+      <td class="col-efficiency">
+        <span class="efficiency-grade-badge grade-${deck.efficiencyGrade.replace('+', '-plus')}">${deck.efficiencyGrade}</span>
+        <span class="efficiency-score-sub">${deck.efficiencyScore} pts</span>
+      </td>
+      <td class="col-status">
+        <span class="deck-status-pill ${statusPillClass}">${escapeHTML(deck.healthLabel)}</span>
+      </td>
+    `;
+
+    // Row click filters analytics to this deck
+    tr.addEventListener("click", () => {
+      setAnalyticsDeckFilter(deck.key);
+      showToast(`Filtered Analytics to "${deck.deck}"`, "info");
+      scrollToId("analytics-kpi-retention");
+    });
+
+    tbody.appendChild(tr);
+  });
+
+  // Attach Table Header Sort Click Listeners
+  initDeckTableSortHeaders();
+}
+
+function initDeckTableSortHeaders() {
+  document.querySelectorAll(".deck-table-th-sortable").forEach(th => {
+    th.onclick = () => {
+      const col = th.getAttribute("data-sort");
+      if (!col) return;
+      if (deckSortColumn === col) {
+        deckSortAsc = !deckSortAsc;
+      } else {
+        deckSortColumn = col;
+        deckSortAsc = false;
+      }
+      // Update UI sort indicators
+      document.querySelectorAll(".deck-table-th-sortable").forEach(h => {
+        h.classList.remove("sorted-asc", "sorted-desc");
+      });
+      th.classList.add(deckSortAsc ? "sorted-asc" : "sorted-desc");
+      if (lastAnalyzedDecks) {
+        renderDeckHealthTable(lastAnalyzedDecks.decks);
+      }
+    };
+  });
+}
+
+/**
+ * Render Memory Traps & Leech Radar (Word-Level Friction)
+ */
+function renderLeechRadar(frictionCards = []) {
+  const container = document.getElementById("analytics-leech-list");
+  const countBadge = document.getElementById("leech-radar-count-badge");
+  if (!container) return;
+
+  if (countBadge) countBadge.textContent = frictionCards.length;
+
+  if (!frictionCards || frictionCards.length === 0) {
+    container.innerHTML = `
+      <div class="leech-empty-state">
+        <span class="leech-empty-icon">🛡️</span>
+        <h4>No Cognitive Traps Detected</h4>
+        <p>No cards with recurring lapses or excessive dwell latency found in this selection.</p>
+      </div>
+    `;
+    return;
+  }
+
+  container.innerHTML = "";
+  frictionCards.forEach(card => {
+    const item = document.createElement("div");
+    item.className = "leech-card-item";
+
+    const flagTags = card.flags.map(f => {
+      if (f === "leech_trap") return `<span class="leech-flag-tag danger">Leech Trap</span>`;
+      if (f === "memory_treadmill") return `<span class="leech-flag-tag warning">Treadmill</span>`;
+      if (f === "slow_dwell") return `<span class="leech-flag-tag info">Slow Latency</span>`;
+      return `<span class="leech-flag-tag neutral">Unstable</span>`;
+    }).join(" ");
+
+    item.innerHTML = `
+      <div class="leech-card-main">
+        <div class="leech-card-header">
+          <div class="leech-card-deck-tag">📁 ${escapeHTML(card.deck)}</div>
+          <div class="leech-card-flags">${flagTags}</div>
+        </div>
+        <div class="leech-card-content">
+          <div class="leech-prompt">${escapeHTML(limitText(card.front, 64))}</div>
+          ${card.sub ? `<div class="leech-sub">${escapeHTML(limitText(card.sub, 48))}</div>` : ""}
+          <div class="leech-answer">${escapeHTML(limitText(card.back, 80))}</div>
+        </div>
+        <div class="leech-card-prescription">
+          <span class="rx-icon">🩺</span>
+          <span>${escapeHTML(card.prescription)}</span>
+        </div>
+      </div>
+
+      <div class="leech-card-metrics">
+        <div class="leech-metric-col">
+          <span class="metric-val text-danger">${card.lapses}</span>
+          <span class="metric-lbl">Lapses</span>
+        </div>
+        <div class="leech-metric-col">
+          <span class="metric-val">${card.stability}d</span>
+          <span class="metric-lbl">Stability</span>
+        </div>
+        <div class="leech-metric-col">
+          <span class="metric-val">${card.difficulty}</span>
+          <span class="metric-lbl">Difficulty</span>
+        </div>
+        <div class="leech-metric-col">
+          <span class="metric-val text-warning">${card.lsi.toFixed(1)}</span>
+          <span class="metric-lbl">LSI Index</span>
+        </div>
+      </div>
+
+      <div class="leech-card-actions">
+        <button type="button" class="btn-leech-action btn-leech-edit" title="Edit and simplify card prompt">
+          ✏️ Edit
+        </button>
+        <button type="button" class="btn-leech-action btn-leech-reset" title="Erase tangled FSRS history to relearn clean">
+          🔄 Reset FSRS
+        </button>
+      </div>
+    `;
+
+    // Button Wiring
+    const btnEdit = item.querySelector(".btn-leech-edit");
+    if (btnEdit) {
+      btnEdit.addEventListener("click", (e) => {
+        e.stopPropagation();
+        openEditCardModal(card.id);
+      });
+    }
+
+    const btnReset = item.querySelector(".btn-leech-reset");
+    if (btnReset) {
+      btnReset.addEventListener("click", (e) => {
+        e.stopPropagation();
+        showModal(
+          `Reset FSRS for "${limitText(card.front, 24)}"?`,
+          `Are you sure you want to reset spaced repetition progress for this single card? It will return to New state so you can relearn it cleanly.`,
+          async () => {
+            const rawCard = cardState.allCards.find(c => (c.id || c._id) === card.id);
+            if (rawCard) {
+              await executeResetCardsFSRS([rawCard], rawCard.front);
+              renderAnalyticsView();
+            }
+          }
+        );
+      });
+    }
+
+    container.appendChild(item);
+  });
+}
+
+/**
+ * Render Responsive Inline SVG Circadian 24-Hour Recall Performance Chart
+ */
+function renderCircadianChart(circadian) {
+  const container = document.getElementById("analytics-circadian-chart-wrap");
+  const insightEl = document.getElementById("circadian-window-insight");
+  if (!container) return;
+
+  if (!circadian || !circadian.hours) {
+    container.innerHTML = `<div class="chart-empty-state">No hourly review history recorded yet.</div>`;
+    return;
+  }
+
+  if (insightEl) {
+    if (circadian.peakRetention !== null) {
+      insightEl.innerHTML = `
+        <span class="insight-badge success">⚡ Peak: ${circadian.peakWindow} (${circadian.peakRetention}% Recall)</span>
+        ${circadian.fatigueRetention !== null ? `<span class="insight-badge danger">🌙 Fatigue: ${circadian.fatigueWindow} (${circadian.fatigueRetention}% Recall)</span>` : ""}
+      `;
+    } else {
+      insightEl.innerHTML = `<span class="insight-badge neutral">Collecting circadian review data</span>`;
+    }
+  }
+
+  const hours = circadian.hours;
+  const maxReviews = Math.max(5, ...hours.map(h => h.reviews));
+
+  const svgWidth = 720;
+  const svgHeight = 220;
+  const padLeft = 40;
+  const padRight = 20;
+  const padTop = 30;
+  const padBottom = 35;
+  const plotWidth = svgWidth - padLeft - padRight;
+  const plotHeight = svgHeight - padTop - padBottom;
+  const barSlotWidth = plotWidth / 24;
+  const barWidth = Math.max(4, barSlotWidth - 6);
+
+  let barsSvg = "";
+  let linePoints = [];
+  let dotsSvg = "";
+
+  hours.forEach((h, i) => {
+    const x = padLeft + (i * barSlotWidth) + (barSlotWidth - barWidth) / 2;
+    const barH = (h.reviews / maxReviews) * plotHeight;
+    const y = padTop + (plotHeight - barH);
+
+    // Highlight peak and fatigue hours
+    let barFill = "var(--panel-border)";
+    if (i === circadian.peakHour) barFill = "rgba(16, 185, 129, 0.45)"; // green
+    else if (i === circadian.fatigueHour) barFill = "rgba(239, 68, 68, 0.45)"; // red
+
+    barsSvg += `
+      <rect x="${x}" y="${y}" width="${barWidth}" height="${barH}" rx="3" fill="${barFill}">
+        <title>${h.label}: ${h.reviews} reviews, ${(h.retention * 100).toFixed(1)}% recall</title>
+      </rect>
+    `;
+
+    // Retention line points
+    if (h.reviews > 0) {
+      const lineX = padLeft + (i * barSlotWidth) + barSlotWidth / 2;
+      const lineY = padTop + (1 - h.retention) * plotHeight;
+      linePoints.push(`${lineX},${lineY}`);
+      dotsSvg += `
+        <circle cx="${lineX}" cy="${lineY}" r="3.5" fill="var(--text-primary)" stroke="var(--panel-bg)" stroke-width="1.5">
+          <title>${h.label}: ${(h.retention * 100).toFixed(1)}% retention (${h.reviews} reviews)</title>
+        </circle>
+      `;
+    }
+  });
+
+  const polylineSvg = linePoints.length > 1
+    ? `<polyline fill="none" stroke="var(--text-primary)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" points="${linePoints.join(' ')}" />`
+    : "";
+
+  // Hour tick marks (every 3 hours)
+  let ticksSvg = "";
+  for (let i = 0; i < 24; i += 3) {
+    const tx = padLeft + (i * barSlotWidth) + barSlotWidth / 2;
+    ticksSvg += `<text x="${tx}" y="${svgHeight - 10}" text-anchor="middle" font-size="10" fill="#888888">${String(i).padStart(2, '0')}:00</text>`;
+  }
+
+  container.innerHTML = `
+    <svg viewBox="0 0 ${svgWidth} ${svgHeight}" class="analytics-svg-chart">
+      <!-- Grid lines -->
+      <line x1="${padLeft}" y1="${padTop}" x2="${svgWidth - padRight}" y2="${padTop}" stroke="var(--panel-border)" stroke-dasharray="3,3" />
+      <line x1="${padLeft}" y1="${padTop + plotHeight * 0.5}" x2="${svgWidth - padRight}" y2="${padTop + plotHeight * 0.5}" stroke="var(--panel-border)" stroke-dasharray="3,3" />
+      <line x1="${padLeft}" y1="${padTop + plotHeight}" x2="${svgWidth - padRight}" y2="${padTop + plotHeight}" stroke="var(--panel-border)" />
+
+      <!-- Y-Axis Labels -->
+      <text x="${padLeft - 8}" y="${padTop + 4}" text-anchor="end" font-size="10" fill="#888888">100%</text>
+      <text x="${padLeft - 8}" y="${padTop + plotHeight * 0.5 + 4}" text-anchor="end" font-size="10" fill="#888888">50%</text>
+      <text x="${padLeft - 8}" y="${padTop + plotHeight + 4}" text-anchor="end" font-size="10" fill="#888888">0%</text>
+
+      ${barsSvg}
+      ${polylineSvg}
+      ${dotsSvg}
+      ${ticksSvg}
+    </svg>
+  `;
+}
+
+/**
+ * Render FSRS-5 Reliability Diagram & Brier Calibration Score
+ */
+function renderCalibrationChart(calibration) {
+  const container = document.getElementById("analytics-calibration-chart-wrap");
+  const badgeEl = document.getElementById("calibration-rating-badge");
+  if (!container) return;
+
+  if (!calibration || !calibration.bins) {
+    container.innerHTML = `<div class="chart-empty-state">No model calibration data available yet.</div>`;
+    return;
+  }
+
+  if (badgeEl) {
+    badgeEl.textContent = `Brier Score: ${calibration.brierScore.toFixed(4)} (${calibration.brierRating})`;
+    badgeEl.className = `kpi-badge ${calibration.brierScore <= 0.15 ? "success" : "warning"}`;
+  }
+
+  const svgWidth = 360;
+  const svgHeight = 240;
+  const pad = 40;
+  const plotSize = svgHeight - (pad * 2);
+
+  // 45 degree perfect line: from (pad, pad + plotSize) to (pad + plotSize, pad)
+  const perfectLine = `
+    <line x1="${pad}" y1="${pad + plotSize}" x2="${pad + plotSize}" y2="${pad}"
+          stroke="var(--panel-border)" stroke-width="1.5" stroke-dasharray="4,4" />
+  `;
+
+  // Plot observed bins
+  let observedPoints = [];
+  let dotsSvg = "";
+
+  calibration.bins.forEach(b => {
+    if (b.count > 0) {
+      const pred = b.meanPredicted; // 0..1
+      const obs = b.meanObserved;   // 0..1
+
+      const cx = pad + (pred * plotSize);
+      const cy = pad + ((1 - obs) * plotSize);
+
+      observedPoints.push(`${cx},${cy}`);
+      dotsSvg += `
+        <circle cx="${cx}" cy="${cy}" r="5" fill="#10b981" stroke="var(--text-primary)" stroke-width="1.5">
+          <title>${b.label}: Predicted ${(pred * 100).toFixed(1)}% vs Observed ${(obs * 100).toFixed(1)}% (${b.count} revs)</title>
+        </circle>
+      `;
+    }
+  });
+
+  const curveSvg = observedPoints.length > 1
+    ? `<polyline fill="none" stroke="#10b981" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" points="${observedPoints.join(' ')}" />`
+    : "";
+
+  container.innerHTML = `
+    <svg viewBox="0 0 ${svgWidth} ${svgHeight}" class="analytics-svg-calibration">
+      <!-- Axes -->
+      <line x1="${pad}" y1="${pad}" x2="${pad}" y2="${pad + plotSize}" stroke="var(--panel-border)" />
+      <line x1="${pad}" y1="${pad + plotSize}" x2="${pad + plotSize}" y2="${pad + plotSize}" stroke="var(--panel-border)" />
+
+      <!-- Labels -->
+      <text x="${pad + plotSize / 2}" y="${svgHeight - 10}" text-anchor="middle" font-size="11" fill="#888888">Predicted Retrievability (R)</text>
+      <text x="12" y="${pad + plotSize / 2}" text-anchor="middle" font-size="11" fill="#888888" transform="rotate(-90 12,${pad + plotSize / 2})">Actual Recall</text>
+
+      ${perfectLine}
+      ${curveSvg}
+      ${dotsSvg}
+    </svg>
+  `;
+}
+
+/**
+ * Render Timeliness & Overdue Decay Breakdown
+ */
+function renderTimelinessChart(timeliness) {
+  const container = document.getElementById("analytics-timeliness-wrap");
+  if (!container || !timeliness) return;
+
+  const entries = Object.entries(timeliness);
+  let html = `<div class="timeliness-grid">`;
+
+  entries.forEach(([key, val]) => {
+    const pct = val.reviews > 0 ? (val.retention * 100).toFixed(1) : "—";
+    let badgeColor = "success";
+    if (key === "overdue_moderate") badgeColor = "warning";
+    if (key === "overdue_severe") badgeColor = "danger";
+
+    html += `
+      <div class="timeliness-card ${key}">
+        <div class="timeliness-card-header">
+          <span class="timeliness-label">${escapeHTML(val.label)}</span>
+          <span class="kpi-badge ${badgeColor}">${val.reviews} reviews</span>
+        </div>
+        <div class="timeliness-stat-val">${pct}%</div>
+        <div class="timeliness-bar-bg">
+          <div class="timeliness-bar-fill ${badgeColor}" style="width: ${val.retention * 100}%;"></div>
+        </div>
+      </div>
+    `;
+  });
+
+  html += `</div>`;
+  container.innerHTML = html;
+}
+
+
+========================================================================
+FILE: js/domain/data.js
+========================================================================
+/** Canonical data contracts shared by persistence, import and synchronization. */
+export function canonicalJSON(value) {
+  if (Array.isArray(value)) return `[${value.map(canonicalJSON).join(',')}]`;
+  if (value && typeof value === 'object') {
+    return `{${Object.keys(value).filter(k => value[k] !== undefined).sort()
+      .map(k => `${JSON.stringify(k)}:${canonicalJSON(value[k])}`).join(',')}}`;
+  }
+  return JSON.stringify(value);
+}
+
+export function validateCards(cards) {
+  if (!Array.isArray(cards)) throw new Error('Expected a card array.');
+  const ids = new Set();
+  for (const card of cards) {
+    if (!card || typeof card !== 'object' || Array.isArray(card) ||
+        typeof card.id !== 'string' || !card.id.trim()) throw new Error('Every card must have a non-empty string ID.');
+    if (ids.has(card.id)) throw new Error(`Duplicate card ID: ${card.id}`);
+    ids.add(card.id);
+    if (card.deleted !== undefined && typeof card.deleted !== 'boolean') throw new Error('Invalid deletion flag.');
+    for (const field of ['front', 'back', 'folder', 'deck', 'sub', 'description', 'lang']) {
+      if (card[field] !== undefined && card[field] !== null && typeof card[field] !== 'string') {
+        throw new Error(`Invalid ${field} on card ${card.id}.`);
+      }
+    }
+    if (!card.deleted && (typeof card.front !== 'string' || typeof card.back !== 'string')) {
+      throw new Error(`Card ${card.id} must have front and back text.`);
+    }
+    for (const field of ['last_modified', 'updated_at', 'created_at']) {
+      if (card[field] !== undefined && (!Number.isFinite(Number(card[field])) || Number(card[field]) < 0)) {
+        throw new Error(`Invalid timestamp on card ${card.id}.`);
+      }
+    }
+    if (card.fsrs_stats !== undefined && card.fsrs_stats !== null) {
+      if (typeof card.fsrs_stats !== 'object' || Array.isArray(card.fsrs_stats)) throw new Error('Invalid scheduling data.');
+      for (const field of ['stability', 'difficulty', 'repetitions', 'lapses', 'state', 'last_review', 'next_review', 'interval']) {
+        const value = card.fsrs_stats[field];
+        if (value !== undefined && (typeof value !== 'number' || !Number.isFinite(value) || value < 0)) {
+          throw new Error(`Invalid scheduling field ${field} on card ${card.id}.`);
+        }
+        if (value !== undefined && ['repetitions', 'lapses', 'state'].includes(field) && !Number.isInteger(value)) throw new Error(`Invalid integer scheduling field ${field}.`);
+        if (field === 'difficulty' && value > 10) throw new Error('Scheduling difficulty exceeds 10.');
+        if (field === 'state' && value > 3) throw new Error('Invalid scheduling state.');
+      }
+    }
+  }
+  return cards;
+}
+
+export function parseSyncPayload(data) {
+  if (Array.isArray(data)) return validateCards(data);
+  if (data && typeof data === 'object' && Array.isArray(data.cards)) {
+    if (data.schemaVersion !== undefined && data.schemaVersion !== 1) throw new Error('Unsupported sync schema version.');
+    return validateCards(data.cards);
+  }
+  throw new Error('Remote file is not a supported flashcard dataset.');
+}
+
+export async function cardsFingerprint(cards) {
+  const content = canonicalJSON([...cards].sort((a, b) => a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(content));
+  return Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, '0')).join('');
+}
+
+
+========================================================================
+FILE: js/domain/migrations.js
+========================================================================
+/** Repeatable transformations; migration bookkeeping is committed by db.js. */
+export function migrateLegacyCard(card) {
+  const next = structuredClone(card);
+  if (next.sm2_stats !== undefined) {
+    if (!next.fsrs_stats || next.fsrs_stats.stability === undefined) {
+      const stats = next.sm2_stats || {};
+      const reps = stats.repetitions || 0;
+      next.fsrs_stats = {
+        stability: stats.interval || 0, difficulty: 5, repetitions: reps, lapses: 0,
+        state: reps === 0 ? 0 : 2, last_review: stats.last_reviewed || 0,
+        next_review: stats.next_review || 0, interval: stats.interval || 0
+      };
+    }
+    delete next.sm2_stats;
+  }
+  if ((next.folder || '').trim().toLowerCase() === 'social' &&
+      (next.deck || '').trim() === 'I.' && next.sub?.trim()) {
+    next.deck = next.sub.trim();
+    next.sub = '';
+  }
+  return next;
+}
+
+
+========================================================================
+FILE: js/domain/practice.js
+========================================================================
+import { Rating } from "../../fsrs.js";
+
+export const PRACTICE_CONFIG = {
+  BATCH_SIZE: 4,
+  TARGET_STREAK: 3
+};
+
+export function createPracticeSession(cards, config = PRACTICE_CONFIG) {
+  const batchSize = config?.BATCH_SIZE || 4;
+  const targetStreak = config?.TARGET_STREAK || 3;
+  const workingSet = cards.slice(0, batchSize);
+  const pendingQueue = cards.slice(batchSize);
+  const deferredQueue = [];
+  const graduatedCards = [];
+  const cardStates = new Map();
+
+  for (const card of cards) {
+    const cid = card.id || card._id;
+    cardStates.set(cid, {
+      streak: 0,
+      totalReviews: 0,
+      nextDueTurn: 0,
+      lastReviewedTurn: -1,
+      history: []
+    });
+  }
+
+  return {
+    workingSet,
+    pendingQueue,
+    deferredQueue,
+    graduatedCards,
+    cardStates,
+    totalCards: cards.length,
+    currentTurn: 0,
+    lastCardId: null,
+    currentCard: null,
+    targetStreak,
+    batchSize
+  };
+}
+
+export function pickNextPracticeCard(session) {
+  if (!session) return null;
+
+  // If working set is depleted, restore from deferredQueue if any cards were parked
+  if ((!session.workingSet || session.workingSet.length === 0) && session.deferredQueue && session.deferredQueue.length > 0) {
+    while (session.deferredQueue.length > 0 && session.workingSet.length < session.batchSize) {
+      session.workingSet.push(session.deferredQueue.shift());
+    }
+  }
+
+  if (!session.workingSet || session.workingSet.length === 0) {
+    return null;
+  }
+
+  const { workingSet, cardStates, currentTurn, lastCardId } = session;
+
+  if (workingSet.length === 1) {
+    return workingSet[0];
+  }
+
+  // Filter out the last reviewed card to prevent back-to-back repetitions if possible
+  let candidates = workingSet.filter(c => (c.id || c._id) !== lastCardId);
+  if (candidates.length === 0) {
+    candidates = [...workingSet];
+  }
+
+  // Check if any candidate is due (nextDueTurn <= currentTurn)
+  const dueCandidates = candidates.filter(c => {
+    const s = cardStates.get(c.id || c._id);
+    return !s || s.nextDueTurn <= currentTurn;
+  });
+
+  const pool = dueCandidates.length > 0 ? dueCandidates : candidates;
+
+  // Priority:
+  // 1. Lowest streak first (unlearned/troublesome cards seen most frequently)
+  // 2. Earliest nextDueTurn
+  // 3. Least recently reviewed turn
+  pool.sort((a, b) => {
+    const sa = cardStates.get(a.id || a._id) || { streak: 0, nextDueTurn: 0, lastReviewedTurn: -1 };
+    const sb = cardStates.get(b.id || b._id) || { streak: 0, nextDueTurn: 0, lastReviewedTurn: -1 };
+
+    if (sa.streak !== sb.streak) {
+      return sa.streak - sb.streak;
+    }
+    if (sa.nextDueTurn !== sb.nextDueTurn) {
+      return sa.nextDueTurn - sb.nextDueTurn;
+    }
+    return sa.lastReviewedTurn - sb.lastReviewedTurn;
+  });
+
+  return pool[0];
+}
+
+export function processPracticeGrade(session, card, rating) {
+  if (!session || !card) return null;
+  const cardId = card.id || card._id;
+  const st = session.cardStates.get(cardId) || {
+    streak: 0,
+    totalReviews: 0,
+    nextDueTurn: 0,
+    lastReviewedTurn: -1,
+    history: []
+  };
+
+  const oldStreak = st.streak || 0;
+  let newStreak = oldStreak;
+  let graduated = false;
+
+  st.totalReviews = (st.totalReviews || 0) + 1;
+  st.lastReviewedTurn = session.currentTurn;
+  if (!st.history) st.history = [];
+  st.history.push(rating);
+
+  if (rating === Rating.Again) { // 1
+    newStreak = 0;
+    st.nextDueTurn = session.currentTurn + 1; // Retry soon after 1 intervening card
+  } else if (rating === Rating.Hard) { // 2
+    newStreak = Math.max(0, oldStreak);
+    st.nextDueTurn = session.currentTurn + 2; // Repeat soon
+  } else if (rating === Rating.Good) { // 3
+    newStreak = oldStreak + 1;
+    if (newStreak >= session.targetStreak) {
+      graduated = true;
+    } else {
+      st.nextDueTurn = session.currentTurn + (newStreak >= 2 ? 4 : 3);
+    }
+  } else if (rating === Rating.Easy) { // 4
+    newStreak = oldStreak + 2;
+    if (newStreak >= session.targetStreak) {
+      graduated = true;
+    } else {
+      st.nextDueTurn = session.currentTurn + 4;
+    }
+  }
+
+  st.streak = newStreak;
+  session.cardStates.set(cardId, st);
+  session.lastCardId = cardId;
+  session.currentTurn++;
+
+  if (graduated) {
+    const wsIdx = session.workingSet.findIndex(c => (c.id || c._id) === cardId);
+    if (wsIdx !== -1) {
+      session.workingSet.splice(wsIdx, 1);
+    }
+    session.graduatedCards.push(card);
+
+    if (session.pendingQueue && session.pendingQueue.length > 0) {
+      const nextCard = session.pendingQueue.shift();
+      session.workingSet.push(nextCard);
+      const nextId = nextCard.id || nextCard._id;
+      if (!session.cardStates.has(nextId)) {
+        session.cardStates.set(nextId, {
+          streak: 0,
+          totalReviews: 0,
+          nextDueTurn: session.currentTurn,
+          lastReviewedTurn: -1,
+          history: []
+        });
+      }
+    } else if (session.deferredQueue && session.deferredQueue.length > 0) {
+      // Pending queue empty: bring back deferred/parked cards
+      const nextCard = session.deferredQueue.shift();
+      session.workingSet.push(nextCard);
+      const nextId = nextCard.id || nextCard._id;
+      if (!session.cardStates.has(nextId)) {
+        session.cardStates.set(nextId, {
+          streak: 0,
+          totalReviews: 0,
+          nextDueTurn: session.currentTurn,
+          lastReviewedTurn: -1,
+          history: []
+        });
+      }
+    }
+  }
+
+  return {
+    cardId,
+    oldStreak,
+    newStreak,
+    graduated,
+    remainingWorking: session.workingSet.length,
+    remainingPending: session.pendingQueue ? session.pendingQueue.length : 0,
+    deferredCount: session.deferredQueue ? session.deferredQueue.length : 0,
+    totalGraduated: session.graduatedCards.length
+  };
+}
+
+export function skipPracticeCard(session, card) {
+  if (!session || !card) return null;
+  const cardId = card.id || card._id;
+
+  const wsIdx = session.workingSet.findIndex(c => (c.id || c._id) === cardId);
+  if (wsIdx === -1) return null;
+
+  // Remove card from active working set
+  session.workingSet.splice(wsIdx, 1);
+
+  // Add to deferredQueue
+  if (!session.deferredQueue) session.deferredQueue = [];
+  session.deferredQueue.push(card);
+
+  const st = session.cardStates.get(cardId);
+  if (st) {
+    st.lastReviewedTurn = session.currentTurn;
+  }
+
+  // Refill working set from pendingQueue if available
+  if (session.pendingQueue && session.pendingQueue.length > 0) {
+    const nextCard = session.pendingQueue.shift();
+    session.workingSet.push(nextCard);
+    const nextId = nextCard.id || nextCard._id;
+    if (!session.cardStates.has(nextId)) {
+      session.cardStates.set(nextId, {
+        streak: 0,
+        totalReviews: 0,
+        nextDueTurn: session.currentTurn,
+        lastReviewedTurn: -1,
+        history: []
+      });
+    }
+  } else if (session.workingSet.length === 0 && session.deferredQueue.length > 0) {
+    // If working set is now empty and pending queue has no cards, restore from deferredQueue
+    while (session.deferredQueue.length > 0 && session.workingSet.length < session.batchSize) {
+      session.workingSet.push(session.deferredQueue.shift());
+    }
+  }
+
+  session.currentTurn++;
+  session.lastCardId = cardId;
+
+  return {
+    skippedCardId: cardId,
+    remainingWorking: session.workingSet.length,
+    remainingPending: session.pendingQueue ? session.pendingQueue.length : 0,
+    deferredCount: session.deferredQueue.length
+  };
+}
+
+
+
+========================================================================
+FILE: js/services/anki-import.js
+========================================================================
+export async function importAnkiPackage(buffer) {
+  if (typeof Worker === 'undefined') {
+    const { parseAnkiApkg } = await import('../../anki.js');
+    return parseAnkiApkg(buffer);
+  }
+  return new Promise((resolve, reject) => {
+    const worker = new Worker(new URL('../workers/anki-import.js', import.meta.url), { type: 'module' });
+    const timeout = setTimeout(() => finish(new Error('Anki import timed out. Try a smaller package or text export.')), 60000);
+    const finish = (error, cards) => {
+      clearTimeout(timeout);
+      worker.terminate();
+      if (error) reject(error); else resolve(cards);
+    };
+    worker.onmessage = event => event.data.error ? finish(new Error(event.data.error)) : finish(null, event.data.cards);
+    worker.onerror = () => finish(new Error('Unable to read the Anki package. Try a text export.'));
+    worker.postMessage(buffer, [buffer]);
+  });
+}
+
+
+========================================================================
+FILE: js/services/http.js
+========================================================================
+/** Bounded transport: the deadline covers headers AND the complete response body. */
+export async function fetchWithTimeout(url, options = {}, timeoutMs = 12000, maxBytes = 32 * 1024 * 1024) {
+  const controller = new AbortController();
+  let reader;
+  let timer;
+  const deadline = new Promise((_, reject) => {
+    timer = setTimeout(() => {
+      controller.abort();
+      reject(new Error(`Sync request timed out after ${timeoutMs / 1000}s`));
+    }, timeoutMs);
+  });
+  const request = async () => {
+    const response = await fetch(url, {
+      ...options, signal: controller.signal, redirect: 'error', credentials: 'omit', referrerPolicy: 'no-referrer'
+    });
+    if (Number(response.headers.get('content-length')) > maxBytes) throw new Error('Remote response exceeds the download limit.');
+    if (!response.body) return response;
+    reader = response.body.getReader();
+    const chunks = [];
+    let bytes = 0;
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      bytes += value.byteLength;
+      if (bytes > maxBytes) throw new Error('Remote response exceeds the download limit.');
+      chunks.push(value);
+    }
+    return new Response(new Blob(chunks), { status: response.status, statusText: response.statusText, headers: response.headers });
+  };
+  try { return await Promise.race([request(), deadline]); }
+  finally {
+    clearTimeout(timer);
+    controller.abort();
+    // Cancellation must never hold up rejection on a broken/hostile stream.
+    reader?.cancel().catch(() => {});
+  }
+}
+
+
+========================================================================
+FILE: js/services/preferences.js
+========================================================================
+/** Browser preferences are adapters, not scheduler inputs hidden in domain code. */
+export function readPreference(key, fallback = null) {
+  try { return typeof localStorage === 'undefined' ? fallback : localStorage.getItem(key) ?? fallback; }
+  catch { return fallback; }
+}
+export function getTargetRetention() {
+  const value = Number.parseFloat(readPreference('app-target-retention', '0.90'));
+  return Number.isFinite(value) && value >= 0.70 && value <= 0.98 ? value : 0.90;
+}
+export function setTargetRetention(rate) {
+  const value = Math.min(0.98, Math.max(0.70, Number.parseFloat(rate) || 0.90));
+  try { localStorage.setItem('app-target-retention', value.toFixed(2)); } catch {}
+  return value;
+}
+
+
+========================================================================
+FILE: js/services/reviews.js
+========================================================================
+import { getTargetRetention } from "./preferences.js";
+import { calculateFSRS5, Rating } from '../../fsrs.js';
+import { commitReview, revertReview } from '../../db.js';
+
+/** Persist first. Callers may update their session only after this resolves. */
+export async function gradeReview(card, grade, {
+  now = Date.now(), durationMs = 0, mode = 'scheduled', recordFSRS = true,
+  retention = getTargetRetention(), logId = crypto.randomUUID()
+} = {}) {
+  if (!Object.values(Rating).includes(grade)) throw new Error('Invalid review rating.');
+  const before = structuredClone(card);
+  const updated = recordFSRS ? calculateFSRS5(before, grade, now, retention) : before;
+  if (recordFSRS) {
+    updated.last_modified = Math.max(now, Number(before.last_modified || 0) + 1);
+    updated.updated_at = updated.last_modified;
+  }
+  const log = {
+    id: logId, card_id: card.id, timestamp: now, grade,
+    elapsed_days: before.fsrs_stats?.last_review > 0 ? Math.max(0, (now - before.fsrs_stats.last_review) / 86400000) : 0,
+    stability_before: before.fsrs_stats?.stability || 0,
+    stability_after: updated.fsrs_stats?.stability || 0,
+    difficulty_before: before.fsrs_stats?.difficulty || 0,
+    difficulty_after: updated.fsrs_stats?.difficulty || 0,
+    interval: updated.fsrs_stats?.interval || 0,
+    state_before: before.fsrs_stats?.state ?? 0,
+    state_after: updated.fsrs_stats?.state ?? 0,
+    duration_ms: Math.max(0, Math.min(300000, durationMs)),
+    deck: card.deck || 'Default', folder: card.folder || '',
+    mode: recordFSRS ? mode : 'practice_buffer'
+  };
+  await commitReview(before, recordFSRS ? updated : null, log);
+  return { before, updated, log, recordFSRS };
+}
+
+export async function undoReview(receipt, now = Date.now()) {
+  if (!receipt) return null;
+  const restored = structuredClone(receipt.before);
+  if (receipt.recordFSRS) {
+    restored.last_modified = Math.max(now, Number(receipt.updated.last_modified || 0) + 1);
+    restored.updated_at = restored.last_modified;
+  }
+  await revertReview(receipt.updated, receipt.recordFSRS ? restored : null, receipt.log.id);
+  return restored;
+}
+
+
+========================================================================
+FILE: js/services/sync-coordinator.js
+========================================================================
+/** One coordinator for manual, debounced and visibility-triggered synchronization. */
+export function createSyncCoordinator({ getCards, syncCards, applyCards, acknowledge, refresh, backup = async () => {}, isCurrent = async () => true, onState = () => {}, getScope = () => '', now = Date.now, backgroundMinIntervalMs = 30000 }) {
+  let active = null;
+  let timer = null;
+  let changeVersion = 0;
+  let lastSuccess = null;
+  const execute = async () => {
+    onState('syncing');
+    try {
+      const snapshot = await getCards();
+      const result = await syncCards(snapshot);
+      if (result.status === 'unconfigured') { onState('unconfigured'); return result; }
+      if (!await isCurrent(result)) throw new Error('Sync settings changed. Please sync again.');
+      if (result.changed) {
+        await backup();
+        if (!await isCurrent(result)) throw new Error('Sync settings changed. Please sync again.');
+        await applyCards(snapshot, result.cards, result);
+      }
+      // A failed local commit never advances the remote checkpoint.
+      await acknowledge(result);
+      if (result.changed) await refresh();
+      onState('synced');
+      return result;
+    } catch (error) {
+      onState('failed', error);
+      throw error;
+    }
+  };
+  const schedule = delay => {
+    clearTimeout(timer);
+    timer = setTimeout(() => { timer = null; run().catch(() => {}); }, delay);
+  };
+  const run = ({ background = false } = {}) => {
+    // Repeated visibility/manual requests share the active sync. Local edits
+    // carry a revision so only actual new work schedules a follow-up.
+    if (active) return active;
+    const scope = getScope();
+    const age = lastSuccess ? now() - lastSuccess.time : Infinity;
+    if (background && lastSuccess && lastSuccess.scope === scope && lastSuccess.version === changeVersion && age >= 0 && age < backgroundMinIntervalMs) {
+      onState('synced');
+      return Promise.resolve({ status: 'no_change', changed: false, cached: true });
+    }
+    clearTimeout(timer); timer = null;
+    let startedVersion;
+    const work = async () => {
+      startedVersion = changeVersion;
+      const startedScope = getScope();
+      const result = await execute();
+      if (result.status !== 'unconfigured') lastSuccess = { time: now(), version: startedVersion, scope: startedScope };
+      return result;
+    };
+    active = (typeof navigator !== 'undefined' && navigator.locks
+      ? navigator.locks.request('anamnesis-sync', work) : work())
+      .catch(error => { lastSuccess = null; throw error; })
+      .finally(() => {
+        active = null;
+        if (startedVersion !== undefined && startedVersion !== changeVersion && timer === null) schedule(0);
+      });
+    return active;
+  };
+  const request = (delay = 1200) => {
+    changeVersion++;
+    schedule(delay);
+  };
+  return { run, request, invalidate() { changeVersion++; }, get busy() { return active !== null; } };
+}
+
+
+========================================================================
+FILE: js/services/view-refresh.js
+========================================================================
+/** Coalesce invalidations and refresh expensive features only while visible. */
+export function createViewRefresh({ isVisible, render, onError = console.error }) {
+  let dirty = true;
+  let active = null;
+  const flush = () => {
+    if (active) return active;
+    if (!dirty || !isVisible()) return Promise.resolve();
+    dirty = false;
+    let failed = false;
+    active = Promise.resolve().then(render).catch(error => { failed = true; dirty = true; onError(error); })
+      .finally(() => { active = null; });
+    return active.then(() => { if (!failed && dirty && isVisible()) return flush(); });
+  };
+  return { invalidate() { dirty = true; return flush(); }, flush };
+}
+
+
+========================================================================
+FILE: js/workers/anki-import.js
+========================================================================
+import { parseAnkiApkg } from '../../anki.js';
+self.onmessage = async event => {
+  try { self.postMessage({ cards: await parseAnkiApkg(event.data) }); }
+  catch (error) { self.postMessage({ error: error.message }); }
+};
+
+
+========================================================================
+FILE: sync.js
+========================================================================
+import { fetchWithTimeout } from './js/services/http.js';
+export { fetchWithTimeout } from './js/services/http.js';
+import { canonicalJSON, cardsFingerprint, parseSyncPayload, validateCards } from './js/domain/data.js';
+
+/**
+ * High-Performance GitHub Gist Sync Manager ()
+ * 
+ * Features:
+ * 1. HTTP 304 Not Modified & ETag conditional caching (conditional requests when unchanged).
+ * 2. Smart Skip-Patch optimization: avoids redundant PATCH requests if remote is already up to date.
+ * 3. Offline-First, Bidirectional Last-Write-Wins merge with Tombstones.
+ * 4. Deterministic timestamp and content conflict resolution.
+ * 5. Automatic Gist discovery and zero-setup initialization.
+ */
+
+const CREDENTIALS_KEY = 'flashcard_sync_credentials';
+const LAST_SYNC_KEY = 'flashcard_last_sync_time';
+const LAST_ETAG_KEY = 'flashcard_sync_etag';
+const DEVICE_ID_KEY = 'anamnesis_sync_device_id';
+const LAST_FINGERPRINT_KEY = 'flashcard_sync_fingerprint';
+const LAST_FILENAME_KEY = 'flashcard_sync_filename';
+
+export function sanitizeGistId(raw) {
+  if (!raw) return '';
+  let trimmed = String(raw).trim();
+  trimmed = trimmed.split('#')[0].split('?')[0].replace(/\/+$/, '');
+  if (trimmed.includes('/')) {
+    try {
+      const url = new URL(trimmed);
+      if (url.protocol !== 'https:' || url.hostname !== 'gist.github.com' || url.port || url.username || url.password) return '';
+      trimmed = url.pathname.split('/').filter(Boolean).at(-1) || '';
+    } catch { return ''; }
+  }
+  return /^[a-f0-9]{20,32}$/i.test(trimmed) ? trimmed : '';
+}
+
+export function getSyncCredentials() {
+  try {
+    if (typeof localStorage === 'undefined') return { pat: '', gistId: '' };
+    const raw = (typeof sessionStorage !== 'undefined' && sessionStorage.getItem(CREDENTIALS_KEY)) || localStorage.getItem(CREDENTIALS_KEY);
+    if (!raw) return { pat: '', gistId: '' };
+    const parsed = JSON.parse(raw);
+    return {
+      pat: typeof parsed.pat === 'string' ? parsed.pat.trim() : '',
+      gistId: sanitizeGistId(parsed.gistId)
+    };
+  } catch (e) {
+    return { pat: '', gistId: '' };
+  }
+}
+
+export function credentialsAreRemembered() {
+  return typeof localStorage !== 'undefined' && !!localStorage.getItem(CREDENTIALS_KEY);
+}
+
+export function saveSyncCredentials(pat, gistId, { remember = true } = {}) {
+  const cleanPat = String(pat || '').trim();
+  const cleanGistId = sanitizeGistId(gistId);
+  if (!cleanPat || !cleanGistId) throw new Error('Enter a token and a valid Gist ID or GitHub Gist URL.');
+  const storage = remember ? localStorage : (typeof sessionStorage !== 'undefined' ? sessionStorage : null);
+  if (!storage) throw new Error('Session storage is unavailable. Enable browser storage or choose Remember on this device.');
+  const previous = getSyncCredentials();
+  // Write the chosen store first, so a storage failure leaves the previous config intact.
+  storage.setItem(CREDENTIALS_KEY, JSON.stringify({ pat: cleanPat, gistId: cleanGistId }));
+  if (remember && typeof sessionStorage !== 'undefined') sessionStorage.removeItem(CREDENTIALS_KEY);
+  if (!remember) localStorage.removeItem(CREDENTIALS_KEY);
+  if (previous.gistId !== cleanGistId || previous.pat !== cleanPat) {
+    for (const key of [LAST_SYNC_KEY, LAST_ETAG_KEY, LAST_FILENAME_KEY, LAST_FINGERPRINT_KEY]) localStorage.removeItem(key);
+  }
+}
+
+export function clearSyncCredentials() {
+  if (typeof sessionStorage !== 'undefined') sessionStorage.removeItem(CREDENTIALS_KEY);
+  if (typeof localStorage !== 'undefined') {
+    localStorage.removeItem(CREDENTIALS_KEY);
+    localStorage.removeItem(LAST_SYNC_KEY);
+    localStorage.removeItem(LAST_ETAG_KEY);
+    localStorage.removeItem(LAST_FILENAME_KEY);
+    localStorage.removeItem(LAST_FINGERPRINT_KEY);
+  }
+}
+
+export function getLastSyncTime() {
+  if (typeof localStorage === 'undefined') return 0;
+  const t = localStorage.getItem(LAST_SYNC_KEY);
+  return t ? parseInt(t, 10) : 0;
+}
+
+export function saveLastSyncTime(timestamp) {
+  if (typeof localStorage !== 'undefined') {
+    localStorage.setItem(LAST_SYNC_KEY, timestamp.toString());
+  }
+}
+
+export function getLastSyncEtag() {
+  if (typeof localStorage === 'undefined') return '';
+  return localStorage.getItem(LAST_ETAG_KEY) || '';
+}
+
+export function saveLastSyncEtag(etag) {
+  if (typeof localStorage === 'undefined') return;
+  if (etag) {
+    localStorage.setItem(LAST_ETAG_KEY, etag);
+  } else {
+    localStorage.removeItem(LAST_ETAG_KEY);
+  }
+}
+
+export function getLastSyncFilename() {
+  if (typeof localStorage === 'undefined') return 'flashcards.json';
+  return localStorage.getItem(LAST_FILENAME_KEY) || 'flashcards.json';
+}
+
+export function saveLastSyncFilename(filename) {
+  if (typeof localStorage === 'undefined' || !filename) return;
+  localStorage.setItem(LAST_FILENAME_KEY, filename);
+}
+
+/**
+ * Common Headers for GitHub API request
+ */
+function getHeaders(pat, etag = '') {
+  const cleanPat = (pat || '').trim();
+  const tokenHeader = (cleanPat.startsWith('ghp_') || cleanPat.startsWith('github_pat_'))
+    ? `Bearer ${cleanPat}`
+    : (cleanPat.startsWith('Bearer ') || cleanPat.startsWith('token '))
+      ? cleanPat
+      : `token ${cleanPat}`;
+  const headers = {
+    'Authorization': tokenHeader,
+    'Accept': 'application/vnd.github+json',
+    'X-GitHub-Api-Version': '2022-11-28',
+    'Content-Type': 'application/json'
+  };
+  if (etag) {
+    headers['If-None-Match'] = etag;
+  }
+  return headers;
+}
+
+/**
+ * Clean Headers for GitHub Raw Content / CDN downloads
+ */
+function getRawHeaders(pat) {
+  const cleanPat = (pat || '').trim();
+  const tokenHeader = (cleanPat.startsWith('ghp_') || cleanPat.startsWith('github_pat_'))
+    ? `Bearer ${cleanPat}`
+    : (cleanPat.startsWith('Bearer ') || cleanPat.startsWith('token '))
+      ? cleanPat
+      : `token ${cleanPat}`;
+  return {
+    'Authorization': tokenHeader,
+    'Accept': 'application/json, text/plain, */*'
+  };
+}
+
+/**
+ * Test a Personal Access Token (PAT) by fetching user profile
+ */
+export async function testToken(pat) {
+  const res = await fetchWithTimeout('https://api.github.com/user', {
+    headers: getHeaders(pat)
+  });
+  if (!res.ok) {
+    throw new Error(`GitHub Token validation failed: ${res.statusText}`);
+  }
+  return await res.json();
+}
+
+/**
+ * Automatically searches the user's account for an existing flashcards Gist
+ * @param {string} pat Personal Access Token
+ * @returns {Promise<string|null>} The Gist ID if found, or null
+ */
+export async function findExistingFlashcardGist(pat) {
+  try {
+    const res = await fetchWithTimeout('https://api.github.com/gists?per_page=100', {
+      headers: getHeaders(pat),
+      cache: 'no-store'
+    });
+    
+    if (!res.ok) {
+      return null;
+    }
+    
+    const gists = await res.json();
+    if (!Array.isArray(gists)) return null;
+
+    for (const g of gists) {
+      if (g.files && (g.files['flashcards.json'] || g.files['cards.json'])) {
+        return g.id;
+      }
+      if (g.description && g.description.toLowerCase().includes('flashcard')) {
+        return g.id;
+      }
+    }
+    return null;
+  } catch (e) {
+    console.warn('Error searching for existing gist:', e);
+    return null;
+  }
+}
+
+/**
+ * Create a new private gist containing flashcards.json, or reuse existing if found
+ */
+export async function createFlashcardGist(pat) {
+  const existingId = await findExistingFlashcardGist(pat);
+  if (existingId) {
+    return existingId;
+  }
+
+  const body = {
+    description: 'Flashcard PWA HEADLESS JSON Data Store',
+    public: false,
+    files: {
+      'flashcards.json': {
+        content: '[]'
+      }
+    }
+  };
+
+  const res = await fetchWithTimeout('https://api.github.com/gists', {
+    method: 'POST',
+    headers: getHeaders(pat),
+    body: JSON.stringify(body)
+  });
+
+  if (!res.ok) {
+    throw new Error(`Failed to create private gist: ${res.statusText}`);
+  }
+
+  const data = await res.json();
+  return data.id;
+}
+
+/**
+ * Fetch a specific gist with ETag caching support
+ */
+async function fetchGist(pat, gistId, etag = '') {
+  const cleanGistId = sanitizeGistId(gistId);
+  if (!cleanGistId) throw new Error('Invalid Gist ID.');
+  const res = await fetchWithTimeout(`https://api.github.com/gists/${cleanGistId}`, {
+    headers: getHeaders(pat, etag),
+    cache: 'no-store'
+  });
+
+  if (res.status === 304) {
+    return { notModified: true };
+  }
+
+  if (res.status === 404) {
+    throw new Error('Gist not found. Check your Gist ID.');
+  }
+
+  if (!res.ok) {
+    throw new Error(`Failed to fetch gist (${res.status}): ${res.statusText}`);
+  }
+
+  const data = await res.json();
+  const newEtag = res.headers.get('ETag') || '';
+  return { notModified: false, gist: data, etag: newEtag };
+}
+
+/**
+ * Update the gist file with new content
+ */
+async function updateGist(pat, gistId, cards, targetFilename = 'flashcards.json', deviceFilename = '') {
+  const cleanGistId = sanitizeGistId(gistId);
+  const fileName = targetFilename || 'flashcards.json';
+  const body = {
+    files: {
+      [fileName]: {
+        content: JSON.stringify(cards, null, 2)
+      }
+    }
+  };
+
+  if (deviceFilename) body.files[deviceFilename] = { content: JSON.stringify({ schemaVersion: 1, cards }) };
+
+  if (!cleanGistId) throw new Error('Invalid Gist ID.');
+  const res = await fetchWithTimeout(`https://api.github.com/gists/${cleanGistId}`, {
+    method: 'PATCH',
+    headers: getHeaders(pat),
+    body: JSON.stringify(body)
+  });
+
+  if (!res.ok) {
+    throw new Error(`Failed to update Gist (${res.status}): ${res.statusText}`);
+  }
+
+  const data = await res.json();
+  const newEtag = res.headers.get('ETag') || '';
+  return { data, etag: newEtag };
+}
+
+/**
+ * Extract timestamp from card for Last-Write-Wins comparison
+ */
+export function getCardTimestamp(card) {
+  if (!card) return 0;
+  const ts = Number(card.last_modified || card.updated_at || card.fsrs_stats?.last_review || card.created_at || 0);
+  return Number.isFinite(ts) ? ts : 0;
+}
+
+/**
+ * Check if two cards lists have structural, content, or scheduling differences
+ */
+export function cardsDiffer(a = [], b = []) {
+  if (!Array.isArray(a) || !Array.isArray(b) || a.length !== b.length) return true;
+  const byId = new Map(b.map(card => [card?.id, card]));
+  if (byId.size !== b.length || byId.has(undefined)) return true;
+  const seen = new Set();
+  for (const card of a) {
+    if (!card?.id || seen.has(card.id) || canonicalJSON(card) !== canonicalJSON(byId.get(card.id))) return true;
+    seen.add(card.id);
+  }
+  return false;
+}
+
+/**
+ * Merge local and remote cards array using Last-Write-Wins with tombstone support.
+ * Retains soft-deleted cards during merge so deletions propagate across devices.
+ */
+export function mergeCards(localCards = [], remoteCards = []) {
+  const cardMap = new Map();
+
+  // Populate with remote cards first
+  (remoteCards || []).forEach(card => {
+    if (card && card.id) {
+
+      cardMap.set(card.id, card);
+    }
+  });
+
+  // Merge local cards
+  (localCards || []).forEach(localCard => {
+    if (!localCard || !localCard.id) return;
+
+
+    if (cardMap.has(localCard.id)) {
+      const remoteCard = cardMap.get(localCard.id);
+      const localMod = getCardTimestamp(localCard);
+      const remoteMod = getCardTimestamp(remoteCard);
+
+      if (localMod > remoteMod) {
+        cardMap.set(localCard.id, localCard);
+      } else if (localMod === remoteMod) {
+        // Equal timestamps: prefer deletion tombstone if present, else canonical content order
+        if (localCard.deleted || remoteCard.deleted) {
+          cardMap.set(localCard.id, localCard.deleted ? localCard : remoteCard);
+        } else {
+          cardMap.set(localCard.id, canonicalJSON(localCard) > canonicalJSON(remoteCard) ? localCard : remoteCard);
+        }
+      }
+    } else {
+      cardMap.set(localCard.id, localCard);
+    }
+  });
+
+  return Array.from(cardMap.values());
+}
+
+/**
+ * Main Sync function: High-Performance, Bidirectional Last-Write-Wins Sync strategy
+ * 
+ * Optimized for speed:
+ * - Uses conditional HTTP 304 to avoid downloading unchanged data.
+ * - Skips redundant PATCH requests when remote is already up to date.
+ * 
+ * @param {Array} localCards Array of card objects currently in local DB
+ * @returns {Promise<{cards: Array, status: string, changed: boolean}>}
+ */
+export function getDeviceId() {
+  let id = localStorage.getItem(DEVICE_ID_KEY);
+  if (!/^[a-f0-9-]{36}$/i.test(id || '')) {
+    id = crypto.randomUUID();
+    localStorage.setItem(DEVICE_ID_KEY, id);
+  }
+  return id;
+}
+
+export async function syncCards(localCards = [], { deviceId = getDeviceId() } = {}) {
+  validateCards(localCards);
+  const { pat, gistId } = getSyncCredentials();
+  if (!pat || !gistId) return { cards: localCards, status: 'unconfigured', changed: false };
+  const assertCurrent = () => {
+    const current = getSyncCredentials();
+    if (current.pat !== pat || current.gistId !== gistId) throw new Error('Sync settings changed. Please sync again.');
+  };
+  const fingerprint = await cardsFingerprint(localCards);
+  const savedFingerprint = localStorage.getItem(LAST_FINGERPRINT_KEY) || '';
+  // ETag is usable only when this exact local snapshot was acknowledged.
+  const effectiveEtag = fingerprint === savedFingerprint ? getLastSyncEtag() : '';
+  let fetched = await fetchGist(pat, gistId, effectiveEtag);
+  assertCurrent();
+  if (fetched.notModified) {
+    if (effectiveEtag) return {
+      cards: localCards, status: 'no_change', changed: false,
+      isCurrent: () => { const current = getSyncCredentials(); return current.pat === pat && current.gistId === gistId; },
+      checkpoint: { gistId, credential: await cardsFingerprint([{ id: gistId, pat }]), fingerprint, etag: effectiveEtag, filename: getLastSyncFilename(), time: Date.now() }
+    };
+    fetched = await fetchGist(pat, gistId, '');
+    if (fetched.notModified) throw new Error('Remote returned no data for an unconditional request.');
+  }
+  const files = fetched.gist?.files;
+  if (!files || typeof files !== 'object') throw new Error('Invalid Gist response.');
+  const filename = ['flashcards.json', 'cards.json', 'flashcards.JSON'].find(name => files[name]);
+  if (!filename) throw new Error('Gist has no recognized flashcard file. Select a flashcard Gist.');
+  if (!/^[a-f0-9-]{36}$/i.test(deviceId)) throw new Error('Invalid device identity.');
+  const deviceFilename = `anamnesis-device-${deviceId}.json`;
+  const deviceFiles = Object.keys(files).filter(name => /^anamnesis-device-[a-f0-9-]{36}\.json$/i.test(name)).sort();
+  if (deviceFiles.length > 40) throw new Error('Too many device snapshots in this Gist.');
+  let downloadedBytes = 0;
+  const readDataset = async name => {
+    const file = files[name];
+    let payload;
+    if (file.truncated) {
+      const rawURL = new URL(file.raw_url);
+      if (rawURL.protocol !== 'https:' || rawURL.hostname !== 'gist.githubusercontent.com' || rawURL.username || rawURL.password || rawURL.port) throw new Error('Untrusted remote download URL.');
+      const response = await fetchWithTimeout(rawURL.href, { headers: getRawHeaders(pat), cache: 'no-store' }, 12000, 20 * 1024 * 1024);
+      if (!response.ok) throw new Error(`Remote download failed (${response.status}).`);
+      payload = await response.text();
+    } else payload = file.content;
+    if (typeof payload !== 'string' || payload.length > 20 * 1024 * 1024) throw new Error('Remote dataset is missing or too large.');
+    downloadedBytes += new TextEncoder().encode(payload).byteLength;
+    if (downloadedBytes > 32 * 1024 * 1024) throw new Error('Combined remote datasets exceed the 32 MB limit.');
+    try { return parseSyncPayload(JSON.parse(payload)); }
+    catch (error) { throw new Error(`Invalid remote data; synchronization stopped: ${error.message}`); }
+  };
+  let remote = await readDataset(filename);
+  let ownSnapshot;
+  for (const name of deviceFiles) {
+    const dataset = await readDataset(name);
+    remote = mergeCards(remote, dataset);
+    if (name === deviceFilename) ownSnapshot = dataset;
+  }
+  const merged = mergeCards(localCards, remote);
+  let etag = fetched.etag;
+  // Each installation writes a separate file. Simultaneous clients cannot erase
+  // each other's unique records by replacing the compatibility snapshot.
+  assertCurrent();
+  const needsPush = cardsDiffer(remote, merged) || !ownSnapshot || cardsDiffer(ownSnapshot, merged);
+  if (needsPush) {
+    const pushed = await updateGist(pat, gistId, merged, filename, deviceFilename);
+    // A concurrent device file may be included in the PATCH ETag but absent
+    // from our GET snapshot. Force a fresh GET before using conditional caching.
+    etag = '';
+  }
+  assertCurrent();
+  return {
+    cards: merged, changed: cardsDiffer(localCards, merged),
+    isCurrent: () => { const current = getSyncCredentials(); return current.pat === pat && current.gistId === gistId; },
+    status: needsPush ? 'merged_with_remote' : cardsDiffer(localCards, merged) ? 'pulled_from_remote' : 'no_change',
+    checkpoint: { gistId, credential: await cardsFingerprint([{ id: gistId, pat }]), fingerprint: await cardsFingerprint(merged), etag, filename, time: Date.now() }
+  };
+}
+
+export async function isSyncResultCurrent(result) {
+  if (result.isCurrent && !result.isCurrent()) return false;
+  const checkpoint = result.checkpoint;
+  const credentials = getSyncCredentials();
+  if (!checkpoint) return result.status === 'no_change';
+  if (!credentials.pat || checkpoint.gistId !== credentials.gistId) return false;
+  return !checkpoint.credential || checkpoint.credential === await cardsFingerprint([{ id: credentials.gistId, pat: credentials.pat }]);
+}
+
+export async function acknowledgeSync(result) {
+  const checkpoint = result.checkpoint;
+  const credentials = getSyncCredentials();
+  if (!checkpoint || checkpoint.gistId !== credentials.gistId) return;
+  if (checkpoint.credential && checkpoint.credential !== await cardsFingerprint([{ id: credentials.gistId, pat: credentials.pat }])) return;
+  saveLastSyncEtag(checkpoint.etag);
+  saveLastSyncFilename(checkpoint.filename);
+  saveLastSyncTime(checkpoint.time);
+  localStorage.setItem(LAST_FINGERPRINT_KEY, checkpoint.fingerprint);
+}
+
+

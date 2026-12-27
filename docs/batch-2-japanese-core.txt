@@ -1,0 +1,2965 @@
+========================================================================
+FILE: js/kanji-data.js
+========================================================================
+/**
+ * WaniKani-style Radicals -> Kanji -> Vocabulary Curriculum
+ *
+ * 3 progressive levels where radicals compose into kanji, and kanji compose
+ * into high-frequency vocabulary compounds with real example sentences.
+ */
+
+export const KANJI_CURRICULUM = [
+  // =========================================================================
+  // LEVEL 1 — Foundations (Sun, Moon, Trees, People, Mouth)
+  // =========================================================================
+  {
+    id: 'rad-ground',
+    type: 'radical',
+    level: 1,
+    char: '一',
+    meaning: 'Ground',
+    meanings: ['ground', 'one', 'floor'],
+    mnemonic: 'A single flat horizontal line lying on the earth — the ground you stand on.'
+  },
+  {
+    id: 'rad-stick',
+    type: 'radical',
+    level: 1,
+    char: '丨',
+    meaning: 'Stick',
+    meanings: ['stick', 'line', 'pole'],
+    mnemonic: 'A straight vertical stick standing upright, ready to poke into things.'
+  },
+  {
+    id: 'rad-drop',
+    type: 'radical',
+    level: 1,
+    char: '丶',
+    meaning: 'Drop',
+    meanings: ['drop', 'dot'],
+    mnemonic: 'A tiny drop of water or ink flicked right onto the page.'
+  },
+  {
+    id: 'rad-person',
+    type: 'radical',
+    level: 1,
+    char: '人',
+    meaning: 'Person',
+    meanings: ['person', 'human', 'people'],
+    mnemonic: 'Two legs leaning against each other while taking a walk — a person.'
+  },
+  {
+    id: 'rad-mouth',
+    type: 'radical',
+    level: 1,
+    char: '口',
+    meaning: 'Mouth',
+    meanings: ['mouth', 'opening'],
+    mnemonic: 'A wide square box opened up like a mouth shouting a secret.'
+  },
+  {
+    id: 'rad-sun',
+    type: 'radical',
+    level: 1,
+    char: '日',
+    meaning: 'Sun',
+    meanings: ['sun', 'day'],
+    mnemonic: 'A bright window cut right through the sky showing the rising sun.'
+  },
+  {
+    id: 'rad-moon',
+    type: 'radical',
+    level: 1,
+    char: '月',
+    meaning: 'Moon',
+    meanings: ['moon', 'month'],
+    mnemonic: 'Two soft clouds floating across a tall crescent moon at night.'
+  },
+  {
+    id: 'rad-tree',
+    type: 'radical',
+    level: 1,
+    char: '木',
+    meaning: 'Tree',
+    meanings: ['tree', 'wood'],
+    mnemonic: 'A trunk stretching straight up with branches and roots branching wide — a tree.'
+  },
+
+  // Level 1 Kanji
+  {
+    id: 'kanji-一',
+    type: 'kanji',
+    level: 1,
+    char: '一',
+    radicals: ['rad-ground'],
+    meaning: 'One',
+    meanings: ['one', '1'],
+    readings: { on: ['いち'], kun: ['ひと'] },
+    primaryReadingType: 'on',
+    acceptedReadings: ['いち', 'いつ', 'ひと', 'ひとつ'],
+    mnemonic: 'Just a single line of Ground. Count how many lines are here: One.',
+    readingMnemonic: 'You stub your toe on the Ground and yell "ITCHY!" (いち).'
+  },
+  {
+    id: 'kanji-十',
+    type: 'kanji',
+    level: 1,
+    char: '十',
+    radicals: ['rad-ground', 'rad-stick'],
+    meaning: 'Ten',
+    meanings: ['ten', '10'],
+    readings: { on: ['じゅう'], kun: ['とお'] },
+    primaryReadingType: 'on',
+    acceptedReadings: ['じゅう', 'じっ', 'とお'],
+    mnemonic: 'A Stick hammered straight through the Ground makes a cross — ten toes worth of balance.',
+    readingMnemonic: 'Ten shiny JEWels (じゅう) sit buried under the cross.'
+  },
+  {
+    id: 'kanji-人',
+    type: 'kanji',
+    level: 1,
+    char: '人',
+    radicals: ['rad-person'],
+    meaning: 'Person',
+    meanings: ['person', 'human', 'people'],
+    readings: { on: ['じん', 'にん'], kun: ['ひと'] },
+    primaryReadingType: 'on',
+    acceptedReadings: ['じん', 'にん', 'ひと'],
+    mnemonic: 'This kanji looks identical to the Person radical — easy win!',
+    readingMnemonic: 'Imagine a Person named Jin (じん) who drinks gin with Nintendo (にん) friends.'
+  },
+  {
+    id: 'kanji-口',
+    type: 'kanji',
+    level: 1,
+    char: '口',
+    radicals: ['rad-mouth'],
+    meaning: 'Mouth',
+    meanings: ['mouth', 'opening'],
+    readings: { on: ['こう'], kun: ['くち'] },
+    primaryReadingType: 'on',
+    acceptedReadings: ['こう', 'く', 'くち'],
+    mnemonic: 'Straight from the Mouth radical — a wide open mouth.',
+    readingMnemonic: 'You open your Mouth to shout "KO!" (こう) after tasting crunchy chili (くち).'
+  },
+  {
+    id: 'kanji-日',
+    type: 'kanji',
+    level: 1,
+    char: '日',
+    radicals: ['rad-sun'],
+    meaning: 'Sun',
+    meanings: ['sun', 'day'],
+    readings: { on: ['にち', 'じつ'], kun: ['ひ', 'び', 'か'] },
+    primaryReadingType: 'on',
+    acceptedReadings: ['にち', 'じつ', 'ひ', 'び', 'か'],
+    mnemonic: 'Look straight into the Sun radical — both the sun and a single day.',
+    readingMnemonic: 'Every day, the sun fills a narrow NICHE (にち) in the sky.'
+  },
+  {
+    id: 'kanji-月',
+    type: 'kanji',
+    level: 1,
+    char: '月',
+    radicals: ['rad-moon'],
+    meaning: 'Moon',
+    meanings: ['moon', 'month'],
+    readings: { on: ['げつ', 'がつ'], kun: ['つき'] },
+    primaryReadingType: 'on',
+    acceptedReadings: ['げつ', 'がつ', 'つき'],
+    mnemonic: 'Just like the Moon radical — the moon marks every single month.',
+    readingMnemonic: 'Every month, a cat GETS (げつ) to jump over the moon.'
+  },
+  {
+    id: 'kanji-木',
+    type: 'kanji',
+    level: 1,
+    char: '木',
+    radicals: ['rad-tree'],
+    meaning: 'Tree',
+    meanings: ['tree', 'wood'],
+    readings: { on: ['もく', 'ぼく'], kun: ['き'] },
+    primaryReadingType: 'on',
+    acceptedReadings: ['もく', 'ぼく', 'き'],
+    mnemonic: 'A solid Tree radical standing tall — meaning tree or wood.',
+    readingMnemonic: 'A tiny KEY (き) hangs on the oak tree branch. Don’t mock (もく) the tree!'
+  },
+  {
+    id: 'kanji-明',
+    type: 'kanji',
+    level: 1,
+    char: '明',
+    radicals: ['rad-sun', 'rad-moon'],
+    meaning: 'Bright',
+    meanings: ['bright', 'light', 'clear'],
+    readings: { on: ['めい'], kun: ['あか'] },
+    primaryReadingType: 'on',
+    acceptedReadings: ['めい', 'みょう', 'あか', 'あかるい', 'あした'],
+    mnemonic: 'Combine the Sun and the Moon side by side and everything becomes overwhelmingly Bright!',
+    readingMnemonic: 'In MAY (めい), both sun and moon shine extra bright.'
+  },
+  {
+    id: 'kanji-休',
+    type: 'kanji',
+    level: 1,
+    char: '休',
+    radicals: ['rad-person', 'rad-tree'],
+    meaning: 'Rest',
+    meanings: ['rest', 'break', 'holiday'],
+    readings: { on: ['きゅう'], kun: ['やす'] },
+    primaryReadingType: 'on',
+    acceptedReadings: ['きゅう', 'やす', 'やすむ'],
+    mnemonic: 'A Person leaning back against a shady Tree to take a quiet Rest.',
+    readingMnemonic: 'You wait in a calm QUEUE (きゅう) under the tree to rest.'
+  },
+
+  // Level 1 Vocab
+  {
+    id: 'vocab-一人',
+    type: 'vocab',
+    level: 1,
+    char: '一人',
+    kanji: ['kanji-一', 'kanji-人'],
+    meaning: 'One Person',
+    meanings: ['one person', 'alone', 'one'],
+    reading: 'ひとり',
+    acceptedReadings: ['ひとり'],
+    partOfSpeech: 'noun',
+    mnemonic: 'One + Person uses a special native counter reading: ひとり (alone / one person).',
+    sentence: { jp: '一人で勉強します。', en: 'I study alone.' }
+  },
+  {
+    id: 'vocab-十日',
+    type: 'vocab',
+    level: 1,
+    char: '十日',
+    kanji: ['kanji-十', 'kanji-日'],
+    meaning: 'Ten Days',
+    meanings: ['ten days', 'tenth day', '10th day', '10 days'],
+    reading: 'とおか',
+    acceptedReadings: ['とおか'],
+    partOfSpeech: 'noun',
+    mnemonic: 'Ten (とお) + Day (か) gives とおか — ten days or the 10th of the month.',
+    sentence: { jp: '十日後に会います。', en: 'We meet in ten days.' }
+  },
+  {
+    id: 'vocab-人口',
+    type: 'vocab',
+    level: 1,
+    char: '人口',
+    kanji: ['kanji-人', 'kanji-口'],
+    meaning: 'Population',
+    meanings: ['population'],
+    reading: 'じんこう',
+    acceptedReadings: ['じんこう'],
+    partOfSpeech: 'noun',
+    mnemonic: 'Counting all the Person Mouths you have to feed in a city equals its Population.',
+    sentence: { jp: '東京の人口は多いです。', en: 'Tokyo has a large population.' }
+  },
+  {
+    id: 'vocab-明日',
+    type: 'vocab',
+    level: 1,
+    char: '明日',
+    kanji: ['kanji-明', 'kanji-日'],
+    meaning: 'Tomorrow',
+    meanings: ['tomorrow'],
+    reading: 'あした',
+    acceptedReadings: ['あした', 'あす', 'みょうにち'],
+    partOfSpeech: 'noun',
+    mnemonic: 'The next Bright Day rising over the horizon is Tomorrow (あした).',
+    sentence: { jp: '明日、会いましょう。', en: 'Let’s meet tomorrow.' }
+  },
+  {
+    id: 'vocab-休み',
+    type: 'vocab',
+    level: 1,
+    char: '休み',
+    kanji: ['kanji-休'],
+    meaning: 'Day Off',
+    meanings: ['day off', 'rest', 'break', 'holiday', 'vacation'],
+    reading: 'やすみ',
+    acceptedReadings: ['やすみ'],
+    partOfSpeech: 'noun',
+    mnemonic: 'Taking the kun’yomi of Rest (やす) and adding み turns it into a Day Off or break.',
+    sentence: { jp: '日曜日は休みです。', en: 'Sunday is a day off.' }
+  },
+
+  // =========================================================================
+  // LEVEL 2 — Elements & Space (Big, Water, Fire, Mountain, Field, Power)
+  // =========================================================================
+  {
+    id: 'rad-big',
+    type: 'radical',
+    level: 2,
+    char: '大',
+    meaning: 'Big',
+    meanings: ['big', 'large'],
+    mnemonic: 'A person stretching arms wide showing just how BIG the fish was!'
+  },
+  {
+    id: 'rad-water',
+    type: 'radical',
+    level: 2,
+    char: '水',
+    meaning: 'Water',
+    meanings: ['water'],
+    mnemonic: 'A central river stream with droplets splashing off both banks — water.'
+  },
+  {
+    id: 'rad-fire',
+    type: 'radical',
+    level: 2,
+    char: '火',
+    meaning: 'Fire',
+    meanings: ['fire', 'flame'],
+    mnemonic: 'A crackling campfire with bright sparks leaping off both sides.'
+  },
+  {
+    id: 'rad-mountain',
+    type: 'radical',
+    level: 2,
+    char: '山',
+    meaning: 'Mountain',
+    meanings: ['mountain', 'hill'],
+    mnemonic: 'Three rugged peaks rising tall into the clouds — a mountain range.'
+  },
+  {
+    id: 'rad-field',
+    type: 'radical',
+    level: 2,
+    char: '田',
+    meaning: 'Rice Field',
+    meanings: ['rice field', 'field', 'paddy'],
+    mnemonic: 'A square plot of land divided neatly into four rice field paddies.'
+  },
+  {
+    id: 'rad-power',
+    type: 'radical',
+    level: 2,
+    char: '力',
+    meaning: 'Power',
+    meanings: ['power', 'strength', 'force'],
+    mnemonic: 'A flexed muscular arm showing off raw power and strength.'
+  },
+
+  // Level 2 Kanji
+  {
+    id: 'kanji-大',
+    type: 'kanji',
+    level: 2,
+    char: '大',
+    radicals: ['rad-big'],
+    meaning: 'Big',
+    meanings: ['big', 'large', 'great'],
+    readings: { on: ['だい', 'たい'], kun: ['おお'] },
+    primaryReadingType: 'on',
+    acceptedReadings: ['だい', 'たい', 'おお', 'おおきい'],
+    mnemonic: 'Pure Big radical — big, large, and great.',
+    readingMnemonic: 'You dye (だい) a giant tie (たい) because it’s so Big.'
+  },
+  {
+    id: 'kanji-本',
+    type: 'kanji',
+    level: 2,
+    char: '本',
+    radicals: ['rad-tree', 'rad-ground'],
+    meaning: 'Book',
+    meanings: ['book', 'origin', 'root'],
+    readings: { on: ['ほん'], kun: ['もと'] },
+    primaryReadingType: 'on',
+    acceptedReadings: ['ほん', 'もと'],
+    mnemonic: 'Mark a line of Ground at the base of a Tree — the origin of paper, which becomes a Book.',
+    readingMnemonic: 'Your trusty guide HONEs (ほん) your reading with a great Book.'
+  },
+  {
+    id: 'kanji-林',
+    type: 'kanji',
+    level: 2,
+    char: '林',
+    radicals: ['rad-tree'],
+    meaning: 'Woods',
+    meanings: ['woods', 'grove', 'forest'],
+    readings: { on: ['りん'], kun: ['はやし'] },
+    primaryReadingType: 'on',
+    acceptedReadings: ['りん', 'はやし'],
+    mnemonic: 'Put two Trees side by side and you’ve got a cozy patch of Woods.',
+    readingMnemonic: 'A bell goes "RING" (りん) softly through the quiet woods.'
+  },
+  {
+    id: 'kanji-森',
+    type: 'kanji',
+    level: 2,
+    char: '森',
+    radicals: ['rad-tree'],
+    meaning: 'Forest',
+    meanings: ['forest'],
+    readings: { on: ['しん'], kun: ['もり'] },
+    primaryReadingType: 'on',
+    acceptedReadings: ['しん', 'もり'],
+    mnemonic: 'Three Trees stacked together grow into a deep, dense Forest.',
+    readingMnemonic: 'You want "MORE E"xploring (もり) inside this towering Forest.'
+  },
+  {
+    id: 'kanji-男',
+    type: 'kanji',
+    level: 2,
+    char: '男',
+    radicals: ['rad-field', 'rad-power'],
+    meaning: 'Man',
+    meanings: ['man', 'male'],
+    readings: { on: ['だん', 'なん'], kun: ['おとこ'] },
+    primaryReadingType: 'on',
+    acceptedReadings: ['だん', 'なん', 'おとこ'],
+    mnemonic: 'Someone using raw Power to plow the Rice Field — traditionally, a Man.',
+    readingMnemonic: 'He dances (だん) with his auto-plow (おとこ) in the field.'
+  },
+  {
+    id: 'kanji-山',
+    type: 'kanji',
+    level: 2,
+    char: '山',
+    radicals: ['rad-mountain'],
+    meaning: 'Mountain',
+    meanings: ['mountain'],
+    readings: { on: ['さん'], kun: ['やま'] },
+    primaryReadingType: 'on',
+    acceptedReadings: ['さん', 'やま'],
+    mnemonic: 'Identical to the Mountain radical — three proud mountain peaks.',
+    readingMnemonic: 'Mount Fuji-SAN (さん) is the most famous Mountain.'
+  },
+  {
+    id: 'kanji-水',
+    type: 'kanji',
+    level: 2,
+    char: '水',
+    radicals: ['rad-water'],
+    meaning: 'Water',
+    meanings: ['water'],
+    readings: { on: ['すい'], kun: ['みず'] },
+    primaryReadingType: 'on',
+    acceptedReadings: ['すい', 'みず'],
+    mnemonic: 'Identical to the Water radical — cool rushing stream.',
+    readingMnemonic: 'Nothing tastes as SWEET (すい) as cold spring Water.'
+  },
+  {
+    id: 'kanji-火',
+    type: 'kanji',
+    level: 2,
+    char: '火',
+    radicals: ['rad-fire'],
+    meaning: 'Fire',
+    meanings: ['fire', 'flame'],
+    readings: { on: ['か'], kun: ['ひ'] },
+    primaryReadingType: 'on',
+    acceptedReadings: ['か', 'ひ'],
+    mnemonic: 'Identical to the Fire radical — crackling warm flame.',
+    readingMnemonic: 'A glowing Fire shoots sparks over your CAR (か)!'
+  },
+
+  // Level 2 Vocab
+  {
+    id: 'vocab-日本',
+    type: 'vocab',
+    level: 2,
+    char: '日本',
+    kanji: ['kanji-日', 'kanji-本'],
+    meaning: 'Japan',
+    meanings: ['japan'],
+    reading: 'にほん',
+    acceptedReadings: ['にほん', 'にっぽん'],
+    partOfSpeech: 'noun',
+    mnemonic: 'Sun (日) + Origin (本) — literally the "Land of the Rising Sun": Japan.',
+    sentence: { jp: '日本に行きたいです。', en: 'I want to go to Japan.' }
+  },
+  {
+    id: 'vocab-火山',
+    type: 'vocab',
+    level: 2,
+    char: '火山',
+    kanji: ['kanji-火', 'kanji-山'],
+    meaning: 'Volcano',
+    meanings: ['volcano'],
+    reading: 'かざん',
+    acceptedReadings: ['かざん'],
+    partOfSpeech: 'noun',
+    mnemonic: 'A Fire (火) + Mountain (山) is quite literally a Volcano.',
+    sentence: { jp: 'あの山は火山です。', en: 'That mountain is a volcano.' }
+  },
+  {
+    id: 'vocab-大人',
+    type: 'vocab',
+    level: 2,
+    char: '大人',
+    kanji: ['kanji-大', 'kanji-人'],
+    meaning: 'Adult',
+    meanings: ['adult', 'grownup', 'grown up'],
+    reading: 'おとな',
+    acceptedReadings: ['おとな'],
+    partOfSpeech: 'noun',
+    mnemonic: 'A Big (大) + Person (人) is a full-grown Adult (special reading: おとな).',
+    sentence: { jp: '彼はもう大人です。', en: 'He is already an adult.' }
+  },
+  {
+    id: 'vocab-水曜日',
+    type: 'vocab',
+    level: 2,
+    char: '水曜日',
+    kanji: ['kanji-水', 'kanji-日'],
+    meaning: 'Wednesday',
+    meanings: ['wednesday'],
+    reading: 'すいようび',
+    acceptedReadings: ['すいようび'],
+    partOfSpeech: 'noun',
+    mnemonic: 'Water (すい) + day of the week (ようび) = Wednesday!',
+    sentence: { jp: '水曜日にテストがあります。', en: 'There is a test on Wednesday.' }
+  },
+  {
+    id: 'vocab-森林',
+    type: 'vocab',
+    level: 2,
+    char: '森林',
+    kanji: ['kanji-森', 'kanji-林'],
+    meaning: 'Forest',
+    meanings: ['forest', 'woods', 'woodland'],
+    reading: 'しんりん',
+    acceptedReadings: ['しんりん'],
+    partOfSpeech: 'noun',
+    mnemonic: 'Put Forest (しん) and Woods (りん) together for vast deep woodlands.',
+    sentence: { jp: '森林を歩きます。', en: 'I walk through the forest.' }
+  },
+
+  // =========================================================================
+  // LEVEL 3 — Mind, Home & Learning (Child, Roof, Woman, Gate, Heart)
+  // =========================================================================
+  {
+    id: 'rad-child',
+    type: 'radical',
+    level: 3,
+    char: '子',
+    meaning: 'Child',
+    meanings: ['child', 'kid'],
+    mnemonic: 'A bundled baby stretching both arms out — a happy child.'
+  },
+  {
+    id: 'rad-woman',
+    type: 'radical',
+    level: 3,
+    char: '女',
+    meaning: 'Woman',
+    meanings: ['woman', 'female'],
+    mnemonic: 'A graceful kneeling figure with arms crossed — a woman.'
+  },
+  {
+    id: 'rad-roof',
+    type: 'radical',
+    level: 3,
+    char: '宀',
+    meaning: 'Roof',
+    meanings: ['roof', 'house'],
+    mnemonic: 'A snug triangular roof covering everything safely underneath.'
+  },
+  {
+    id: 'rad-gate',
+    type: 'radical',
+    level: 3,
+    char: '門',
+    meaning: 'Gate',
+    meanings: ['gate', 'door'],
+    mnemonic: 'Two tall swinging saloon doors forming a grand entrance gate.'
+  },
+  {
+    id: 'rad-ear',
+    type: 'radical',
+    level: 3,
+    char: '耳',
+    meaning: 'Ear',
+    meanings: ['ear', 'listen'],
+    mnemonic: 'The curves and ridges of a human ear listening carefully.'
+  },
+
+  // Level 3 Kanji
+  {
+    id: 'kanji-好',
+    type: 'kanji',
+    level: 3,
+    char: '好',
+    radicals: ['rad-woman', 'rad-child'],
+    meaning: 'Like',
+    meanings: ['like', 'love', 'fond'],
+    readings: { on: ['こう'], kun: ['す', 'この'] },
+    primaryReadingType: 'kun',
+    acceptedReadings: ['す', 'すき', 'この', 'こう'],
+    mnemonic: 'A Woman holding her Child close — the purest feeling of Like and love.',
+    readingMnemonic: 'You SKI (す) with the people you really Like.'
+  },
+  {
+    id: 'kanji-安',
+    type: 'kanji',
+    level: 3,
+    char: '安',
+    radicals: ['rad-roof', 'rad-woman'],
+    meaning: 'Cheap',
+    meanings: ['cheap', 'safe', 'peaceful', 'calm'],
+    readings: { on: ['あん'], kun: ['やす'] },
+    primaryReadingType: 'on',
+    acceptedReadings: ['あん', 'やす', 'やすい'],
+    mnemonic: 'A Woman safely tucked under her own Roof feels peaceful and secure (and it’s cheap to stay in!).',
+    readingMnemonic: 'Aunt ANNe (あん) always finds the cheapest, safest hotels.'
+  },
+  {
+    id: 'kanji-字',
+    type: 'kanji',
+    level: 3,
+    char: '字',
+    radicals: ['rad-roof', 'rad-child'],
+    meaning: 'Character',
+    meanings: ['character', 'letter', 'symbol'],
+    readings: { on: ['じ'], kun: ['あざ'] },
+    primaryReadingType: 'on',
+    acceptedReadings: ['じ', 'あざ'],
+    mnemonic: 'A Child practicing writing every single Character safely under a Roof.',
+    readingMnemonic: '"GEE" (じ), that child draws neat characters!'
+  },
+  {
+    id: 'kanji-聞',
+    type: 'kanji',
+    level: 3,
+    char: '聞',
+    radicals: ['rad-gate', 'rad-ear'],
+    meaning: 'Hear',
+    meanings: ['hear', 'listen', 'ask'],
+    readings: { on: ['ぶん', 'もん'], kun: ['き'] },
+    primaryReadingType: 'kun',
+    acceptedReadings: ['き', 'きく', 'ぶん', 'もん'],
+    mnemonic: 'Press your Ear right up against the Gate to Hear everything going on inside.',
+    readingMnemonic: 'Use a KEY (き) hole in the gate to listen in.'
+  },
+  {
+    id: 'kanji-間',
+    type: 'kanji',
+    level: 3,
+    char: '間',
+    radicals: ['rad-gate', 'rad-sun'],
+    meaning: 'Interval',
+    meanings: ['interval', 'between', 'space', 'time'],
+    readings: { on: ['かん', 'けん'], kun: ['あいだ', 'ま'] },
+    primaryReadingType: 'on',
+    acceptedReadings: ['かん', 'けん', 'あいだ', 'ま'],
+    mnemonic: 'Sunlight peeking right through the crack of a closed Gate — the space and Interval between.',
+    readingMnemonic: 'You CAN (かん) slip into the gap between the gates.'
+  },
+
+  // Level 3 Vocab
+  {
+    id: 'vocab-好き',
+    type: 'vocab',
+    level: 3,
+    char: '好き',
+    kanji: ['kanji-好'],
+    meaning: 'Like',
+    meanings: ['like', 'love', 'favorite'],
+    reading: 'すき',
+    acceptedReadings: ['すき'],
+    partOfSpeech: 'na-adj',
+    mnemonic: 'Straight from Like (す) plus き — the go-to word for things you love.',
+    sentence: { jp: '音楽が好きです。', en: 'I like music.' }
+  },
+  {
+    id: 'vocab-安心',
+    type: 'vocab',
+    level: 3,
+    char: '安心',
+    kanji: ['kanji-安'],
+    meaning: 'Relief',
+    meanings: ['relief', 'peace of mind', 'reassured'],
+    reading: 'あんしん',
+    acceptedReadings: ['あんしん'],
+    partOfSpeech: 'noun',
+    mnemonic: 'Safe/Peaceful (あん) + Heart/Mind (しん) = deep Relief and peace of mind.',
+    sentence: { jp: 'それを聞いて安心しました。', en: 'I felt relieved hearing that.' }
+  },
+  {
+    id: 'vocab-文字',
+    type: 'vocab',
+    level: 3,
+    char: '文字',
+    kanji: ['kanji-字'],
+    meaning: 'Character',
+    meanings: ['character', 'letter', 'letters', 'writing'],
+    reading: 'もじ',
+    acceptedReadings: ['もじ'],
+    partOfSpeech: 'noun',
+    mnemonic: 'Written symbol + Character (じ) gives 文字 — any letter or kanji character.',
+    sentence: { jp: 'この文字はきれいです。', en: 'This character is pretty.' }
+  },
+  {
+    id: 'vocab-時間',
+    type: 'vocab',
+    level: 3,
+    char: '時間',
+    kanji: ['kanji-間'],
+    meaning: 'Time',
+    meanings: ['time', 'hour', 'hours'],
+    reading: 'じかん',
+    acceptedReadings: ['じかん'],
+    partOfSpeech: 'noun',
+    mnemonic: 'Hour + Interval (かん) = Time itself.',
+    sentence: { jp: '時間がありません。', en: 'I don’t have time.' }
+  }
+];
+
+export const KANJI_BY_ID = new Map(KANJI_CURRICULUM.map(item => [item.id, item]));
+
+export const SRS_STAGES = [
+  { name: 'Locked', short: 'Locked', intervalMs: 0 },
+  { name: 'Lesson', short: 'Lesson', intervalMs: 0 },
+  { name: 'Apprentice 1', short: 'App 1', intervalMs: 4 * 3600 * 1000 },
+  { name: 'Apprentice 2', short: 'App 2', intervalMs: 8 * 3600 * 1000 },
+  { name: 'Apprentice 3', short: 'App 3', intervalMs: 24 * 3600 * 1000 },
+  { name: 'Apprentice 4', short: 'App 4', intervalMs: 48 * 3600 * 1000 },
+  { name: 'Guru 1', short: 'Guru 1', intervalMs: 7 * 86400 * 1000 },
+  { name: 'Guru 2', short: 'Guru 2', intervalMs: 14 * 86400 * 1000 },
+  { name: 'Master', short: 'Master', intervalMs: 30 * 86400 * 1000 },
+  { name: 'Enlightened', short: 'Enlight', intervalMs: 120 * 86400 * 1000 },
+  { name: 'Burned', short: 'Burned', intervalMs: Infinity }
+];
+
+export function getStageInfo(stage = 1) {
+  return SRS_STAGES[Math.max(0, Math.min(SRS_STAGES.length - 1, stage))];
+}
+
+
+========================================================================
+FILE: js/kanji-lab.js
+========================================================================
+/**
+ * anamnesis — WaniKani-style Kanji Lab (Radicals -> Kanji -> Vocabulary)
+ *
+ * Features:
+ * - Dependency-gated unlock graph (Radicals -> Kanji -> Vocabulary)
+ * - Structured Lesson Slides (Breakdown -> Meaning -> Reading -> Context)
+ * - Type-to-Answer Quiz & SRS Reviews with live Romaji -> Hiragana IME
+ * - Dual-check grading for Kanji & Vocab (Meaning + Reading)
+ * - Local SRS stage ladder (Locked -> Lesson -> Apprentice 1-4 -> Guru -> Master -> Enlightened -> Burned)
+ */
+
+import { KANJI_CURRICULUM, KANJI_BY_ID, SRS_STAGES, getStageInfo } from './kanji-data.js';
+import { toHiragana, normalizeReading, isMeaningMatch } from './romaji.js';
+import { escapeHTML } from './utils.js';
+import { showToast } from './ui.js';
+import { emitXpChanged } from './xp.js';
+
+const STORAGE_KEY = 'anamnesis_kanji_progress_v1';
+const LESSON_BATCH_SIZE = 5;
+
+let progress = {};
+let activeLevel = 'all';
+let mode = 'dashboard'; // 'dashboard' | 'lesson' | 'review'
+let sessionQueue = [];
+let sessionIndex = 0;
+let lessonTab = 'breakdown'; // 'breakdown' | 'meaning' | 'reading' | 'context'
+let lessonItems = [];
+let reviewQueue = []; // [{ item, questionType: 'meaning'|'reading' }]
+let currentPrompt = null;
+let reviewResults = new Map(); // id -> { meaningOk, readingOk, wrongCount }
+let lastAnswerState = null; // null | 'correct' | 'wrong'
+let lastTypedValue = '';
+let showInfoAfterAnswer = false;
+let isLessonQuiz = false;
+
+function loadProgress() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    progress = raw ? JSON.parse(raw) : {};
+  } catch {
+    progress = {};
+  }
+}
+
+function saveProgress() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
+  } catch {
+    // Ignore storage quota errors
+  }
+}
+
+function getItemRecord(item) {
+  return progress[item.id] || null;
+}
+
+/**
+ * Determines whether an item's prerequisite radicals/kanji have been learned (stage >= 2).
+ */
+export function isItemUnlocked(item) {
+  if (item.type === 'radical') return true;
+  const deps = item.type === 'kanji' ? (item.radicals || []) : (item.kanji || []);
+  return deps.every(depId => {
+    const rec = progress[depId];
+    return rec && rec.stage >= 2;
+  });
+}
+
+export function getItemStage(item) {
+  const rec = getItemRecord(item);
+  if (rec && rec.stage >= 2) return rec.stage;
+  return isItemUnlocked(item) ? 1 : 0; // 1 = Lesson ready, 0 = Locked
+}
+
+function isItemDue(item, now = Date.now()) {
+  const rec = getItemRecord(item);
+  if (!rec || rec.stage < 2 || rec.stage >= 10) return false;
+  return (rec.nextReview || 0) <= now;
+}
+
+function getCounts() {
+  const now = Date.now();
+  let lessons = 0;
+  let reviews = 0;
+  let apprentice = 0;
+  let guruPlus = 0;
+  let burned = 0;
+  const unlockedItems = [];
+
+  for (const item of KANJI_CURRICULUM) {
+    const stage = getItemStage(item);
+    if (stage === 1) lessons++;
+    if (stage >= 2) unlockedItems.push(item);
+    if (isItemDue(item, now)) reviews++;
+    if (stage >= 2 && stage <= 5) apprentice++;
+    else if (stage >= 6 && stage <= 9) guruPlus++;
+    else if (stage >= 10) burned++;
+  }
+  return { lessons, reviews, apprentice, guruPlus, burned, learned: unlockedItems.length };
+}
+
+function getTypeLabel(type) {
+  if (type === 'radical') return 'Radical';
+  if (type === 'kanji') return 'Kanji';
+  return 'Vocabulary';
+}
+
+function advanceStage(item, wrongCount) {
+  const prev = progress[item.id] || { stage: 1, nextReview: 0, streak: 0 };
+  let nextStage;
+  if (prev.stage < 2) {
+    nextStage = 2; // First pass from Lesson -> Apprentice 1
+  } else if (wrongCount === 0) {
+    nextStage = Math.min(10, prev.stage + 1);
+  } else {
+    const penalty = prev.stage >= 6 ? 2 : 1;
+    nextStage = Math.max(2, prev.stage - penalty);
+  }
+  const intervalMs = SRS_STAGES[nextStage]?.intervalMs ?? 4 * 3600 * 1000;
+  progress[item.id] = {
+    stage: nextStage,
+    nextReview: nextStage >= 10 ? Infinity : Date.now() + intervalMs,
+    streak: wrongCount === 0 ? (prev.streak || 0) + 1 : 0,
+    lastReviewed: Date.now()
+  };
+  saveProgress();
+  const xpDelta = item.type === 'radical' ? 15 : (item.type === 'kanji' ? 30 : 25);
+  emitXpChanged(xpDelta, item.char);
+  return nextStage;
+}
+
+function getAvailableLessons() {
+  return KANJI_CURRICULUM
+    .filter(item => getItemStage(item) === 1)
+    .sort((a, b) => {
+      const order = { radical: 0, kanji: 1, vocab: 2 };
+      return a.level - b.level || order[a.type] - order[b.type];
+    });
+}
+
+function getDueReviews() {
+  const now = Date.now();
+  return KANJI_CURRICULUM.filter(item => isItemDue(item, now));
+}
+
+function getPracticeItems() {
+  return KANJI_CURRICULUM.filter(item => getItemStage(item) >= 2);
+}
+
+function startLessons() {
+  const available = getAvailableLessons();
+  if (!available.length) {
+    showToast('No new lessons unlocked right now. Pass reviews to unlock more!', 'info');
+    return;
+  }
+  lessonItems = available.slice(0, LESSON_BATCH_SIZE);
+  sessionIndex = 0;
+  lessonTab = 'breakdown';
+  mode = 'lesson';
+  isLessonQuiz = false;
+  render();
+}
+
+function startLessonQuiz() {
+  isLessonQuiz = true;
+  startQuizSession(lessonItems);
+}
+
+function startReviews(practiceAll = false) {
+  const items = practiceAll ? getPracticeItems() : getDueReviews();
+  if (!items.length) {
+    showToast(practiceAll ? 'Complete a lesson first to unlock reviews.' : 'No reviews due right now!', 'info');
+    return;
+  }
+  isLessonQuiz = false;
+  startQuizSession(items);
+}
+
+function startSingleLesson(item) {
+  if (!isItemUnlocked(item)) {
+    const deps = (item.type === 'kanji' ? item.radicals : item.kanji) || [];
+    const missing = deps
+      .filter(id => !(progress[id]?.stage >= 2))
+      .map(id => KANJI_BY_ID.get(id))
+      .filter(Boolean)
+      .map(d => `${d.char} (${d.meaning})`)
+      .join(', ');
+    showToast(`Learn first: ${missing}`, 'info');
+    return;
+  }
+  lessonItems = [item];
+  sessionIndex = 0;
+  lessonTab = 'breakdown';
+  mode = 'lesson';
+  isLessonQuiz = false;
+  render();
+}
+
+function startQuizSession(items) {
+  sessionQueue = [...items];
+  reviewResults = new Map();
+  reviewQueue = [];
+
+  for (const item of items) {
+    const needsReading = item.type !== 'radical';
+    reviewResults.set(item.id, { meaningOk: false, readingOk: !needsReading, wrongCount: 0 });
+    reviewQueue.push({ item, questionType: 'meaning' });
+    if (needsReading) {
+      reviewQueue.push({ item, questionType: 'reading' });
+    }
+  }
+  // Shuffle gently so meaning & reading aren't always immediately back-to-back
+  for (let i = reviewQueue.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [reviewQueue[i], reviewQueue[j]] = [reviewQueue[j], reviewQueue[i]];
+  }
+
+  lastAnswerState = null;
+  lastTypedValue = '';
+  showInfoAfterAnswer = false;
+  currentPrompt = reviewQueue.shift() || null;
+  mode = 'review';
+  render();
+  focusQuizInput();
+}
+
+function focusQuizInput() {
+  requestAnimationFrame(() => {
+    const input = document.getElementById('kanji-quiz-input');
+    if (input) input.focus();
+  });
+}
+
+function checkQuizAnswer(rawValue) {
+  if (!currentPrompt) return;
+  const { item, questionType } = currentPrompt;
+  const value = String(rawValue || '').trim();
+  if (!value) return;
+  lastTypedValue = value;
+
+  let correct = false;
+  if (questionType === 'meaning') {
+    const accepted = item.meanings || [item.meaning];
+    correct = isMeaningMatch(value, accepted);
+  } else {
+    const typed = normalizeReading(value);
+    const accepted = (item.acceptedReadings || [item.reading]).map(normalizeReading);
+    correct = accepted.includes(typed);
+  }
+
+  const res = reviewResults.get(item.id);
+  if (correct) {
+    lastAnswerState = 'correct';
+    showInfoAfterAnswer = false;
+    if (questionType === 'meaning') res.meaningOk = true;
+    else res.readingOk = true;
+
+    if (res.meaningOk && res.readingOk) {
+      const nextStage = advanceStage(item, res.wrongCount);
+      if (isLessonQuiz && item.type === 'radical') {
+        const newlyUnlocked = KANJI_CURRICULUM.filter(k =>
+          k.type === 'kanji' &&
+          (k.radicals || []).includes(item.id) &&
+          isItemUnlocked(k) &&
+          getItemStage(k) === 1
+        );
+        if (newlyUnlocked.length) {
+          showToast(`Unlocked ${newlyUnlocked.map(k => k.char).join(' ')} kanji!`, 'success');
+        }
+      } else if (isLessonQuiz && item.type === 'kanji') {
+        const newlyUnlocked = KANJI_CURRICULUM.filter(v =>
+          v.type === 'vocab' &&
+          (v.kanji || []).includes(item.id) &&
+          isItemUnlocked(v) &&
+          getItemStage(v) === 1
+        );
+        if (newlyUnlocked.length) {
+          showToast(`Unlocked ${newlyUnlocked.map(v => v.char).join(' ')} vocab!`, 'success');
+        }
+      } else if (nextStage === 10) {
+        showToast(`Burned ${item.char}!`, 'success');
+      }
+    }
+  } else {
+    lastAnswerState = 'wrong';
+    showInfoAfterAnswer = true;
+    res.wrongCount++;
+    // Re-queue later in this session so the learner gets another shot
+    reviewQueue.splice(Math.min(reviewQueue.length, 2), 0, { item, questionType });
+  }
+
+  render();
+}
+
+function advanceReviewPrompt() {
+  if (!reviewQueue.length) {
+    const completed = sessionQueue.length;
+    mode = 'dashboard';
+    currentPrompt = null;
+    lastAnswerState = null;
+    render();
+    showToast(isLessonQuiz ? `Lesson complete! Learned ${completed} items.` : `Session complete! Reviewed ${completed} items.`, 'success');
+    return;
+  }
+  currentPrompt = reviewQueue.shift();
+  lastAnswerState = null;
+  lastTypedValue = '';
+  showInfoAfterAnswer = false;
+  render();
+  focusQuizInput();
+}
+
+function renderComponentBadges(item) {
+  const deps = item.type === 'kanji' ? (item.radicals || []) : (item.type === 'vocab' ? (item.kanji || []) : []);
+  if (!deps.length) return '';
+  const badges = deps.map(id => {
+    const dep = KANJI_BY_ID.get(id);
+    if (!dep) return '';
+    return `<span class="kanji-comp-chip type-${dep.type}"><strong>${escapeHTML(dep.char)}</strong> ${escapeHTML(dep.meaning)}</span>`;
+  }).join('<span class="kanji-comp-plus">+</span>');
+  return `<div class="kanji-comp-row">${badges}</div>`;
+}
+
+function renderDashboard(root) {
+  const counts = getCounts();
+  const due = getDueReviews();
+  const availableLessons = getAvailableLessons();
+  const levels = [1, 2, 3];
+
+  const itemsForLevel = activeLevel === 'all'
+    ? KANJI_CURRICULUM
+    : KANJI_CURRICULUM.filter(i => i.level === Number(activeLevel));
+
+  const renderGroup = (type, title, subtitle) => {
+    const list = itemsForLevel.filter(i => i.type === type);
+    if (!list.length) return '';
+    const tiles = list.map(item => {
+      const stage = getItemStage(item);
+      const stageInfo = getStageInfo(stage);
+      const isLocked = stage === 0;
+      const isReady = stage === 1;
+      const isBurned = stage >= 10;
+      const stateCls = isLocked ? 'is-locked' : (isBurned ? 'is-burned' : (isReady ? 'is-lesson' : 'is-learned'));
+      return `
+        <button type="button" class="kanji-tile type-${item.type} ${stateCls}" data-kanji-id="${escapeHTML(item.id)}" title="${escapeHTML(item.meaning)} · ${escapeHTML(stageInfo.name)}">
+          <span class="kanji-tile-char">${escapeHTML(item.char)}</span>
+          <span class="kanji-tile-label">${escapeHTML(isLocked ? 'Locked' : item.meaning)}</span>
+          ${stage >= 2 && stage < 10 ? `<span class="kanji-tile-stage">${escapeHTML(stageInfo.short)}</span>` : ''}
+          ${isReady ? '<span class="kanji-tile-stage">New</span>' : ''}
+        </button>
+      `;
+    }).join('');
+
+    return `
+      <div class="kanji-group">
+        <div class="kanji-group-head">
+          <span class="kanji-type-dot type-${type}"></span>
+          <h3>${title}</h3>
+          <span class="kanji-group-sub">${subtitle}</span>
+        </div>
+        <div class="kanji-tile-grid">${tiles}</div>
+      </div>
+    `;
+  };
+
+  root.innerHTML = `
+    <div class="view-header kanji-header-row">
+      <div>
+        <h2>Kanji Lab</h2>
+        <p>Learn radicals first, build them into kanji, then lock in real words by typing meanings &amp; readings.</p>
+      </div>
+      <div class="kanji-header-actions">
+        ${counts.learned > 0 ? `<button type="button" class="btn btn-secondary btn-sm" id="btn-kanji-reset">Reset</button>` : ''}
+      </div>
+    </div>
+
+    <div class="kanji-action-cards">
+      <button type="button" class="kanji-action-card is-lessons ${availableLessons.length ? '' : 'is-empty'}" id="btn-kanji-start-lessons">
+        <div class="kanji-action-top">
+          <span class="kanji-action-kicker">Lessons</span>
+          <span class="kanji-action-badge">${availableLessons.length}</span>
+        </div>
+        <div class="kanji-action-title">${availableLessons.length ? 'Learn new items' : 'All caught up'}</div>
+        <div class="kanji-action-sub">${availableLessons.length ? `Next batch: ${availableLessons.slice(0, LESSON_BATCH_SIZE).map(i => i.char).join(' ')}` : 'Pass reviews to unlock the next tier.'}</div>
+      </button>
+
+      <button type="button" class="kanji-action-card is-reviews ${due.length ? '' : 'is-empty'}" id="btn-kanji-start-reviews">
+        <div class="kanji-action-top">
+          <span class="kanji-action-kicker">Reviews</span>
+          <span class="kanji-action-badge">${due.length}</span>
+        </div>
+        <div class="kanji-action-title">${due.length ? 'Start review session' : (counts.learned ? 'Practice learned' : 'Unlock after lesson')}</div>
+        <div class="kanji-action-sub">${due.length ? 'Type English meaning & hiragana reading.' : (counts.learned ? `${counts.learned} learned items ready to drill.` : 'Complete your first radical lesson first.')}</div>
+      </button>
+    </div>
+
+    <div class="kanji-srs-strip">
+      <div class="kanji-srs-pill"><span class="srs-dot app"></span><strong>${counts.apprentice}</strong> Apprentice</div>
+      <div class="kanji-srs-pill"><span class="srs-dot guru"></span><strong>${counts.guruPlus}</strong> Guru+</div>
+      <div class="kanji-srs-pill"><span class="srs-dot burned"></span><strong>${counts.burned}</strong> Burned</div>
+    </div>
+
+    <div class="kanji-level-tabs" role="tablist" aria-label="Kanji levels">
+      <button type="button" class="secondary-tab ${activeLevel === 'all' ? 'active' : ''}" data-level="all">All Levels</button>
+      ${levels.map(l => `<button type="button" class="secondary-tab ${String(activeLevel) === String(l) ? 'active' : ''}" data-level="${l}">Level ${l}</button>`).join('')}
+    </div>
+
+    <div class="kanji-roadmap">
+      ${renderGroup('radical', 'Radicals', 'Building blocks — learn these first to unlock kanji')}
+      ${renderGroup('kanji', 'Kanji', 'Built from radicals — requires meaning + reading')}
+      ${renderGroup('vocab', 'Vocabulary', 'Real words built from your learned kanji')}
+    </div>
+  `;
+
+  root.querySelector('#btn-kanji-start-lessons')?.addEventListener('click', startLessons);
+  root.querySelector('#btn-kanji-start-reviews')?.addEventListener('click', () => {
+    startReviews(due.length === 0);
+  });
+  root.querySelector('#btn-kanji-reset')?.addEventListener('click', () => {
+    progress = {};
+    saveProgress();
+    showToast('Kanji Lab progress reset', 'info');
+    render();
+  });
+  root.querySelectorAll('[data-level]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      activeLevel = btn.getAttribute('data-level');
+      render();
+    });
+  });
+  root.querySelectorAll('[data-kanji-id]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const item = KANJI_BY_ID.get(btn.getAttribute('data-kanji-id'));
+      if (item) startSingleLesson(item);
+    });
+  });
+}
+
+function renderLesson(root) {
+  const item = lessonItems[sessionIndex];
+  if (!item) {
+    mode = 'dashboard';
+    render();
+    return;
+  }
+
+  const tabs = [
+    { id: 'breakdown', label: item.type === 'radical' ? 'Radical' : 'Composition' },
+    { id: 'meaning', label: 'Meaning' },
+    ...(item.type !== 'radical' ? [{ id: 'reading', label: 'Reading' }] : []),
+    ...(item.sentence ? [{ id: 'context', label: 'Context' }] : [])
+  ];
+  if (!tabs.some(t => t.id === lessonTab)) lessonTab = tabs[0].id;
+
+  let bodyHtml = '';
+  if (lessonTab === 'breakdown') {
+    bodyHtml = `
+      <div class="kanji-lesson-block">
+        ${item.type === 'radical'
+          ? `<div class="kanji-lesson-lead">This is a <strong>radical</strong> — a visual building block used inside kanji.</div>`
+          : `<div class="kanji-lesson-lead">Built from these ${item.type === 'kanji' ? 'radicals' : 'kanji'}:</div>${renderComponentBadges(item)}`}
+        <p class="kanji-lesson-mnemonic">${escapeHTML(item.mnemonic)}</p>
+      </div>
+    `;
+  } else if (lessonTab === 'meaning') {
+    bodyHtml = `
+      <div class="kanji-lesson-block">
+        <div class="kanji-lesson-big-val">${escapeHTML(item.meaning)}</div>
+        ${(item.meanings && item.meanings.length > 1) ? `<div class="kanji-lesson-synonyms">Also accepted: ${escapeHTML(item.meanings.slice(1).join(', '))}</div>` : ''}
+        <p class="kanji-lesson-mnemonic">${escapeHTML(item.mnemonic)}</p>
+      </div>
+    `;
+  } else if (lessonTab === 'reading') {
+    if (item.type === 'kanji') {
+      bodyHtml = `
+        <div class="kanji-lesson-block">
+          <div class="kanji-readings-row">
+            ${item.readings?.on?.length ? `<div><span class="kanji-read-tag">On’yomi</span><strong>${escapeHTML(item.readings.on.join(', '))}</strong></div>` : ''}
+            ${item.readings?.kun?.length ? `<div><span class="kanji-read-tag">Kun’yomi</span><strong>${escapeHTML(item.readings.kun.join(', '))}</strong></div>` : ''}
+          </div>
+          <p class="kanji-lesson-mnemonic">${escapeHTML(item.readingMnemonic || item.mnemonic)}</p>
+        </div>
+      `;
+    } else {
+      bodyHtml = `
+        <div class="kanji-lesson-block">
+          <div class="kanji-lesson-big-val">${escapeHTML(item.reading)}</div>
+          <div class="kanji-lesson-synonyms">${escapeHTML(item.partOfSpeech || 'word')}</div>
+          <p class="kanji-lesson-mnemonic">${escapeHTML(item.mnemonic)}</p>
+        </div>
+      `;
+    }
+  } else if (lessonTab === 'context' && item.sentence) {
+    bodyHtml = `
+      <div class="kanji-lesson-block">
+        <div class="kanji-context-jp">${escapeHTML(item.sentence.jp)}</div>
+        <div class="kanji-context-en">${escapeHTML(item.sentence.en)}</div>
+      </div>
+    `;
+  }
+
+  const isLastItem = sessionIndex === lessonItems.length - 1;
+  const isLastTab = lessonTab === tabs[tabs.length - 1].id;
+
+  root.innerHTML = `
+    <div class="kanji-session-wrap">
+      <div class="kanji-session-top">
+        <button type="button" class="btn-text" id="btn-kanji-exit">← Kanji Lab</button>
+        <span class="kanji-session-count">${sessionIndex + 1} / ${lessonItems.length}</span>
+      </div>
+
+      <div class="kanji-hero-banner type-${item.type}">
+        <span class="kanji-banner-pill">${getTypeLabel(item.type)} · Level ${item.level}</span>
+        <div class="kanji-banner-char">${escapeHTML(item.char)}</div>
+        <div class="kanji-banner-meaning">${escapeHTML(item.meaning)}</div>
+      </div>
+
+      <div class="kanji-lesson-card">
+        <div class="kanji-lesson-tabs" role="tablist">
+          ${tabs.map(t => `<button type="button" class="kanji-lesson-tab ${t.id === lessonTab ? 'active' : ''}" data-lesson-tab="${t.id}">${t.label}</button>`).join('')}
+        </div>
+        <div class="kanji-lesson-body">${bodyHtml}</div>
+        <div class="kanji-lesson-footer">
+          <button type="button" class="btn btn-secondary" id="btn-kanji-prev" ${sessionIndex === 0 && lessonTab === tabs[0].id ? 'disabled' : ''}>← Back</button>
+          <div class="kanji-lesson-dots">
+            ${lessonItems.map((it, idx) => `<button type="button" class="kanji-dot ${idx === sessionIndex ? 'active' : ''} type-${it.type}" data-jump="${idx}" aria-label="${escapeHTML(it.meaning)}">${escapeHTML(it.char)}</button>`).join('')}
+          </div>
+          <button type="button" class="btn btn-primary" id="btn-kanji-next">${isLastItem && isLastTab ? 'Start Quiz →' : 'Next →'}</button>
+        </div>
+      </div>
+    </div>
+  `;
+
+  root.querySelector('#btn-kanji-exit')?.addEventListener('click', () => {
+    mode = 'dashboard';
+    render();
+  });
+  root.querySelectorAll('[data-lesson-tab]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      lessonTab = btn.getAttribute('data-lesson-tab');
+      render();
+    });
+  });
+  root.querySelectorAll('[data-jump]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      sessionIndex = Number(btn.getAttribute('data-jump'));
+      lessonTab = 'breakdown';
+      render();
+    });
+  });
+  root.querySelector('#btn-kanji-prev')?.addEventListener('click', () => {
+    const idx = tabs.findIndex(t => t.id === lessonTab);
+    if (idx > 0) lessonTab = tabs[idx - 1].id;
+    else if (sessionIndex > 0) {
+      sessionIndex--;
+      lessonTab = 'breakdown';
+    }
+    render();
+  });
+  root.querySelector('#btn-kanji-next')?.addEventListener('click', () => {
+    const idx = tabs.findIndex(t => t.id === lessonTab);
+    if (idx < tabs.length - 1) {
+      lessonTab = tabs[idx + 1].id;
+      render();
+    } else if (sessionIndex < lessonItems.length - 1) {
+      sessionIndex++;
+      lessonTab = 'breakdown';
+      render();
+    } else {
+      startLessonQuiz();
+    }
+  });
+}
+
+function renderReview(root) {
+  if (!currentPrompt) {
+    mode = 'dashboard';
+    render();
+    return;
+  }
+
+  const { item, questionType } = currentPrompt;
+  const isReading = questionType === 'reading';
+  const remaining = reviewQueue.length + 1;
+  const answerText = isReading
+    ? (item.type === 'kanji' ? [...(item.readings?.on || []), ...(item.readings?.kun || [])].join(', ') : item.reading)
+    : item.meaning;
+
+  const infoHtml = showInfoAfterAnswer ? `
+    <div class="kanji-info-drawer">
+      ${renderComponentBadges(item)}
+      <div class="kanji-info-grid">
+        <div><span>Meaning</span><strong>${escapeHTML(item.meaning)}</strong></div>
+        ${item.type === 'kanji' ? `<div><span>On’yomi</span><strong>${escapeHTML((item.readings?.on || []).join(', ') || '—')}</strong></div><div><span>Kun’yomi</span><strong>${escapeHTML((item.readings?.kun || []).join(', ') || '—')}</strong></div>` : ''}
+        ${item.type === 'vocab' ? `<div><span>Reading</span><strong>${escapeHTML(item.reading)}</strong></div>` : ''}
+      </div>
+      <p class="kanji-info-mnemonic">${escapeHTML(isReading && item.readingMnemonic ? item.readingMnemonic : item.mnemonic)}</p>
+    </div>
+  ` : '';
+
+  root.innerHTML = `
+    <div class="kanji-session-wrap">
+      <div class="kanji-session-top">
+        <button type="button" class="btn-text" id="btn-kanji-exit">← Kanji Lab</button>
+        <span class="kanji-session-count">${remaining} left</span>
+      </div>
+
+      <div class="kanji-hero-banner type-${item.type} is-quiz">
+        <span class="kanji-banner-pill">${getTypeLabel(item.type)}</span>
+        <div class="kanji-banner-char">${escapeHTML(item.char)}</div>
+      </div>
+
+      <div class="kanji-prompt-strip ${isReading ? 'is-reading' : 'is-meaning'}">
+        ${getTypeLabel(item.type)} <strong>${isReading ? 'Reading (hiragana)' : 'Meaning (English)'}</strong>
+      </div>
+
+      <form class="kanji-quiz-form ${lastAnswerState ? `is-${lastAnswerState}` : ''}" id="kanji-quiz-form" autocomplete="off">
+        <input
+          type="text"
+          id="kanji-quiz-input"
+          class="kanji-quiz-input ${isReading ? 'is-reading' : ''}"
+          value="${lastAnswerState ? escapeHTML(lastTypedValue) : ''}"
+          placeholder="${isReading ? 'Type romaji…' : 'Type meaning…'}"
+          ${lastAnswerState ? 'readonly' : ''}
+          spellcheck="false"
+          autocapitalize="none"
+          lang="${isReading ? 'ja' : 'en'}"
+        >
+        <button type="submit" class="kanji-quiz-submit" aria-label="${lastAnswerState ? 'Continue' : 'Check answer'}">
+          ${lastAnswerState ? 'Next →' : '→'}
+        </button>
+      </form>
+
+      ${lastAnswerState ? `
+        <div class="kanji-feedback-bar is-${lastAnswerState}">
+          <span>${lastAnswerState === 'correct' ? `Correct — ${escapeHTML(answerText)}` : `Answer: ${escapeHTML(answerText)}`}</span>
+          <button type="button" class="btn-text-subtle" id="btn-kanji-toggle-info">${showInfoAfterAnswer ? 'Hide info' : 'Item info'}</button>
+        </div>
+      ` : `<div class="kanji-input-hint">${isReading ? 'Type romaji (e.g. <code>nichi</code>, <code>ashita</code>) — converts live.' : 'Tap → or Return to check.'}</div>`}
+
+      ${infoHtml}
+    </div>
+  `;
+
+  root.querySelector('#btn-kanji-exit')?.addEventListener('click', () => {
+    mode = 'dashboard';
+    render();
+  });
+
+  const input = root.querySelector('#kanji-quiz-input');
+  const form = root.querySelector('#kanji-quiz-form');
+
+  if (input && isReading && !lastAnswerState) {
+    input.addEventListener('input', () => {
+      const converted = toHiragana(input.value);
+      if (converted !== input.value) {
+        input.value = converted;
+      }
+    });
+  }
+
+  form?.addEventListener('submit', e => {
+    e.preventDefault();
+    if (lastAnswerState) {
+      advanceReviewPrompt();
+      return;
+    }
+    const raw = isReading ? toHiragana(input?.value || '', { finalize: true }) : (input?.value || '');
+    checkQuizAnswer(raw);
+  });
+
+  root.querySelector('#btn-kanji-toggle-info')?.addEventListener('click', () => {
+    showInfoAfterAnswer = !showInfoAfterAnswer;
+    render();
+  });
+
+  if (lastAnswerState) {
+    requestAnimationFrame(() => root.querySelector('.kanji-quiz-submit')?.focus());
+  }
+}
+
+function render() {
+  const root = document.getElementById('view-kanji');
+  if (!root) return;
+  if (mode === 'lesson') renderLesson(root);
+  else if (mode === 'review') renderReview(root);
+  else renderDashboard(root);
+}
+
+export function initKanjiLab() {
+  loadProgress();
+  render();
+  document.addEventListener('app:view-changed', event => {
+    if (event.detail?.viewId === 'view-kanji') {
+      render();
+    }
+  });
+}
+
+
+========================================================================
+FILE: js/grammar-data.js
+========================================================================
+/**
+ * JLPT N5 -> N4 -> N3 Grammar Roadmap Curriculum
+ * Grouped into logical chapters with concise structures, explanations, and example sentences.
+ */
+
+export const GRAMMAR_LEVEL_XP = { N5: 25, N4: 35, N3: 50 };
+
+export const GRAMMAR_ROADMAP = [
+  // =========================================================================
+  // JLPT N5 — Core Foundations
+  // =========================================================================
+  {
+    id: 'n5-particles',
+    level: 'N5',
+    title: 'Core Particles',
+    items: [
+      { id: 'n5-wa', pattern: '〜は', meaning: 'Topic marker', form: 'Noun + は', desc: 'Marks what the sentence is about (“as for…”). Pronounced “wa”.', jp: '私は学生です。', en: 'As for me, I am a student.' },
+      { id: 'n5-ga', pattern: '〜が', meaning: 'Subject marker', form: 'Noun + が', desc: 'Identifies the specific subject, new information, or target of feelings/abilities.', jp: '猫がいます。', en: 'There is a cat.' },
+      { id: 'n5-wo', pattern: '〜を', meaning: 'Direct object marker', form: 'Noun + を + Verb', desc: 'Marks the thing directly acted upon by a transitive verb.', jp: '水を飲みます。', en: 'I drink water.' },
+      { id: 'n5-ni', pattern: '〜に', meaning: 'Destination / specific time / location', form: 'Noun + に', desc: 'Marks exact time, destination, recipient, or static existence location.', jp: '七時に起きます。', en: 'I wake up at 7 o’clock.' },
+      { id: 'n5-de', pattern: '〜で', meaning: 'Action location / means', form: 'Noun + で', desc: 'Marks where an action happens or the tool/transport used.', jp: '図書館で勉強します。', en: 'I study at the library.' },
+      { id: 'n5-e', pattern: '〜へ', meaning: 'Direction marker', form: 'Place + へ', desc: 'Indicates heading toward a place or direction. Pronounced “e”.', jp: '日本へ行きます。', en: 'I am going to Japan.' },
+      { id: 'n5-to', pattern: '〜と', meaning: 'And (exhaustive) / with', form: 'Noun + と + Noun', desc: 'Connects a complete list of nouns or marks who you do something with.', jp: '友達と映画を見ました。', en: 'I watched a movie with a friend.' },
+      { id: 'n5-mo', pattern: '〜も', meaning: 'Also / too', form: 'Noun + も', desc: 'Replaces は, が, or を to mean “also / as well”.', jp: '私も行きます。', en: 'I am going too.' },
+      { id: 'n5-no', pattern: '〜の', meaning: 'Possessive / noun connector', form: 'Noun A + の + Noun B', desc: 'Shows possession, origin, or describes one noun with another.', jp: 'これは私の本です。', en: 'This is my book.' },
+      { id: 'n5-kara-made', pattern: '〜から・〜まで', meaning: 'From … until …', form: 'Time/Place + から + まで', desc: 'Marks a starting point and ending point in time or space.', jp: '九時から五時まで働きます。', en: 'I work from 9 to 5.' },
+      { id: 'n5-ya', pattern: '〜や（〜など）', meaning: 'And (non-exhaustive list)', form: 'A や B (など)', desc: 'Lists a few representative examples among others.', jp: 'りんごやバナナなどを買いました。', en: 'I bought things like apples and bananas.' },
+      { id: 'n5-ka', pattern: '〜か', meaning: 'Question marker / or', form: 'Sentence + か', desc: 'Turns a statement into a polite question; between nouns means “or”.', jp: 'これは何ですか。', en: 'What is this?' }
+    ]
+  },
+  {
+    id: 'n5-basics',
+    level: 'N5',
+    title: 'Copula, Existence & Nuance',
+    items: [
+      { id: 'n5-desu', pattern: 'です・だ', meaning: 'To be (polite / plain)', form: 'Noun/Adj + です・だ', desc: 'Links subject and predicate; past is でした / だった.', jp: '今日は雨です。', en: 'It is rainy today.' },
+      { id: 'n5-ja-nai', pattern: '〜じゃありません・ではない', meaning: 'Is not (negative copula)', form: 'Noun + じゃありません', desc: 'Negates nouns and な-adjectives.', jp: '私は先生じゃありません。', en: 'I am not a teacher.' },
+      { id: 'n5-aru-iru', pattern: '〜があります・います', meaning: 'There is / to have', form: 'Noun + が ある / いる', desc: 'ある for inanimate objects, plants, and events; いる for people and animals.', jp: '机の上に本があります。', en: 'There is a book on the desk.' },
+      { id: 'n5-ne-yo', pattern: '〜ね・〜よ', meaning: 'Right? / I tell you', form: 'Sentence + ね / よ', desc: 'ね seeks agreement; よ shares new information with gentle emphasis.', jp: 'いい天気ですね。', en: 'Nice weather, isn’t it?' },
+      { id: 'n5-koso-ado', pattern: 'これ・それ・あれ・どれ', meaning: 'This / that / that over there / which', form: 'Standalone demonstrative', desc: 'Core spatial/reference series (also この・その・あの・どの + noun).', jp: 'あれは何ですか。', en: 'What is that over there?' },
+      { id: 'n5-suki-kirai', pattern: '〜が好き・嫌い', meaning: 'To like / dislike', form: 'Noun + が 好き / 嫌い', desc: 'Uses が (not を) to mark what you like or dislike.', jp: '音楽が好きです。', en: 'I like music.' },
+      { id: 'n5-counters', pattern: 'Counters（〜つ・〜人・〜枚・〜本）', meaning: 'Counting objects & people', form: 'Number + Counter', desc: 'Essential N5 counters: つ (general), 人 (people), 枚 (flat), 本 (long).', jp: 'りんごを三つください。', en: 'Please give me three apples.' }
+    ]
+  },
+  {
+    id: 'n5-verbs',
+    level: 'N5',
+    title: 'Essential Verb Forms',
+    items: [
+      { id: 'n5-masu', pattern: '〜ます・ません・ました', meaning: 'Polite verb conjugations', form: 'Stem + ます', desc: 'Non-past positive, negative, past, and past negative polite forms.', jp: '毎日日本語を勉強します。', en: 'I study Japanese every day.' },
+      { id: 'n5-te-form', pattern: '〜て (て-form)', meaning: 'Connecting actions & base form', form: 'Verb te-form', desc: 'Connects sequential actions and unlocks dozens of grammar patterns.', jp: '起きて、顔を洗います。', en: 'I wake up and wash my face.' },
+      { id: 'n5-te-iru', pattern: '〜ている', meaning: 'Ongoing action / resulting state', form: 'Verb て + いる', desc: 'Expresses “is doing” or a continuing state (like knowing or being married).', jp: '今、本を読んでいます。', en: 'I am reading a book right now.' },
+      { id: 'n5-te-kudasai', pattern: '〜てください', meaning: 'Please do …', form: 'Verb て + ください', desc: 'Makes a polite request or instruction.', jp: 'ちょっと待ってください。', en: 'Please wait a moment.' },
+      { id: 'n5-te-mo-ii', pattern: '〜てもいいです', meaning: 'May I / it’s okay to …', form: 'Verb て + もいい', desc: 'Asks for or grants permission.', jp: '写真を撮ってもいいですか。', en: 'May I take a photo?' },
+      { id: 'n5-te-wa-ikenai', pattern: '〜てはいけません', meaning: 'Must not …', form: 'Verb て + はいけない', desc: 'Expresses prohibition or strong “not allowed”.', jp: 'ここでタバコを吸ってはいけません。', en: 'You must not smoke here.' },
+      { id: 'n5-nai-form', pattern: '〜ない (ない-form)', meaning: 'Plain negative verb form', form: 'Verb ない-form', desc: 'Foundation for casual negation and negative grammar patterns.', jp: '今日は行かない。', en: 'I’m not going today.' },
+      { id: 'n5-naide-kudasai', pattern: '〜ないでください', meaning: 'Please don’t …', form: 'Verb ない + でください', desc: 'Politely asks someone not to do something.', jp: '忘れないでください。', en: 'Please don’t forget.' },
+      { id: 'n5-nakereba', pattern: '〜なければなりません', meaning: 'Have to / must …', form: 'Verb ない → なければなりません', desc: 'Expresses obligation (“must do”).', jp: '薬を飲まなければなりません。', en: 'I have to take medicine.' },
+      { id: 'n5-koto-ga-aru', pattern: '〜たことがある', meaning: 'Have done (experience)', form: 'Verb た + ことがある', desc: 'Talks about past life experiences.', jp: '富士山に登ったことがあります。', en: 'I have climbed Mt. Fuji.' }
+    ]
+  },
+  {
+    id: 'n5-adj-plan',
+    level: 'N5',
+    title: 'Adjectives, Comparisons & Plans',
+    items: [
+      { id: 'n5-i-adj', pattern: 'い-adjectives', meaning: 'Adjectives ending in い', form: '〜い / 〜くない / 〜かった', desc: 'Conjugate directly for negative and past tense.', jp: '昨日はとても暑かったです。', en: 'Yesterday was very hot.' },
+      { id: 'n5-na-adj', pattern: 'な-adjectives', meaning: 'Adjectival nouns', form: 'Adj + な + Noun', desc: 'Require な before a noun and conjugate like nouns with です.', jp: 'ここは静かな町です。', en: 'This is a quiet town.' },
+      { id: 'n5-tai', pattern: '〜たいです', meaning: 'Want to do …', form: 'Verb stem + たい', desc: 'Expresses the speaker’s personal desire to perform an action.', jp: '京都に行きたいです。', en: 'I want to go to Kyoto.' },
+      { id: 'n5-tsumori', pattern: '〜つもりです', meaning: 'Plan / intend to …', form: 'Verb dict/ない + つもり', desc: 'States a clear personal plan or intention.', jp: '来年留学するつもりです。', en: 'I plan to study abroad next year.' },
+      { id: 'n5-ni-iku', pattern: '〜に行きます', meaning: 'Go in order to …', form: 'Verb stem / Noun + に + 行く', desc: 'Expresses the purpose of going, coming, or returning.', jp: 'ランチを食べに行きます。', en: 'I’m going to eat lunch.' },
+      { id: 'n5-yori-houga', pattern: '〜より〜のほうが', meaning: 'More … than …', form: 'B より A のほうが Adj', desc: 'Compares two things directly.', jp: 'バスより電車のほうが早いです。', en: 'Trains are faster than buses.' },
+      { id: 'n5-ichiban', pattern: '〜の中で〜が一番', meaning: 'The most … among …', form: 'Group の中で A が一番 Adj', desc: 'Expresses superlatives.', jp: '季節の中で春が一番好きです。', en: 'Among all seasons, I like spring best.' },
+      { id: 'n5-kara-reason', pattern: '〜から (because)', meaning: 'Reason / cause', form: 'Clause + から', desc: 'Explains a reason clearly in spoken and polite Japanese.', jp: '時間がないから、急ぎましょう。', en: 'Because there’s no time, let’s hurry.' },
+      { id: 'n5-mae-ato', pattern: '〜前に / 〜あとで', meaning: 'Before / after …', form: 'Verb dict + 前に / た + あとで', desc: 'Orders two events in time.', jp: '寝る前に歯を磨きます。', en: 'I brush my teeth before sleeping.' },
+      { id: 'n5-mashou', pattern: '〜ましょう・〜ませんか', meaning: 'Let’s / won’t you …?', form: 'Stem + ましょう / ませんか', desc: 'Invites or suggests doing something together.', jp: '一緒に昼ごはんを食べませんか。', en: 'Won’t you eat lunch with me?' },
+      { id: 'n5-koto-ga-dekiru', pattern: '〜ことができる', meaning: 'Can / be able to …', form: 'Verb dict + ことができる', desc: 'Expresses ability or possibility.', jp: 'ピアノを弾くことができます。', en: 'I can play the piano.' }
+    ]
+  },
+
+  // =========================================================================
+  // JLPT N4 — Everyday Fluency
+  // =========================================================================
+  {
+    id: 'n4-te-aux',
+    level: 'N4',
+    title: 'Giving, Receiving & Auxiliary 〜て',
+    items: [
+      { id: 'n4-te-ageru', pattern: '〜てあげる', meaning: 'Do something for someone', form: 'Verb て + あげる', desc: 'Doing a favor outward for another person.', jp: '弟に英語を教えてあげました。', en: 'I taught English for my younger brother.' },
+      { id: 'n4-te-kureru', pattern: '〜てくれる', meaning: 'Someone does for me', form: 'Verb て + くれる', desc: 'Someone kindly does a favor for you (or your in-group).', jp: '友達が駅まで送ってくれました。', en: 'My friend kindly drove me to the station.' },
+      { id: 'n4-te-morau', pattern: '〜てもらう', meaning: 'Have someone do …', form: 'Person に Verb て + もらう', desc: 'Receiving a favor or getting someone to do something.', jp: '先生に漢字を直してもらいました。', en: 'I had my teacher correct my kanji.' },
+      { id: 'n4-te-miru', pattern: '〜てみる', meaning: 'Try doing …', form: 'Verb て + みる', desc: 'Trying something out to see what happens.', jp: 'このラーメンを食べてみたいです。', en: 'I want to try eating this ramen.' },
+      { id: 'n4-te-shimau', pattern: '〜てしまう（〜ちゃう）', meaning: 'Finish completely / regretfully', form: 'Verb て + しまう', desc: 'Marks completion or an unintended/regrettable outcome.', jp: '財布を忘れてしまいました。', en: 'I accidentally forgot my wallet.' },
+      { id: 'n4-te-oku', pattern: '〜ておく', meaning: 'Do in advance / leave as is', form: 'Verb て + おく', desc: 'Prepares something ahead of time for later use.', jp: 'ホテルを予約しておきます。', en: 'I’ll book the hotel in advance.' },
+      { id: 'n4-te-aru', pattern: '〜てある', meaning: 'Has been done (state)', form: 'Transitive Verb て + ある', desc: 'Focuses on the intentional resulting state left behind.', jp: '窓が開けてあります。', en: 'The window has been left open.' },
+      { id: 'n4-te-kara', pattern: '〜てから', meaning: 'After doing …', form: 'Verb て + から', desc: 'Emphasizes strict order: B only after A is complete.', jp: '手を洗ってから食べてください。', en: 'Please wash your hands before eating.' }
+    ]
+  },
+  {
+    id: 'n4-cond-reason',
+    level: 'N4',
+    title: 'Conditionals, Contrast & Clauses',
+    items: [
+      { id: 'n4-tara', pattern: '〜たら', meaning: 'If / when (most versatile)', form: 'Past plain + ら', desc: 'Works for one-time events, hypotheticals, and “when it happens”.', jp: '雨が降ったら、中止します。', en: 'If it rains, we will cancel.' },
+      { id: 'n4-ba', pattern: '〜ば', meaning: 'If (general condition)', form: 'Verb えば / い-adj ければ', desc: 'Highlights the logical condition needed for a result.', jp: '練習すれば上手になります。', en: 'If you practice, you will get better.' },
+      { id: 'n4-nara', pattern: '〜なら', meaning: 'If it’s the case that …', form: 'Plain + なら', desc: 'Responds to a topic/context already mentioned.', jp: '京都へ行くなら、秋がいいです。', en: 'If you’re going to Kyoto, autumn is best.' },
+      { id: 'n4-to-cond', pattern: '〜と (conditional)', meaning: 'Whenever / naturally leads to', form: 'Verb dict + と', desc: 'Describes automatic, habitual, or inevitable consequences.', jp: '春になると桜が咲きます。', en: 'When spring comes, cherry blossoms bloom.' },
+      { id: 'n4-noni', pattern: '〜のに', meaning: 'Even though / despite', form: 'Plain (な) + のに', desc: 'Shows surprise, frustration, or unmet expectation.', jp: '勉強したのに、合格できませんでした。', en: 'Even though I studied, I didn’t pass.' },
+      { id: 'n4-node', pattern: '〜ので', meaning: 'So / because (softer)', form: 'Plain (な) + ので', desc: 'Objective, softer reason clause than から.', jp: '体調が悪いので、早く帰ります。', en: 'Since I feel unwell, I’ll go home early.' },
+      { id: 'n4-shi', pattern: '〜し', meaning: 'And also / for reasons like', form: 'Plain + し', desc: 'Stacks multiple reasons or qualities naturally.', jp: 'ここは安いし、美味しいです。', en: 'This place is cheap, and tasty too.' },
+      { id: 'n4-nagara', pattern: '〜ながら', meaning: 'While doing …', form: 'Verb stem + ながら', desc: 'Two simultaneous actions by the same person.', jp: '音楽を聞きながら歩きます。', en: 'I walk while listening to music.' },
+      { id: 'n4-tari', pattern: '〜たり〜たりする', meaning: 'Do things like A and B', form: 'Verb た + り + Verb た + り', desc: 'Lists representative actions non-exhaustively.', jp: '休日は掃除したり寝たりします。', en: 'On days off I do things like clean and sleep.' }
+    ]
+  },
+  {
+    id: 'n4-voice-thought',
+    level: 'N4',
+    title: 'Potential, Passive, Causative & Quotes',
+    items: [
+      { id: 'n4-potential', pattern: 'Potential Form（〜える・られる）', meaning: 'Can / able to', form: 'u→eru / る→られる', desc: 'Compact verb conjugation expressing ability or possibility.', jp: '日本語が少し話せます。', en: 'I can speak a little Japanese.' },
+      { id: 'n4-passive', pattern: 'Passive Form（〜れる・られる）', meaning: 'To be done (passive)', form: 'a→れる / る→られる', desc: 'Subject receives the action (often with an affected nuance).', jp: '雨に降られました。', en: 'I got rained on.' },
+      { id: 'n4-causative', pattern: 'Causative Form（〜せる・させる）', meaning: 'Make / let someone do', form: 'a→せる / る→させる', desc: 'Directing or permitting someone else to act.', jp: '先生は学生に発表させました。', en: 'The teacher had the students present.' },
+      { id: 'n4-caus-pass', pattern: 'Causative-Passive（〜させられる）', meaning: 'Be forced to do …', form: 'Causative + passive', desc: 'Expresses reluctantly having to do something because of someone else.', jp: '子供の頃、毎日ピアノを練習させられた。', en: 'As a kid, I was made to practice piano every day.' },
+      { id: 'n4-to-iu', pattern: '〜と言う', meaning: 'To say that …', form: 'Plain + と言う', desc: 'Quotes direct or indirect speech.', jp: '彼は明日来ると言いました。', en: 'He said he would come tomorrow.' },
+      { id: 'n4-to-omou', pattern: '〜と思う', meaning: 'To think that …', form: 'Plain + と思う', desc: 'Expresses an opinion or belief.', jp: 'これはいいアイデアだと思います。', en: 'I think this is a good idea.' },
+      { id: 'n4-ka-dou-ka', pattern: '〜かどうか', meaning: 'Whether or not …', form: 'Plain + かどうか', desc: 'Embeds a yes/no question inside a sentence.', jp: '行くかどうかまだ決めていません。', en: 'I haven’t decided whether to go or not.' },
+      { id: 'n4-you-ni-naru', pattern: '〜ようになる', meaning: 'Come to / become able to', form: 'Verb dict/ない + ようになる', desc: 'Describes a gradual shift in habit or ability.', jp: '最近、納豆が食べられるようになりました。', en: 'Recently, I became able to eat natto.' }
+    ]
+  },
+  {
+    id: 'n4-nuance',
+    level: 'N4',
+    title: 'Appearance, Volition & Nuance',
+    items: [
+      { id: 'n4-volitional', pattern: '〜ようと思う', meaning: 'Thinking of doing …', form: 'Volitional + と思う', desc: 'Softly shares an intention or plan.', jp: '週末は映画を見ようと思います。', en: 'I’m thinking of watching a movie this weekend.' },
+      { id: 'n4-hou-ga-ii', pattern: '〜ほうがいい', meaning: 'Had better / should …', form: 'Verb た / ない + ほうがいい', desc: 'Gives practical advice or recommendation.', jp: '今日は早く寝たほうがいいよ。', en: 'You should go to bed early today.' },
+      { id: 'n4-nakute-mo-ii', pattern: '〜なくてもいい', meaning: 'Don’t have to …', form: 'Verb ない → なくてもいい', desc: 'Removes obligation or necessity.', jp: '急がなくてもいいです。', en: 'You don’t have to hurry.' },
+      { id: 'n4-sou-look', pattern: '〜そう (appearance)', meaning: 'Looks like / seems about to', form: 'Stem / Adj + そう', desc: 'Guess based on direct visual impression.', jp: 'このケーキは美味しそうです。', en: 'This cake looks delicious.' },
+      { id: 'n4-sou-hear', pattern: '〜そうです (hearsay)', meaning: 'I heard that …', form: 'Plain + そうです', desc: 'Relays second-hand information or news.', jp: '明日は雪が降るそうです。', en: 'I heard it will snow tomorrow.' },
+      { id: 'n4-rashii', pattern: '〜らしい', meaning: 'Seems like / apparently', form: 'Plain + らしい', desc: 'Inference from indirect evidence or rumors.', jp: '彼女は引っ越すらしい。', en: 'Apparently she is moving.' },
+      { id: 'n4-mitai', pattern: '〜みたい・〜よう', meaning: 'Like / appears that', form: 'Plain + みたい / のよう', desc: 'Visual resemblance or polite conjecture (みたい is casual).', jp: '風邪をひいたみたいです。', en: 'It seems like I caught a cold.' },
+      { id: 'n4-hazu', pattern: '〜はずだ', meaning: 'Should be / expected to', form: 'Plain (な) + はず', desc: 'Strong logical expectation based on known facts.', jp: '彼はもう着いているはずです。', en: 'He should have arrived already.' },
+      { id: 'n4-kamo', pattern: '〜かもしれない', meaning: 'Might / maybe', form: 'Plain + かもしれない', desc: 'Possibility without certainty.', jp: '電車が遅れるかもしれません。', en: 'The train might be delayed.' },
+      { id: 'n4-ni-naru-suru', pattern: '〜になる・〜にする', meaning: 'Become / decide on', form: 'Adj/Noun + になる・にする', desc: 'Change of state vs. conscious choice.', jp: 'コーヒーにします。', en: 'I’ll go with coffee.' },
+      { id: 'n4-tokoro', pattern: '〜ところだ', meaning: 'About to / in the middle of / just', form: 'Dict / ている / た + ところ', desc: 'Pinpoints exact phase of an action.', jp: '今、家を出るところです。', en: 'I’m just about to leave home.' },
+      { id: 'n4-bakari', pattern: '〜ばかり', meaning: 'Just did / nothing but', form: 'Verb た + ばかり / Noun ばかり', desc: 'Feels very recent even if some time passed.', jp: 'さっき食べたばかりです。', en: 'I just ate a moment ago.' },
+      { id: 'n4-sugiru', pattern: '〜すぎる', meaning: 'Too / excessively', form: 'Stem / Adj + すぎる', desc: 'Shows something went beyond a comfortable limit.', jp: '昨日食べすぎました。', en: 'I ate too much yesterday.' },
+      { id: 'n4-yasui-nikui', pattern: '〜やすい・〜にくい', meaning: 'Easy to / hard to …', form: 'Verb stem + やすい / にくい', desc: 'Describes how effortless or difficult an action feels.', jp: 'このアプリは使いやすいです。', en: 'This app is easy to use.' },
+      { id: 'n4-nitsure', pattern: '〜ようにする', meaning: 'Make sure / try to …', form: 'Verb dict/ない + ようにする', desc: 'Shows conscious daily effort to build a habit.', jp: '毎日野菜を食べるようにしています。', en: 'I make a point to eat vegetables every day.' }
+    ]
+  },
+
+  // =========================================================================
+  // JLPT N3 — Intermediate Expression
+  // =========================================================================
+  {
+    id: 'n3-contrast',
+    level: 'N3',
+    title: 'Contrast, Cause & Attribution',
+    items: [
+      { id: 'n3-kuse-ni', pattern: '〜くせに', meaning: 'Even though (critical)', form: 'Plain (な/の) + くせに', desc: 'Points out a contradiction with annoyance or criticism.', jp: '知らないくせに、何でも言う。', en: 'Even though they don’t know, they say anything.' },
+      { id: 'n3-mono-no', pattern: '〜ものの', meaning: 'Although / admittedly', form: 'Plain + ものの', desc: 'Acknowledges a fact before introducing a contrasting reality.', jp: '免許は取ったものの、まだ運転していない。', en: 'Although I got my license, I haven’t driven yet.' },
+      { id: 'n3-ni-mo-kakawarazu', pattern: '〜にもかかわらず', meaning: 'In spite of / despite', form: 'Plain/Noun + にもかかわらず', desc: 'Formal concession stronger than のに.', jp: '台風にもかかわらず、試合は行われた。', en: 'Despite the typhoon, the match was held.' },
+      { id: 'n3-wake-dewa-nai', pattern: '〜わけではない', meaning: 'It’s not that …', form: 'Plain (な) + わけではない', desc: 'Softens or clarifies a partial negation.', jp: '嫌いなわけではありません。', en: 'It’s not that I dislike it.' },
+      { id: 'n3-okage-de', pattern: '〜おかげで', meaning: 'Thanks to …', form: 'Plain (な/の) + おかげで', desc: 'Credits a positive outcome to someone or something.', jp: 'あなたのおかげで助かりました。', en: 'Thanks to you, I was saved.' },
+      { id: 'n3-sei-de', pattern: '〜せいで', meaning: 'Because of (blame)', form: 'Plain (な/の) + せいで', desc: 'Blames a negative outcome on a cause.', jp: '雨のせいで、ピクニックが中止になった。', en: 'Because of the rain, the picnic was canceled.' },
+      { id: 'n3-tame-ni', pattern: '〜ため（に）', meaning: 'In order to / due to', form: 'Dict / Noun の + ために', desc: 'Formal purpose or cause marker.', jp: '健康のために走っています。', en: 'I run for my health.' },
+      { id: 'n3-ni-yotte', pattern: '〜によって', meaning: 'Depending on / by means of', form: 'Noun + によって', desc: 'Means, passive agent, or variation depending on factor.', jp: '人によって意見が違います。', en: 'Opinions differ depending on the person.' },
+      { id: 'n3-bakari-ni', pattern: '〜ばかりに', meaning: 'Simply because (regret)', form: 'Plain + ばかりに', desc: 'Single unfortunate reason leading to regret.', jp: '嘘をついたばかりに信用を失った。', en: 'Just because I lied, I lost trust.' }
+    ]
+  },
+  {
+    id: 'n3-time',
+    level: 'N3',
+    title: 'Time, Sequence & Trends',
+    items: [
+      { id: 'n3-uchi-ni', pattern: '〜うちに', meaning: 'While (before it changes)', form: 'Plain / ている / ない + うちに', desc: 'Do something before a temporary state disappears.', jp: '温かいうちに食べてください。', en: 'Please eat while it’s still warm.' },
+      { id: 'n3-tabi-ni', pattern: '〜たびに', meaning: 'Every time …', form: 'Verb dict / Noun の + たびに', desc: 'Whenever A occurs, B reliably happens too.', jp: 'この曲を聞くたびに、夏を思い出す。', en: 'Every time I hear this song, I remember summer.' },
+      { id: 'n3-ta-totan', pattern: '〜たとたん（に）', meaning: 'The instant / just as', form: 'Verb た + とたん', desc: 'Immediate, often surprising next event.', jp: '外に出たとたん、雨が降り出した。', en: 'The moment I stepped outside, it started raining.' },
+      { id: 'n3-saichuu', pattern: '〜最中に', meaning: 'Right in the middle of', form: 'ている / Noun の + 最中に', desc: 'Action interrupted at its peak.', jp: '会議の最中に電話が鳴った。', en: 'My phone rang right in the middle of the meeting.' },
+      { id: 'n3-sai-ni', pattern: '〜際（に）', meaning: 'On the occasion of / when', form: 'Dict / Noun の + 際に', desc: 'Polite/formal equivalent of ときに.', jp: 'ご来店の際はお知らせください。', en: 'Please let us know when you visit.' },
+      { id: 'n3-bakari-de', pattern: '〜ばかりで（一方だ）', meaning: 'Only getting more …', form: 'Verb dict + 一方だ', desc: 'Continuous one-way trend (often worsening or growing).', jp: '物価は上がる一方だ。', en: 'Prices just keep rising.' },
+      { id: 'n3-ippou-de', pattern: '〜一方（で）', meaning: 'On the other hand / while', form: 'Plain + 一方で', desc: 'Contrasts two coexisting aspects or sides.', jp: '便利な一方で、問題もある。', en: 'While convenient, it also has problems.' },
+      { id: 'n3-kawari-ni', pattern: '〜かわりに', meaning: 'Instead of / in exchange for', form: 'Dict / Noun の + かわりに', desc: 'Replacement or trade-off.', jp: 'コーヒーのかわりにお茶を飲んだ。', en: 'I drank tea instead of coffee.' },
+      { id: 'n3-tsuide-ni', pattern: '〜ついでに', meaning: 'While I’m at it / incidentally', form: 'Dict / た / Noun の + ついでに', desc: 'Piggybacks a small errand onto a main task.', jp: '買い物のついでに手紙を出した。', en: 'While out shopping, I mailed the letter.' },
+      { id: 'n3-ni-shitagatte', pattern: '〜にしたがって', meaning: 'As / in accordance with', form: 'Dict / Noun + にしたがって', desc: 'Parallel change or following instructions.', jp: '年を取るにしたがって、考え方も変わる。', en: 'As you grow older, your thinking changes too.' }
+    ]
+  },
+  {
+    id: 'n3-logic',
+    level: 'N3',
+    title: 'Logic, Limits & Decisions',
+    items: [
+      { id: 'n3-sae-ba', pattern: '〜さえ〜ば', meaning: 'As long as / if only', form: 'Noun/Stem + さえ + ば', desc: 'Marks the single minimum requirement.', jp: '時間さえあれば、何でもできる。', en: 'As long as I have time, I can do anything.' },
+      { id: 'n3-kagiri', pattern: '〜限り（は）', meaning: 'As long as / as far as', form: 'Plain + 限り', desc: 'Sets a boundary of condition or knowledge.', jp: '私の知る限り、彼は来ない。', en: 'As far as I know, he isn’t coming.' },
+      { id: 'n3-zaru-wo-enai', pattern: '〜ざるを得ない', meaning: 'Have no choice but to', form: 'Verb ない → ざるを得ない', desc: 'Formal reluctant necessity.', jp: '予定を変更せざるを得ない。', en: 'We have no choice but to change the schedule.' },
+      { id: 'n3-wake-ga-nai', pattern: '〜わけがない', meaning: 'There’s no way that …', form: 'Plain + わけがない', desc: 'Strong logical impossibility.', jp: 'そんな簡単な問題を間違えるわけがない。', en: 'There’s no way I’d miss such an easy question.' },
+      { id: 'n3-wake-niwa-ikanai', pattern: '〜わけにはいかない', meaning: 'Cannot afford to / can’t bring myself to', form: 'Verb dict + わけにはいかない', desc: 'Social, moral, or practical constraint.', jp: '明日は試験だから、休むわけにはいかない。', en: 'I have an exam tomorrow, so I can’t take off.' },
+      { id: 'n3-shika-nai', pattern: '〜しかない', meaning: 'Have no choice but …', form: 'Verb dict + しかない', desc: 'Everyday spoken “only option left”.', jp: '歩いて帰るしかない。', en: 'We have no choice but to walk home.' },
+      { id: 'n3-koto-ni-suru-naru', pattern: '〜ことにする・〜ことになる', meaning: 'Decide to / it’s been decided', form: 'Verb dict/ない + ことにする・なる', desc: 'Personal decision vs. external outcome.', jp: '来月、大阪に転勤することになりました。', en: 'It’s been decided I’ll transfer to Osaka next month.' },
+      { id: 'n3-you-to-suru', pattern: '〜ようとする', meaning: 'Try to / be about to', form: 'Volitional + とする', desc: 'Attempt or action caught right as it starts.', jp: 'ドアを開けようとしたら、鍵がかかっていた。', en: 'When I tried to open the door, it was locked.' },
+      { id: 'n3-you-ni-iu', pattern: '〜ように言う', meaning: 'Tell someone to …', form: 'Verb dict/ない + ように言う', desc: 'Indirect request or instruction.', jp: '医者に水をたくさん飲むように言われた。', en: 'The doctor told me to drink plenty of water.' }
+    ]
+  },
+  {
+    id: 'n3-formal',
+    level: 'N3',
+    title: 'Formal Connectors & Expressions',
+    items: [
+      { id: 'n3-ni-tsuite', pattern: '〜について', meaning: 'About / concerning', form: 'Noun + について', desc: 'Specifies the topic of speaking, writing, or thinking.', jp: '日本の歴史について調べています。', en: 'I’m researching about Japanese history.' },
+      { id: 'n3-ni-taishite', pattern: '〜に対して', meaning: 'Toward / in contrast to', form: 'Noun + に対して', desc: 'Directed attitude or crisp contrast between two subjects.', jp: 'お客様に対して丁寧に話す。', en: 'Speak politely toward customers.' },
+      { id: 'n3-ni-totte', pattern: '〜にとって', meaning: 'For / from the standpoint of', form: 'Noun + にとって', desc: 'Marks whose perspective or values apply.', jp: '私にとって家族が一番大切です。', en: 'To me, family is what matters most.' },
+      { id: 'n3-to-shite', pattern: '〜として', meaning: 'As / in the capacity of', form: 'Noun + として', desc: 'Defines a role, status, or qualification.', jp: '通訳として会議に参加した。', en: 'I joined the meeting as an interpreter.' },
+      { id: 'n3-wo-tsuujite', pattern: '〜を通じて・〜を通して', meaning: 'Through / throughout', form: 'Noun + を通じて', desc: 'Via a medium or across an entire period.', jp: '一年を通じて暖かい地域です。', en: 'It’s a warm region throughout the year.' },
+      { id: 'n3-wo-chuushin', pattern: '〜を中心に（して）', meaning: 'Centered around …', form: 'Noun + を中心に', desc: 'Focuses around a main person, place, or theme.', jp: '若者を中心に人気が広がった。', en: 'Its popularity spread primarily among young people.' },
+      { id: 'n3-wo-moto-ni', pattern: '〜をもとに（して）', meaning: 'Based on …', form: 'Noun + をもとに', desc: 'Creates something grounded in a source material.', jp: '実話をもとに作られた映画です。', en: 'It’s a movie based on a true story.' },
+      { id: 'n3-wo-hajime', pattern: '〜をはじめ（として）', meaning: 'Starting with / including', form: 'Noun + をはじめ', desc: 'Highlights the foremost example in a group.', jp: '東京をはじめ、各地でイベントが開かれた。', en: 'Events were held in various places, starting with Tokyo.' },
+      { id: 'n3-ppoi-gimi', pattern: '〜っぽい・〜気味', meaning: '-ish / slightly feeling', form: 'Noun/Stem + っぽい・気味', desc: 'Casual likeness (っぽい) or mild tendency/symptom (気味).', jp: '今日はちょっと風邪気味です。', en: 'I feel a little bit like I’m catching a cold today.' },
+      { id: 'n3-te-hajimete', pattern: '〜てはじめて', meaning: 'Only after … did I realize', form: 'Verb て + はじめて', desc: 'Marks a turning point of understanding.', jp: '失ってはじめて大切さに気づいた。', en: 'Only after losing it did I realize its value.' },
+      { id: 'n3-kiri', pattern: '〜きり', meaning: 'Ever since / only', form: 'Verb た + きり', desc: 'Unchanged state since that single event.', jp: '彼とは去年の春に会ったきりだ。', en: 'I haven’t seen him since last spring.' },
+      { id: 'n3-ppanashi', pattern: '〜っぱなし', meaning: 'Left as-is / kept on', form: 'Verb stem + っぱなし', desc: 'Left unattended in a state (often slightly careless).', jp: '電気をつけっぱなしにしてしまった。', en: 'I accidentally left the lights on.' }
+    ]
+  }
+];
+
+export const ALL_GRAMMAR_ITEMS = GRAMMAR_ROADMAP.flatMap(ch =>
+  ch.items.map(item => ({ ...item, level: ch.level, chapterId: ch.id, chapterTitle: ch.title }))
+);
+
+export const GRAMMAR_BY_ID = new Map(ALL_GRAMMAR_ITEMS.map(item => [item.id, item]));
+
+
+========================================================================
+FILE: js/roadmap.js
+========================================================================
+/**
+ * anamnesis — JLPT N5 -> N3 Grammar Roadmap & Gamified XP Dashboard
+ */
+
+import { GRAMMAR_ROADMAP, GRAMMAR_LEVEL_XP, GRAMMAR_BY_ID } from './grammar-data.js';
+import { calculateSkillXP, readGrammarProgress, writeGrammarProgress, emitXpChanged } from './xp.js';
+import { escapeHTML } from './utils.js';
+import { showToast } from './ui.js';
+
+let activeLevel = 'N5'; // 'ALL' | 'N5' | 'N4' | 'N3'
+let activeStatus = 'all'; // 'all' | 'todo' | 'done'
+let searchQuery = '';
+let expandedIds = new Set();
+let grammarProgress = {};
+
+function toggleGrammarPoint(id) {
+  const item = GRAMMAR_BY_ID.get(id);
+  if (!item) return;
+  const wasDone = Boolean(grammarProgress[id]);
+  const xpGain = GRAMMAR_LEVEL_XP[item.level] || 25;
+
+  if (wasDone) {
+    delete grammarProgress[id];
+  } else {
+    grammarProgress[id] = Date.now();
+  }
+  writeGrammarProgress(grammarProgress);
+
+  const prevLevel = lastRenderedLevel;
+  render();
+  emitXpChanged(wasDone ? -xpGain : xpGain, item.pattern);
+
+  if (!wasDone) {
+    const newLevel = calculateSkillXP().overall.level;
+    if (prevLevel && newLevel > prevLevel) {
+      showToast(`Level Up! Reached Level ${newLevel} (+${xpGain} XP)`, 'success');
+    } else {
+      showToast(`+${xpGain} XP · ${item.pattern}`, 'success');
+    }
+  }
+}
+
+let lastRenderedLevel = 1;
+
+function renderHeroXP() {
+  const { overall, tracks } = calculateSkillXP();
+  lastRenderedLevel = overall.level;
+
+  return `
+    <div class="xp-hero-card">
+      <div class="xp-hero-top">
+        <div class="xp-level-badge-wrap">
+          <div class="xp-level-circle">Lv. ${overall.level}</div>
+          <div>
+            <div class="xp-rank-title">${escapeHTML(overall.rank)}</div>
+            <div class="xp-total-sub">${overall.xp.toLocaleString()} total XP · ${overall.needed - overall.current} XP to Level ${overall.level + 1}</div>
+          </div>
+        </div>
+        <div class="xp-overall-nums">
+          <strong>${overall.current}</strong> <span>/ ${overall.needed} XP</span>
+        </div>
+      </div>
+
+      <div class="xp-bar-track is-hero" role="progressbar" aria-valuenow="${overall.pct}" aria-valuemin="0" aria-valuemax="100" aria-label="Overall XP progress">
+        <div class="xp-bar-fill is-hero" style="width: ${overall.pct}%;"></div>
+      </div>
+
+      <div class="xp-tracks-grid">
+        <div class="xp-track-card is-kanji">
+          <div class="xp-track-head">
+            <span class="xp-track-label"><span class="xp-track-dot"></span>Kanji</span>
+            <span class="xp-track-lv">Lv. ${tracks.kanji.level}</span>
+          </div>
+          <div class="xp-bar-track"><div class="xp-bar-fill" style="width: ${tracks.kanji.pct}%;"></div></div>
+          <div class="xp-track-meta">
+            <span>${tracks.kanji.xp} XP</span>
+            <span>${tracks.kanji.radicalsLearned} rad · ${tracks.kanji.kanjiLearned} kanji</span>
+          </div>
+        </div>
+
+        <div class="xp-track-card is-words">
+          <div class="xp-track-head">
+            <span class="xp-track-label"><span class="xp-track-dot"></span>Words</span>
+            <span class="xp-track-lv">Lv. ${tracks.words.level}</span>
+          </div>
+          <div class="xp-bar-track"><div class="xp-bar-fill" style="width: ${tracks.words.pct}%;"></div></div>
+          <div class="xp-track-meta">
+            <span>${tracks.words.xp} XP</span>
+            <span>${tracks.words.vocabLearned} vocab · ${tracks.words.reviewedCards} cards</span>
+          </div>
+        </div>
+
+        <div class="xp-track-card is-grammar">
+          <div class="xp-track-head">
+            <span class="xp-track-label"><span class="xp-track-dot"></span>Grammar</span>
+            <span class="xp-track-lv">Lv. ${tracks.grammar.level}</span>
+          </div>
+          <div class="xp-bar-track"><div class="xp-bar-fill" style="width: ${tracks.grammar.pct}%;"></div></div>
+          <div class="xp-track-meta">
+            <span>${tracks.grammar.xp} XP</span>
+            <span>${tracks.grammar.done} / ${tracks.grammar.total} points</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function renderLevelTabs(grammarCounts) {
+  const tabs = [
+    { id: 'N5', label: 'N5', meta: `${grammarCounts.N5.done}/${grammarCounts.N5.total}`, pct: Math.round((grammarCounts.N5.done / Math.max(1, grammarCounts.N5.total)) * 100) },
+    { id: 'N4', label: 'N4', meta: `${grammarCounts.N4.done}/${grammarCounts.N4.total}`, pct: Math.round((grammarCounts.N4.done / Math.max(1, grammarCounts.N4.total)) * 100) },
+    { id: 'N3', label: 'N3', meta: `${grammarCounts.N3.done}/${grammarCounts.N3.total}`, pct: Math.round((grammarCounts.N3.done / Math.max(1, grammarCounts.N3.total)) * 100) },
+    { id: 'ALL', label: 'All', meta: `${grammarCounts.done}/${grammarCounts.total}`, pct: Math.round((grammarCounts.done / Math.max(1, grammarCounts.total)) * 100) }
+  ];
+
+  return `
+    <div class="roadmap-level-grid" role="tablist" aria-label="JLPT level">
+      ${tabs.map(t => `
+        <button type="button" role="tab" aria-selected="${activeLevel === t.id}" class="roadmap-level-card level-${t.id.toLowerCase()} ${activeLevel === t.id ? 'active' : ''}" data-rm-level="${t.id}">
+          <div class="roadmap-level-row">
+            <strong>${t.label}</strong>
+            <span>${t.meta}</span>
+          </div>
+          <div class="xp-bar-track is-mini"><div class="xp-bar-fill" style="width: ${t.pct}%;"></div></div>
+        </button>
+      `).join('')}
+    </div>
+  `;
+}
+
+function renderChapters() {
+  const q = searchQuery.trim().toLowerCase();
+  const chapters = GRAMMAR_ROADMAP.filter(ch => activeLevel === 'ALL' || ch.level === activeLevel);
+  const blocks = [];
+
+  for (const ch of chapters) {
+    const filtered = ch.items.filter(item => {
+      const done = Boolean(grammarProgress[item.id]);
+      if (activeStatus === 'todo' && done) return false;
+      if (activeStatus === 'done' && !done) return false;
+      if (!q) return true;
+      return `${item.pattern} ${item.meaning} ${item.desc} ${item.jp} ${item.en}`.toLowerCase().includes(q);
+    });
+    if (!filtered.length) continue;
+
+    const chDone = ch.items.filter(i => grammarProgress[i.id]).length;
+    const chAllDone = chDone === ch.items.length;
+
+    const rowsHtml = filtered.map(item => {
+      const done = Boolean(grammarProgress[item.id]);
+      const expanded = expandedIds.has(item.id);
+      const xpVal = GRAMMAR_LEVEL_XP[ch.level] || 25;
+      return `
+        <div class="grammar-row ${done ? 'is-done' : ''} ${expanded ? 'is-open' : ''}">
+          <div class="grammar-row-main">
+            <button type="button" class="grammar-check ${done ? 'checked' : ''}" data-check-id="${escapeHTML(item.id)}" aria-label="Mark ${escapeHTML(item.pattern)} as ${done ? 'not learned' : 'learned'}" aria-pressed="${done}">
+              ${done ? '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>' : ''}
+            </button>
+            <button type="button" class="grammar-row-toggle" data-expand-id="${escapeHTML(item.id)}" aria-expanded="${expanded}">
+              <span class="grammar-pattern">${escapeHTML(item.pattern)}</span>
+              <span class="grammar-meaning">${escapeHTML(item.meaning)}</span>
+              <span class="grammar-row-meta">
+                <span class="grammar-xp-chip ${done ? 'is-earned' : ''}">+${xpVal} XP</span>
+                <span class="grammar-lv-chip lv-${ch.level.toLowerCase()}">${ch.level}</span>
+                <svg class="grammar-chevron" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg>
+              </span>
+            </button>
+          </div>
+          ${expanded ? `
+            <div class="grammar-row-detail">
+              <div class="grammar-form-pill">${escapeHTML(item.form)}</div>
+              <p class="grammar-desc">${escapeHTML(item.desc)}</p>
+              <div class="grammar-example">
+                <div class="grammar-ex-jp">${escapeHTML(item.jp)}</div>
+                <div class="grammar-ex-en">${escapeHTML(item.en)}</div>
+              </div>
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }).join('');
+
+    blocks.push(`
+      <article class="roadmap-chapter ${chAllDone ? 'is-complete' : ''}">
+        <div class="roadmap-rail" aria-hidden="true">
+          <span class="roadmap-node ${chAllDone ? 'is-complete' : (chDone > 0 ? 'is-partial' : '')}"></span>
+          <span class="roadmap-line"></span>
+        </div>
+        <div class="roadmap-chapter-content">
+          <div class="roadmap-chapter-head">
+            <div>
+              <span class="roadmap-chapter-lv lv-${ch.level.toLowerCase()}">${ch.level}</span>
+              <h3>${escapeHTML(ch.title)}</h3>
+            </div>
+            <span class="roadmap-chapter-count">${chDone} / ${ch.items.length}</span>
+          </div>
+          <div class="grammar-list">${rowsHtml}</div>
+        </div>
+      </article>
+    `);
+  }
+
+  if (!blocks.length) {
+    return `<div class="simple-list-empty"><h3>No grammar points match</h3><p>Try clearing your search or switching filters.</p></div>`;
+  }
+  return blocks.join('');
+}
+
+function render() {
+  const root = document.getElementById('view-roadmap');
+  if (!root) return;
+
+  const { tracks } = calculateSkillXP();
+  const activeSearchFocus = document.activeElement?.id === 'roadmap-search';
+  const selStart = activeSearchFocus ? document.activeElement.selectionStart : null;
+
+  root.innerHTML = `
+    <div class="view-header roadmap-header">
+      <div>
+        <h2>Roadmap</h2>
+        <p>Track your JLPT journey from N5 to N3. Learn kanji, memorize words, and check grammar points to level up.</p>
+      </div>
+    </div>
+
+    ${renderHeroXP()}
+
+    ${renderLevelTabs(tracks.grammar)}
+
+    <div class="roadmap-toolbar">
+      <div class="roadmap-search-wrap">
+        <svg class="search-icon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+        <input type="search" id="roadmap-search" value="${escapeHTML(searchQuery)}" placeholder="Search grammar, meaning, or example…" aria-label="Search grammar roadmap">
+      </div>
+      <div class="roadmap-status-tabs">
+        ${['all', 'todo', 'done'].map(st => `<button type="button" class="roadmap-status-btn ${activeStatus === st ? 'active' : ''}" data-rm-status="${st}">${st === 'all' ? 'All' : (st === 'todo' ? 'To learn' : 'Learned')}</button>`).join('')}
+      </div>
+    </div>
+
+    <div class="roadmap-timeline">
+      ${renderChapters()}
+    </div>
+  `;
+
+  root.querySelectorAll('[data-rm-level]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      activeLevel = btn.getAttribute('data-rm-level');
+      render();
+    });
+  });
+
+  root.querySelectorAll('[data-rm-status]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      activeStatus = btn.getAttribute('data-rm-status');
+      render();
+    });
+  });
+
+  root.querySelector('#roadmap-search')?.addEventListener('input', e => {
+    searchQuery = e.target.value;
+    render();
+  });
+
+  root.querySelectorAll('[data-check-id]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      toggleGrammarPoint(btn.getAttribute('data-check-id'));
+    });
+  });
+
+  root.querySelectorAll('[data-expand-id]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const id = btn.getAttribute('data-expand-id');
+      if (expandedIds.has(id)) expandedIds.delete(id);
+      else expandedIds.add(id);
+      render();
+    });
+  });
+
+  if (activeSearchFocus) {
+    const input = root.querySelector('#roadmap-search');
+    if (input) {
+      input.focus();
+      if (selStart !== null) input.setSelectionRange(selStart, selStart);
+    }
+  }
+}
+
+export function initRoadmap() {
+  grammarProgress = readGrammarProgress();
+  render();
+
+  document.addEventListener('app:view-changed', event => {
+    if (event.detail?.viewId === 'view-roadmap') render();
+  });
+
+  document.addEventListener('app:xp-changed', () => {
+    if (document.getElementById('view-roadmap')?.classList.contains('active')) {
+      render();
+    }
+  });
+}
+
+
+========================================================================
+FILE: js/romaji.js
+========================================================================
+/**
+ * Lightweight, zero-dependency Romaji -> Hiragana IME converter.
+ * Supports Hepburn & Kunrei variations, sokuon (double consonants),
+ * digraphs (sha/chi/tsu/kyo/ryo...), and syllabic n.
+ */
+
+const DIGRAPHS = {
+  kya: 'きゃ', kyu: 'きゅ', kyo: 'きょ',
+  gya: 'ぎゃ', gyu: 'ぎゅ', gyo: 'ぎょ',
+  sha: 'しゃ', shu: 'しゅ', sho: 'しょ', shi: 'し',
+  sya: 'しゃ', syu: 'しゅ', syo: 'しょ',
+  ja: 'じゃ', ju: 'じゅ', jo: 'じょ', ji: 'じ',
+  jya: 'じゃ', jyu: 'じゅ', jyo: 'じょ',
+  cha: 'ちゃ', chu: 'ちゅ', cho: 'ちょ', chi: 'ち',
+  tya: 'ちゃ', tyu: 'ちゅ', tyo: 'ちょ',
+  nya: 'にゃ', nyu: 'にゅ', nyo: 'にょ',
+  hya: 'ひゃ', hyu: 'ひゅ', hyo: 'ひょ',
+  bya: 'びゃ', byu: 'びゅ', byo: 'びょ',
+  pya: 'ぴゃ', pyu: 'ぴゅ', pyo: 'ぴょ',
+  mya: 'みゃ', myu: 'みゅ', myo: 'みょ',
+  rya: 'りゃ', ryu: 'りゅ', ryo: 'りょ',
+  tsu: 'つ', dzu: 'づ',
+  ka: 'か', ki: 'き', ku: 'く', ke: 'け', ko: 'こ',
+  ga: 'が', gi: 'ぎ', gu: 'ぐ', ge: 'げ', go: 'ご',
+  sa: 'さ', si: 'し', su: 'す', se: 'せ', so: 'そ',
+  za: 'ざ', zi: 'じ', zu: 'ず', ze: 'ぜ', zo: 'ぞ',
+  ta: 'た', ti: 'ち', tu: 'つ', te: 'て', to: 'と',
+  da: 'だ', di: 'ぢ', du: 'づ', de: 'で', do: 'ど',
+  na: 'な', ni: 'に', nu: 'ぬ', ne: 'ね', no: 'の',
+  ha: 'は', hi: 'ひ', hu: 'ふ', fu: 'ふ', he: 'へ', ho: 'ほ',
+  ba: 'ば', bi: 'び', bu: 'ぶ', be: 'べ', bo: 'ぼ',
+  pa: 'ぱ', pi: 'ぴ', pu: 'ぷ', pe: 'ぺ', po: 'ぽ',
+  ma: 'ま', mi: 'み', mu: 'む', me: 'め', mo: 'も',
+  ya: 'や', yu: 'ゆ', yo: 'よ',
+  ra: 'ら', ri: 'り', ru: 'る', re: 'れ', ro: 'ろ',
+  wa: 'わ', wi: 'ゐ', we: 'ゑ', wo: 'を',
+  a: 'あ', i: 'い', u: 'う', e: 'え', o: 'お',
+  '-': 'ー'
+};
+
+const VOWELS = new Set(['a', 'i', 'u', 'e', 'o', 'y']);
+const DOUBLE_CONSONANTS = new Set(['k', 'g', 's', 'z', 't', 'd', 'h', 'b', 'p', 'm', 'r', 'c', 'f', 'j', 'w']);
+
+/**
+ * Converts a romaji string to hiragana. When `finalize` is true, a trailing
+ * standalone `n` is converted to `ん`.
+ */
+export function toHiragana(input = '', { finalize = false } = {}) {
+  const src = String(input);
+  let out = '';
+  let i = 0;
+
+  while (i < src.length) {
+    const ch = src[i];
+    const lower = ch.toLowerCase();
+
+    // Pass through existing kana, spaces, punctuation
+    if (!/[a-z'\-]/i.test(ch)) {
+      out += ch;
+      i++;
+      continue;
+    }
+
+    // Explicit n' or nn -> ん
+    if (lower === 'n') {
+      const next = (src[i + 1] || '').toLowerCase();
+      if (next === 'n' || next === "'") {
+        out += 'ん';
+        i += 2;
+        continue;
+      }
+      if (next && !VOWELS.has(next)) {
+        out += 'ん';
+        i++;
+        continue;
+      }
+      if (!next && finalize) {
+        out += 'ん';
+        i++;
+        continue;
+      }
+    }
+
+    // Sokuon (double consonant -> っ, or tch -> っち)
+    const nextLower = (src[i + 1] || '').toLowerCase();
+    if (DOUBLE_CONSONANTS.has(lower) && (lower === nextLower || (lower === 't' && nextLower === 'c'))) {
+      out += 'っ';
+      i++;
+      continue;
+    }
+
+    // Match longest digraph (3 -> 2 -> 1)
+    let matched = false;
+    for (const len of [3, 2, 1]) {
+      const chunk = src.slice(i, i + len).toLowerCase();
+      if (Object.prototype.hasOwnProperty.call(DIGRAPHS, chunk)) {
+        out += DIGRAPHS[chunk];
+        i += len;
+        matched = true;
+        break;
+      }
+    }
+    if (!matched) {
+      out += ch;
+      i++;
+    }
+  }
+
+  return out;
+}
+
+/**
+ * Normalizes a hiragana/katakana/romaji answer for forgiving comparison.
+ */
+export function normalizeReading(input = '') {
+  return toHiragana(String(input).trim().toLowerCase(), { finalize: true })
+    .replace(/[\s・\-〜～.。、]/g, '')
+    .replace(/[\u30a1-\u30f6]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0x60));
+}
+
+/**
+ * Checks whether a user-typed English meaning matches any accepted meaning
+ * (exact match or minor 1-char typo tolerance for words >= 5 letters).
+ */
+export function isMeaningMatch(input = '', accepted = []) {
+  const clean = s => String(s || '').trim().toLowerCase().replace(/[^a-z0-9\s]/g, '').replace(/\s+/g, ' ');
+  const typed = clean(input);
+  if (!typed) return false;
+  for (const raw of accepted) {
+    const target = clean(raw);
+    if (!target) continue;
+    if (typed === target) return true;
+    if (target.length >= 5 && editDistance(typed, target) <= 1) return true;
+    if (target.length >= 8 && editDistance(typed, target) <= 2) return true;
+  }
+  return false;
+}
+
+function editDistance(a, b) {
+  if (Math.abs(a.length - b.length) > 2) return 99;
+  const dp = Array.from({ length: a.length + 1 }, (_, i) => i);
+  for (let j = 1; j <= b.length; j++) {
+    let prev = dp[0];
+    dp[0] = j;
+    for (let i = 1; i <= a.length; i++) {
+      const temp = dp[i];
+      dp[i] = Math.min(
+        dp[i] + 1,
+        dp[i - 1] + 1,
+        prev + (a[i - 1] === b[j - 1] ? 0 : 1)
+      );
+      prev = temp;
+    }
+  }
+  return dp[a.length];
+}
+
+
+========================================================================
+FILE: js/presets.js
+========================================================================
+/**
+ * Preloaded Starter Decks Module
+ * 
+ * Provides canonical, high-yield starter collections.
+ * Specifically: JLPT N5 Kanji Deck (104 characters) strictly designed
+ * for kanji recognition without spoiling readings on the front face.
+ */
+
+import { generateUUID } from "./utils.js";
+import { createDefaultFSRSStats } from "../fsrs.js";
+import * as db from "../db.js";
+import { loadCardsFromDB } from "./cards.js";
+import { showToast } from "./ui.js";
+import { setActiveDeckSelection } from "./dashboard.js";
+import { cardState } from "./state.js";
+
+/**
+ * Full Canonical JLPT N5 Kanji Dataset (104 characters)
+ * Front: strictly the Kanji character
+ * Sub: empty (keeps front face distraction-free)
+ * Back: Primary English meaning + Kun'yomi & On'yomi readings
+ * Description: Radical, stroke count, mnemonic story, and real compound words
+ */
+export const JLPT_N5_KANJI_DECK = [
+  // --- NUMBERS & COUNTERS ---
+  {
+    front: "一",
+    back: "One<br><strong>Kun:</strong> ひと, ひと・つ<br><strong>On:</strong> イチ, イツ",
+    description: "<strong>Radical:</strong> 一 (one) • 1 stroke<br><strong>Mnemonic:</strong> A single horizontal line representing the number one.<br><br><strong>Examples:</strong><br>• 一つ (ひとつ) — One thing<br>• 一人 (ひとり) — One person<br>• 一月 (いちがつ) — January"
+  },
+  {
+    front: "二",
+    back: "Two<br><strong>Kun:</strong> ふた, ふた・つ<br><strong>On:</strong> ニ, ジ",
+    description: "<strong>Radical:</strong> 二 (two) • 2 strokes<br><strong>Mnemonic:</strong> Two horizontal parallel lines representing the number two.<br><br><strong>Examples:</strong><br>• 二つ (ふたつ) — Two things<br>• 二人 (ふたり) — Two people<br>• 二月 (にがつ) — February"
+  },
+  {
+    front: "三",
+    back: "Three<br><strong>Kun:</strong> み, みっ・つ<br><strong>On:</strong> サン",
+    description: "<strong>Radical:</strong> 一 (one) • 3 strokes<br><strong>Mnemonic:</strong> Three horizontal lines stacked representing the number three.<br><br><strong>Examples:</strong><br>• 三つ (みっつ) — Three things<br>• 三人 (さんにん) — Three people<br>• 三日月 (みかづき) — Crescent moon"
+  },
+  {
+    front: "四",
+    back: "Four<br><strong>Kun:</strong> よ, よっ・つ, よん<br><strong>On:</strong> シ",
+    description: "<strong>Radical:</strong> 囗 (enclosure) • 5 strokes<br><strong>Mnemonic:</strong> Four curtains hanging inside a window frame.<br><br><strong>Examples:</strong><br>• 四つ (よっつ) — Four things<br>• 四人 (よにん) — Four people<br>• 四月 (しがつ) — April"
+  },
+  {
+    front: "五",
+    back: "Five<br><strong>Kun:</strong> いつ, いつ・つ<br><strong>On:</strong> ゴ",
+    description: "<strong>Radical:</strong> 二 (two) • 4 strokes<br><strong>Mnemonic:</strong> An hourglass shape or five tally points connected together.<br><br><strong>Examples:</strong><br>• 五つ (いつつ) — Five things<br>• 五人 (ごにん) — Five people<br>• 五月 (ごがつ) — May"
+  },
+  {
+    front: "六",
+    back: "Six<br><strong>Kun:</strong> む, むっ・つ, むい<br><strong>On:</strong> ロク",
+    description: "<strong>Radical:</strong> 八 (eight) • 4 strokes<br><strong>Mnemonic:</strong> A person with arms and legs out, celebrating the number six.<br><br><strong>Examples:</strong><br>• 六つ (むっつ) — Six things<br>• 六人 (ろくにん) — Six people<br>• 六日 (むいか) — 6th day of the month"
+  },
+  {
+    front: "七",
+    back: "Seven<br><strong>Kun:</strong> なな, なな・つ, なの<br><strong>On:</strong> シチ",
+    description: "<strong>Radical:</strong> 一 (one) • 2 strokes<br><strong>Mnemonic:</strong> An upside-down 7 cut with a horizontal stroke.<br><br><strong>Examples:</strong><br>• 七つ (ななつ) — Seven things<br>• 七人 (しちにん / ななにん) — Seven people<br>• 七日 (なのか) — 7th day of the month"
+  },
+  {
+    front: "八",
+    back: "Eight<br><strong>Kun:</strong> や, やっ・つ, よう<br><strong>On:</strong> ハチ",
+    description: "<strong>Radical:</strong> 八 (eight) • 2 strokes<br><strong>Mnemonic:</strong> Two lines opening outward, widening at the base.<br><br><strong>Examples:</strong><br>• 八つ (やっつ) — Eight things<br>• 八日 (ようか) — 8th day of the month<br>• 八百屋 (やおや) — Greengrocer"
+  },
+  {
+    front: "九",
+    back: "Nine<br><strong>Kun:</strong> ここの, ここの・つ<br><strong>On:</strong> キュウ, ク",
+    description: "<strong>Radical:</strong> 乙 (second) • 2 strokes<br><strong>Mnemonic:</strong> An athlete bending an arm for the 9th inning.<br><br><strong>Examples:</strong><br>• 九つ (ここのつ) — Nine things<br>• 九人 (きゅうにん) — Nine people<br>• 九月 (くがつ) — September"
+  },
+  {
+    front: "十",
+    back: "Ten<br><strong>Kun:</strong> とお, と<br><strong>On:</strong> ジュウ, ジッ",
+    description: "<strong>Radical:</strong> 十 (ten) • 2 strokes<br><strong>Mnemonic:</strong> A cross (+) tying two hands together (10 fingers).<br><br><strong>Examples:</strong><br>• 十 (とお) — Ten things<br>• 十人 (じゅうにん) — Ten people<br>• 十月 (じゅうがつ) — October"
+  },
+  {
+    front: "百",
+    back: "Hundred<br><strong>Kun:</strong> もも<br><strong>On:</strong> ヒャク, ビャク, ピャク",
+    description: "<strong>Radical:</strong> 白 (white) • 6 strokes<br><strong>Mnemonic:</strong> One (一) above white (白) = 100 years of age bringing white hair.<br><br><strong>Examples:</strong><br>• 百 (ひゃく) — 100<br>• 三百 (さんびゃく) — 300<br>• 百貨店 (ひゃっかてん) — Department store"
+  },
+  {
+    front: "千",
+    back: "Thousand<br><strong>Kun:</strong> ち<br><strong>On:</strong> セン, ゼン",
+    description: "<strong>Radical:</strong> 十 (ten) • 3 strokes<br><strong>Mnemonic:</strong> A person (亻) with a slash across ten (十) making 1,000.<br><br><strong>Examples:</strong><br>• 千 (せん) — 1,000<br>• 三千 (さんぜん) — 3,000<br>• 千葉 (ちば) — Chiba"
+  },
+  {
+    front: "万",
+    back: "Ten Thousand<br><strong>Kun:</strong> よろず<br><strong>On:</strong> マン, バン",
+    description: "<strong>Radical:</strong> 一 (one) • 3 strokes<br><strong>Mnemonic:</strong> One (一) blade with a wide sweeping reach of 10,000.<br><br><strong>Examples:</strong><br>• 一万 (いちまん) — 10,000<br>• 万国 (ばんこく) — All nations<br>• 万歳 (ばんざい) — Hurrah (10,000 years of life)"
+  },
+  {
+    front: "円",
+    back: "Yen, Circle, Round<br><strong>Kun:</strong> まる・い<br><strong>On:</strong> エン",
+    description: "<strong>Radical:</strong> 冂 (border) • 4 strokes<br><strong>Mnemonic:</strong> A coin sitting inside an open wallet or cash register.<br><br><strong>Examples:</strong><br>• 百円 (ひゃくえん) — 100 yen<br>• 円い (まるい) — Round<br>• 円高 (えんだか) — Strong yen"
+  },
+  {
+    front: "年",
+    back: "Year, Age<br><strong>Kun:</strong> とし<br><strong>On:</strong> ネン",
+    description: "<strong>Radical:</strong> 干 (dry) • 6 strokes<br><strong>Mnemonic:</strong> A farmer carrying the annual grain harvest on his back.<br><br><strong>Examples:</strong><br>• 今年 (ことし) — This year<br>• 去年 (きょねん) — Last year<br>• 来年 (らいねん) — Next year"
+  },
+  {
+    front: "何",
+    back: "What, Which<br><strong>Kun:</strong> なに, なん<br><strong>On:</strong> カ",
+    description: "<strong>Radical:</strong> 亻 (person) • 7 strokes<br><strong>Mnemonic:</strong> A person (亻) carrying something unusual asking: 'What is that?'<br><br><strong>Examples:</strong><br>• 何 (なに / なん) — What<br>• 何時 (なんじ) — What time<br>• 何人 (なんにん) — How many people"
+  },
+
+  // --- TIME & CALENDAR ---
+  {
+    front: "日",
+    back: "Day, Sun, Japan<br><strong>Kun:</strong> ひ, -び, -か<br><strong>On:</strong> ニチ, ジツ",
+    description: "<strong>Radical:</strong> 日 (sun) • 4 strokes<br><strong>Mnemonic:</strong> The sun with its radiant core in the center.<br><br><strong>Examples:</strong><br>• 日本 (にほん) — Japan<br>• 日曜日 (にちようび) — Sunday<br>• 今日 (きょう) — Today"
+  },
+  {
+    front: "月",
+    back: "Month, Moon<br><strong>Kun:</strong> つき<br><strong>On:</strong> ゲツ, ガツ",
+    description: "<strong>Radical:</strong> 月 (moon) • 4 strokes<br><strong>Mnemonic:</strong> A crescent moon veiled by two passing night clouds.<br><br><strong>Examples:</strong><br>• 月曜日 (げつようび) — Monday<br>• 今月 (こんげつ) — This month<br>• 一月 (いちがつ) — January"
+  },
+  {
+    front: "火",
+    back: "Fire<br><strong>Kun:</strong> ひ, -び, ほ-<br><strong>On:</strong> カ",
+    description: "<strong>Radical:</strong> 火 (fire) • 4 strokes<br><strong>Mnemonic:</strong> Sparks and flames leaping upwards into the sky.<br><br><strong>Examples:</strong><br>• 火曜日 (かようび) — Tuesday<br>• 火事 (かじ) — A fire<br>• 花火 (はなび) — Fireworks"
+  },
+  {
+    front: "水",
+    back: "Water<br><strong>Kun:</strong> みず<br><strong>On:</strong> スイ",
+    description: "<strong>Radical:</strong> 水 (water) • 4 strokes<br><strong>Mnemonic:</strong> A central cascading waterfall with water splashing to both sides.<br><br><strong>Examples:</strong><br>• 水 (みず) — Water<br>• 水曜日 (すいようび) — Wednesday<br>• 水泳 (すいえい) — Swimming"
+  },
+  {
+    front: "木",
+    back: "Tree, Wood<br><strong>Kun:</strong> き, こ-<br><strong>On:</strong> モク, ボク",
+    description: "<strong>Radical:</strong> 木 (tree) • 4 strokes<br><strong>Mnemonic:</strong> A tree with branches reaching up and roots branching down.<br><br><strong>Examples:</strong><br>• 木 (き) — Tree<br>• 木曜日 (もくようび) — Thursday<br>• 木造 (もくぞう) — Wooden"
+  },
+  {
+    front: "金",
+    back: "Gold, Money, Metal<br><strong>Kun:</strong> かね, かな-<br><strong>On:</strong> キン, コン",
+    description: "<strong>Radical:</strong> 金 (metal) • 8 strokes<br><strong>Mnemonic:</strong> Gold nuggets resting underground beneath a shelter roof.<br><br><strong>Examples:</strong><br>• お金 (おかね) — Money<br>• 金曜日 (きんようび) — Friday<br>• 料金 (りょうきん) — Fee / Charge"
+  },
+  {
+    front: "土",
+    back: "Earth, Soil, Ground<br><strong>Kun:</strong> つち<br><strong>On:</strong> ド, ト",
+    description: "<strong>Radical:</strong> 土 (earth) • 3 strokes<br><strong>Mnemonic:</strong> A sprout growing upwards out of the flat ground.<br><br><strong>Examples:</strong><br>• 土 (つち) — Soil / Earth<br>• 土曜日 (どようび) — Saturday<br>• 土地 (とち) — Land / Plot"
+  },
+  {
+    front: "今",
+    back: "Now, Present<br><strong>Kun:</strong> いま<br><strong>On:</strong> コン, キン",
+    description: "<strong>Radical:</strong> 人 (person) • 4 strokes<br><strong>Mnemonic:</strong> A roof gathering the fleeting moment of the present time.<br><br><strong>Examples:</strong><br>• 今 (いま) — Now<br>• 今日 (きょう) — Today<br>• 今週 (こんしゅう) — This week"
+  },
+  {
+    front: "時",
+    back: "Time, Hour<br><strong>Kun:</strong> とき, -どき<br><strong>On:</strong> ジ",
+    description: "<strong>Radical:</strong> 日 (sun) • 10 strokes<br><strong>Mnemonic:</strong> Tracking the sun (日) at the temple (寺) to tell the hour.<br><br><strong>Examples:</strong><br>• 時間 (じかん) — Time / Hours<br>• 一時 (いちじ) — 1 o'clock<br>• 時々 (ときどき) — Sometimes"
+  },
+  {
+    front: "分",
+    back: "Minute, Part, Understand<br><strong>Kun:</strong> わ・かる, わ・ける<br><strong>On:</strong> ブン, フン, ブ",
+    description: "<strong>Radical:</strong> 刀 (knife) • 4 strokes<br><strong>Mnemonic:</strong> A knife (刀) dividing (八) an hour into minutes.<br><br><strong>Examples:</strong><br>• 五分 (ごふん) — 5 minutes<br>• 分かる (わかる) — To understand<br>• 自分 (じぶん) — Oneself"
+  },
+  {
+    front: "半",
+    back: "Half, Middle<br><strong>Kun:</strong> なか・ば<br><strong>On:</strong> ハン",
+    description: "<strong>Radical:</strong> 十 (ten) • 5 strokes<br><strong>Mnemonic:</strong> Cutting an object straight down the middle into two halves.<br><br><strong>Examples:</strong><br>• 半分 (はんぶん) — Half<br>• 二時半 (にじはん) — 2:30<br>• 半年 (はんとし) — Half a year"
+  },
+  {
+    front: "毎",
+    back: "Every<br><strong>Kun:</strong> ごと<br><strong>On:</strong> マイ",
+    description: "<strong>Radical:</strong> 毋 (mother) • 6 strokes<br><strong>Mnemonic:</strong> A devoted mother (母) attending to her child every single day.<br><br><strong>Examples:</strong><br>• 毎日 (まいにち) — Every day<br>• 毎週 (まいしゅう) — Every week<br>• 毎年 (まいとし) — Every year"
+  },
+
+  // --- TIME RELATIONS & SEQUENCE ---
+  {
+    front: "午",
+    back: "Noon, Sign of the Horse<br><strong>Kun:</strong> うま<br><strong>On:</strong> ゴ",
+    description: "<strong>Radical:</strong> 十 (ten) • 4 strokes<br><strong>Mnemonic:</strong> A sundial marker pointing straight up at noon.<br><br><strong>Examples:</strong><br>• 午前 (ごぜん) — Morning / A.M.<br>• 午後 (ごご) — Afternoon / P.M.<br>• 正午 (しょうご) — High noon"
+  },
+  {
+    front: "前",
+    back: "Before, Front, In Advance<br><strong>Kun:</strong> まえ<br><strong>On:</strong> ゼン",
+    description: "<strong>Radical:</strong> 刀 (knife) • 9 strokes<br><strong>Mnemonic:</strong> Stepping forward with legs ahead, trimming the path with a blade.<br><br><strong>Examples:</strong><br>• 前 (まえ) — Front / Before<br>• 午前 (ごぜん) — A.M.<br>• 名前 (なまえ) — Name"
+  },
+  {
+    front: "後",
+    back: "After, Behind, Later<br><strong>Kun:</strong> のち, うし・ろ, あと<br><strong>On:</strong> ゴ, コウ",
+    description: "<strong>Radical:</strong> 彳 (step) • 9 strokes<br><strong>Mnemonic:</strong> Walking slowly (彳) while silk threads (幺) drag behind.<br><br><strong>Examples:</strong><br>• 後ろ (うしろ) — Behind / Back<br>• 午後 (ごご) — P.M.<br>• 後で (あとで) — Later"
+  },
+  {
+    front: "週",
+    back: "Week<br><strong>Kun:</strong> (none)<br><strong>On:</strong> シュウ",
+    description: "<strong>Radical:</strong> 辶 (road) • 11 strokes<br><strong>Mnemonic:</strong> Travelling (辶) around a complete lap (周) of 7 days.<br><br><strong>Examples:</strong><br>• 今週 (こんしゅう) — This week<br>• 来週 (らいしゅう) — Next week<br>• 週末 (しゅうまつ) — Weekend"
+  },
+  {
+    front: "間",
+    back: "Interval, Between, Space<br><strong>Kun:</strong> あいだ, ま<br><strong>On:</strong> カン, ケン",
+    description: "<strong>Radical:</strong> 門 (gate) • 12 strokes<br><strong>Mnemonic:</strong> Sunlight (日) glowing through the gap between closed gates (門).<br><br><strong>Examples:</strong><br>• 間 (あいだ) — Between / Interval<br>• 時間 (じかん) — Time<br>• 一週間 (いっしゅうかん) — One week"
+  },
+  {
+    front: "先",
+    back: "Previous, Ahead, Future<br><strong>Kun:</strong> さき<br><strong>On:</strong> セン",
+    description: "<strong>Radical:</strong> 儿 (legs) • 6 strokes<br><strong>Mnemonic:</strong> Someone running ahead on quick legs (儿) into the lead.<br><br><strong>Examples:</strong><br>• 先生 (せんせい) — Teacher<br>• 先週 (せんしゅう) — Last week<br>• 先 (さき) — Ahead / Tip"
+  },
+
+  // --- PEOPLE & FAMILY ---
+  {
+    front: "人",
+    back: "Person, Human<br><strong>Kun:</strong> ひと<br><strong>On:</strong> ジン, ニン",
+    description: "<strong>Radical:</strong> 人 (person) • 2 strokes<br><strong>Mnemonic:</strong> A human standing firmly on two supporting legs.<br><br><strong>Examples:</strong><br>• 人 (ひと) — Person<br>• 日本人 (にほんじん) — Japanese person<br>• 三人 (さんにん) — Three people"
+  },
+  {
+    front: "男",
+    back: "Man, Male<br><strong>Kun:</strong> おとこ<br><strong>On:</strong> ダン, ナン",
+    description: "<strong>Radical:</strong> 田 (rice field) • 7 strokes<br><strong>Mnemonic:</strong> Physical power (力) exerted in the rice fields (田).<br><br><strong>Examples:</strong><br>• 男 (おとこ) — Man<br>• 男の子 (おとこのこ) — Boy<br>• 男性 (だんせい) — Male / Man"
+  },
+  {
+    front: "女",
+    back: "Woman, Female<br><strong>Kun:</strong> おんな, め<br><strong>On:</strong> ジョ, ニョ",
+    description: "<strong>Radical:</strong> 女 (woman) • 3 strokes<br><strong>Mnemonic:</strong> A woman seated gracefully with arms crossed gently.<br><br><strong>Examples:</strong><br>• 女 (おんな) — Woman<br>• 女の子 (おんなのこ) — Girl<br>• 女性 (じょせい) — Female / Woman"
+  },
+  {
+    front: "子",
+    back: "Child<br><strong>Kun:</strong> こ<br><strong>On:</strong> シ, ス",
+    description: "<strong>Radical:</strong> 子 (child) • 3 strokes<br><strong>Mnemonic:</strong> A baby in swaddling clothes waving its arms.<br><br><strong>Examples:</strong><br>• 子供 (こども) — Child<br>• 男の子 (おとこのこ) — Boy<br>• 女の子 (おんなのこ) — Girl"
+  },
+  {
+    front: "父",
+    back: "Father<br><strong>Kun:</strong> ちち, とう<br><strong>On:</strong> フ",
+    description: "<strong>Radical:</strong> 父 (father) • 4 strokes<br><strong>Mnemonic:</strong> The head of the family holding two crossed rods of guidance.<br><br><strong>Examples:</strong><br>• 父 (ちち) — (My) father<br>• お父さん (おとうさん) — Father<br>• 父親 (ちちおや) — Father"
+  },
+  {
+    front: "母",
+    back: "Mother<br><strong>Kun:</strong> はは, かあ<br><strong>On:</strong> ボ",
+    description: "<strong>Radical:</strong> 毋 (mother) • 5 strokes<br><strong>Mnemonic:</strong> A mother embracing her child, with two dots of nourishment.<br><br><strong>Examples:</strong><br>• 母 (はは) — (My) mother<br>• お母さん (おかあさん) — Mother<br>• 母親 (ははおや) — Mother"
+  },
+  {
+    front: "友",
+    back: "Friend<br><strong>Kun:</strong> とも<br><strong>On:</strong> ユウ",
+    description: "<strong>Radical:</strong> 又 (again/hand) • 4 strokes<br><strong>Mnemonic:</strong> Two right hands joining together in fellowship.<br><br><strong>Examples:</strong><br>• 友達 (ともだち) — Friend<br>• 友人 (ゆうじん) — Friend<br>• 親友 (しんゆう) — Best friend"
+  },
+  {
+    front: "生",
+    back: "Life, Birth, Student<br><strong>Kun:</strong> う・まれる, い・きる, なま<br><strong>On:</strong> セイ, ショウ",
+    description: "<strong>Radical:</strong> 生 (life) • 5 strokes<br><strong>Mnemonic:</strong> A vibrant plant sprout bursting upwards into life.<br><br><strong>Examples:</strong><br>• 先生 (せんせい) — Teacher<br>• 学生 (がくせい) — Student<br>• 生まれる (うまれる) — To be born"
+  },
+
+  // --- BODY PARTS ---
+  {
+    front: "目",
+    back: "Eye<br><strong>Kun:</strong> め<br><strong>On:</strong> モク, ボク",
+    description: "<strong>Radical:</strong> 目 (eye) • 5 strokes<br><strong>Mnemonic:</strong> An eye rotated vertically with pupil lines inside.<br><br><strong>Examples:</strong><br>• 目 (め) — Eye<br>• 一日目 (いちにちめ) — First day<br>• 目的 (もくてき) — Purpose / Goal"
+  },
+  {
+    front: "耳",
+    back: "Ear<br><strong>Kun:</strong> みみ<br><strong>On:</strong> ジ",
+    description: "<strong>Radical:</strong> 耳 (ear) • 6 strokes<br><strong>Mnemonic:</strong> The outer curves and ear canal capturing sound.<br><br><strong>Examples:</strong><br>• 耳 (みみ) — Ear<br>• 初耳 (はつみみ) — First time hearing something"
+  },
+  {
+    front: "口",
+    back: "Mouth, Opening<br><strong>Kun:</strong> くち, ぐち<br><strong>On:</strong> コウ, ク",
+    description: "<strong>Radical:</strong> 口 (mouth) • 3 strokes<br><strong>Mnemonic:</strong> An open square mouth.<br><br><strong>Examples:</strong><br>• 口 (くち) — Mouth<br>• 入口 (いりぐち) — Entrance<br>• 出口 (でぐち) — Exit"
+  },
+  {
+    front: "手",
+    back: "Hand<br><strong>Kun:</strong> て<br><strong>On:</strong> シュ",
+    description: "<strong>Radical:</strong> 手 (hand) • 4 strokes<br><strong>Mnemonic:</strong> An open hand showing four fingers and the palm.<br><br><strong>Examples:</strong><br>• 手 (て) — Hand<br>• 上手 (じょうず) — Skillful<br>• 下手 (へた) — Unskillful"
+  },
+  {
+    front: "足",
+    back: "Foot, Leg, Sufficient<br><strong>Kun:</strong> あし, た・りる<br><strong>On:</strong> ソク",
+    description: "<strong>Radical:</strong> 足 (foot) • 7 strokes<br><strong>Mnemonic:</strong> Knee (口) over a calf and grounded foot (止).<br><br><strong>Examples:</strong><br>• 足 (あし) — Foot / Leg<br>• 足りる (たりる) — To be sufficient<br>• 一足 (いっそく) — One pair of shoes"
+  },
+
+  // --- DIRECTIONS & POSITIONS ---
+  {
+    front: "上",
+    back: "Up, Above, Upper<br><strong>Kun:</strong> うえ, あ・がる, のぼ・る<br><strong>On:</strong> ジョウ",
+    description: "<strong>Radical:</strong> 一 (one) • 3 strokes<br><strong>Mnemonic:</strong> A vertical stem pointing upwards above the baseline.<br><br><strong>Examples:</strong><br>• 上 (うえ) — Above / Up<br>• 上手 (じょうず) — Good at<br>• 上がる (あがる) — To go up"
+  },
+  {
+    front: "下",
+    back: "Down, Below, Under<br><strong>Kun:</strong> した, さ・がる, くだ・る<br><strong>On:</strong> カ, ゲ",
+    description: "<strong>Radical:</strong> 一 (one) • 3 strokes<br><strong>Mnemonic:</strong> A vertical stem pointing downwards below the baseline.<br><br><strong>Examples:</strong><br>• 下 (した) — Below / Under<br>• 下手 (へた) — Poor at<br>• 下がる (さがる) — To go down"
+  },
+  {
+    front: "左",
+    back: "Left<br><strong>Kun:</strong> ひだり<br><strong>On:</strong> サ",
+    description: "<strong>Radical:</strong> 工 (work) • 5 strokes<br><strong>Mnemonic:</strong> The left hand holding a measuring tool (工).<br><br><strong>Examples:</strong><br>• 左 (ひだり) — Left<br>• 左手 (ひだりて) — Left hand<br>• 左側 (ひだりがわ) — Left side"
+  },
+  {
+    front: "右",
+    back: "Right<br><strong>Kun:</strong> みぎ<br><strong>On:</strong> ウ, ユウ",
+    description: "<strong>Radical:</strong> 口 (mouth) • 5 strokes<br><strong>Mnemonic:</strong> The right hand bringing food up to the mouth (口).<br><br><strong>Examples:</strong><br>• 右 (みぎ) — Right<br>• 右手 (みぎて) — Right hand<br>• 左右 (さゆう) — Left and right"
+  },
+  {
+    front: "中",
+    back: "Inside, Middle, Center<br><strong>Kun:</strong> なか<br><strong>On:</strong> チュウ",
+    description: "<strong>Radical:</strong> 丨 (line) • 4 strokes<br><strong>Mnemonic:</strong> An arrow piercing right through the bullseye center of a target.<br><br><strong>Examples:</strong><br>• 中 (なか) — Inside / Middle<br>• 一日中 (いちにちじゅう) — All day long<br>• 中国 (ちゅうごく) — China"
+  },
+  {
+    front: "北",
+    back: "North<br><strong>Kun:</strong> きた<br><strong>On:</strong> ホク",
+    description: "<strong>Radical:</strong> 匕 (spoon) • 5 strokes<br><strong>Mnemonic:</strong> Two people huddled back-to-back freezing in the icy north wind.<br><br><strong>Examples:</strong><br>• 北 (きた) — North<br>• 北口 (きたぐち) — North exit<br>• 北海道 (ほっかいどう) — Hokkaido"
+  },
+  {
+    front: "南",
+    back: "South<br><strong>Kun:</strong> みなみ<br><strong>On:</strong> ナン",
+    description: "<strong>Radical:</strong> 十 (ten) • 9 strokes<br><strong>Mnemonic:</strong> Lush greenery thriving in the warm southern warmth.<br><br><strong>Examples:</strong><br>• 南 (みなみ) — South<br>• 南口 (みなみぐち) — South exit<br>• 南極 (なんきょく) — South Pole"
+  },
+  {
+    front: "東",
+    back: "East<br><strong>Kun:</strong> ひがし<br><strong>On:</strong> トウ",
+    description: "<strong>Radical:</strong> 木 (tree) • 8 strokes<br><strong>Mnemonic:</strong> The morning sun (日) rising behind the branches of a tree (木).<br><br><strong>Examples:</strong><br>• 東 (ひがし) — East<br>• 東京 (とうきょう) — Tokyo<br>• 東口 (ひがしぐち) — East exit"
+  },
+  {
+    front: "西",
+    back: "West<br><strong>Kun:</strong> にし<br><strong>On:</strong> セイ, サイ",
+    description: "<strong>Radical:</strong> 襾 (cover) • 6 strokes<br><strong>Mnemonic:</strong> A bird resting in its nest at sunset in the west.<br><br><strong>Examples:</strong><br>• 西 (にし) — West<br>• 西口 (にしぐち) — West exit<br>• 東西 (とうざい) — East and west"
+  },
+  {
+    front: "外",
+    back: "Outside, Foreign<br><strong>Kun:</strong> そと, ほか, はず・す<br><strong>On:</strong> ガイ, ゲ",
+    description: "<strong>Radical:</strong> 夕 (evening) • 5 strokes<br><strong>Mnemonic:</strong> Casting divining sticks (卜) outside in the evening (夕).<br><br><strong>Examples:</strong><br>• 外 (そと) — Outside<br>• 外国 (がいこく) — Foreign country<br>• 外国人 (がいこくじん) — Foreigner"
+  },
+
+  // --- NATURE & ENVIRONMENT ---
+  {
+    front: "山",
+    back: "Mountain<br><strong>Kun:</strong> やま<br><strong>On:</strong> サン, ザン",
+    description: "<strong>Radical:</strong> 山 (mountain) • 3 strokes<br><strong>Mnemonic:</strong> Three peaks of a mountain range towering upwards.<br><br><strong>Examples:</strong><br>• 山 (やま) — Mountain<br>• 富士山 (ふじさん) — Mt. Fuji<br>• 火山 (かざん) — Volcano"
+  },
+  {
+    front: "川",
+    back: "River, Stream<br><strong>Kun:</strong> かわ, がわ<br><strong>On:</strong> セン",
+    description: "<strong>Radical:</strong> 川 (river) • 3 strokes<br><strong>Mnemonic:</strong> Three winding currents of water running between riverbanks.<br><br><strong>Examples:</strong><br>• 川 (かわ) — River<br>• 小川 (おがわ) — Brook / Stream<br>• 川岸 (かわぎし) — Riverbank"
+  },
+  {
+    front: "天",
+    back: "Heaven, Sky<br><strong>Kun:</strong> あまつ<br><strong>On:</strong> テン",
+    description: "<strong>Radical:</strong> 大 (big) • 4 strokes<br><strong>Mnemonic:</strong> A person (大) stretching under the high dome of heaven.<br><br><strong>Examples:</strong><br>• 天気 (てんき) — Weather<br>• 天才 (てんさい) — Genius<br>• 天国 (てんごく) — Heaven"
+  },
+  {
+    front: "気",
+    back: "Spirit, Energy, Mind, Air<br><strong>Kun:</strong> (none)<br><strong>On:</strong> キ, ケ",
+    description: "<strong>Radical:</strong> 气 (steam) • 6 strokes<br><strong>Mnemonic:</strong> Steam and vapor rising up, representing vital life energy (Ki).<br><br><strong>Examples:</strong><br>• 元気 (げんき) — Healthy / Energetic<br>• 電気 (でんき) — Electricity<br>• 天気 (てんき) — Weather"
+  },
+  {
+    front: "雨",
+    back: "Rain<br><strong>Kun:</strong> あめ, あま-<br><strong>On:</strong> ウ",
+    description: "<strong>Radical:</strong> 雨 (rain) • 8 strokes<br><strong>Mnemonic:</strong> Rain droplets pouring from clouds down past a windowpane.<br><br><strong>Examples:</strong><br>• 雨 (あめ) — Rain<br>• 大雨 (おおあめ) — Heavy rain<br>• 雨天 (うてん) — Rainy weather"
+  },
+  {
+    front: "空",
+    back: "Sky, Empty<br><strong>Kun:</strong> そら, あ・く, から<br><strong>On:</strong> クウ",
+    description: "<strong>Radical:</strong> 穴 (cave) • 8 strokes<br><strong>Mnemonic:</strong> Looking out from a dark cave (穴) into the expansive open sky.<br><br><strong>Examples:</strong><br>• 空 (そら) — Sky<br>• 空気 (くうき) — Air / Atmosphere<br>• 空港 (くうこう) — Airport"
+  },
+  {
+    front: "花",
+    back: "Flower<br><strong>Kun:</strong> はな<br><strong>On:</strong> カ",
+    description: "<strong>Radical:</strong> 艹 (grass) • 7 strokes<br><strong>Mnemonic:</strong> Plants (艹) transforming (化) into colorful blossoms.<br><br><strong>Examples:</strong><br>• 花 (はな) — Flower<br>• 花火 (はなび) — Fireworks<br>• 花見 (はなみ) — Cherry blossom viewing"
+  },
+  {
+    front: "白",
+    back: "White<br><strong>Kun:</strong> しろ, しろ・い<br><strong>On:</strong> ハク, ビャク",
+    description: "<strong>Radical:</strong> 白 (white) • 5 strokes<br><strong>Mnemonic:</strong> A clear ray of bright white sunlight.<br><br><strong>Examples:</strong><br>• 白い (しろい) — White<br>• 面白い (おもしろい) — Interesting / Fun<br>• 白鳥 (はくちょう) — Swan"
+  },
+  {
+    front: "魚",
+    back: "Fish<br><strong>Kun:</strong> さかな, うお<br><strong>On:</strong> ギョ",
+    description: "<strong>Radical:</strong> 魚 (fish) • 11 strokes<br><strong>Mnemonic:</strong> A fish head (ク), scaled body (田), and tail fins (灬).<br><br><strong>Examples:</strong><br>• 魚 (さかな) — Fish<br>• 金魚 (きんぎょ) — Goldfish<br>• 魚屋 (さかなや) — Fishmonger"
+  },
+
+  // --- ACTIONS & VERBS ---
+  {
+    front: "行",
+    back: "Go, Act, Conduct<br><strong>Kun:</strong> い・く, ゆ・く, おこな・う<br><strong>On:</strong> コウ, ギョウ",
+    description: "<strong>Radical:</strong> 行 (go) • 6 strokes<br><strong>Mnemonic:</strong> A bustling four-way intersection where pedestrians go.<br><br><strong>Examples:</strong><br>• 行く (いく) — To go<br>• 旅行 (りょこう) — Travel<br>• 銀行 (ぎんこう) — Bank"
+  },
+  {
+    front: "来",
+    back: "Come, Next<br><strong>Kun:</strong> く・る, きた・る<br><strong>On:</strong> ライ",
+    description: "<strong>Radical:</strong> 木 (tree) • 7 strokes<br><strong>Mnemonic:</strong> Ripe grain ears arriving on the stalk for harvest.<br><br><strong>Examples:</strong><br>• 来る (くる) — To come<br>• 来年 (らいねん) — Next year<br>• 来週 (らいしゅう) — Next week"
+  },
+  {
+    front: "出",
+    back: "Exit, Leave, Take Out<br><strong>Kun:</strong> で・る, だ・す<br><strong>On:</strong> シュツ, スイ",
+    description: "<strong>Radical:</strong> 凵 (box) • 5 strokes<br><strong>Mnemonic:</strong> Two plant shoots bursting up and exiting from the ground.<br><br><strong>Examples:</strong><br>• 出る (でる) — To leave / To exit<br>• 出口 (でぐち) — Exit<br>• 出す (だす) — To take out / Mail"
+  },
+  {
+    front: "入",
+    back: "Enter, Insert<br><strong>Kun:</strong> はい・る, い・れる<br><strong>On:</strong> ニュウ",
+    description: "<strong>Radical:</strong> 入 (enter) • 2 strokes<br><strong>Mnemonic:</strong> An arrow pointing inward through an entranceway.<br><br><strong>Examples:</strong><br>• 入る (はいる) — To enter<br>• 入口 (いりぐち) — Entrance<br>• 入れる (いれる) — To put in"
+  },
+  {
+    front: "食",
+    back: "Eat, Food<br><strong>Kun:</strong> た・べる, く・う<br><strong>On:</strong> ショク",
+    description: "<strong>Radical:</strong> 食 (food) • 9 strokes<br><strong>Mnemonic:</strong> Gathering under a roof (亼) to eat good (良) food.<br><br><strong>Examples:</strong><br>• 食べる (たべる) — To eat<br>• 食事 (しょくじ) — Meal<br>• 食べ物 (たべもの) — Food"
+  },
+  {
+    front: "飲",
+    back: "Drink<br><strong>Kun:</strong> の・む<br><strong>On:</strong> イン",
+    description: "<strong>Radical:</strong> 食 (food) • 12 strokes<br><strong>Mnemonic:</strong> Opening your mouth wide (欠) to drink liquid nourishment (飠).<br><br><strong>Examples:</strong><br>• 飲む (のむ) — To drink<br>• 飲み物 (のみもの) — Beverage<br>• 飲食店 (いんしょくてん) — Restaurant"
+  },
+  {
+    front: "見",
+    back: "See, Look, Show<br><strong>Kun:</strong> み・る, み・える, み・せる<br><strong>On:</strong> ケン",
+    description: "<strong>Radical:</strong> 見 (see) • 7 strokes<br><strong>Mnemonic:</strong> A giant observant eye (目) walking forward on two legs (儿).<br><br><strong>Examples:</strong><br>• 見る (みる) — To see / watch<br>• 見せる (みせる) — To show<br>• 意見 (いけん) — Opinion"
+  },
+  {
+    front: "聞",
+    back: "Hear, Listen, Ask<br><strong>Kun:</strong> き・く, き・こえる<br><strong>On:</strong> ブン, モン",
+    description: "<strong>Radical:</strong> 耳 (ear) • 14 strokes<br><strong>Mnemonic:</strong> Pressing your ear (耳) against the wooden door gates (門) to listen.<br><br><strong>Examples:</strong><br>• 聞く (きく) — To hear / listen / ask<br>• 聞こえる (きこえる) — To be audible<br>• 新聞 (しんぶん) — Newspaper"
+  },
+  {
+    front: "読",
+    back: "Read<br><strong>Kun:</strong> よ・む<br><strong>On:</strong> ドク, トク",
+    description: "<strong>Radical:</strong> 言 (word) • 14 strokes<br><strong>Mnemonic:</strong> Reciting spoken words (言) from a book bought at market (売).<br><br><strong>Examples:</strong><br>• 読む (よむ) — To read<br>• 読書 (どくしょ) — Reading books"
+  },
+  {
+    front: "書",
+    back: "Write, Book<br><strong>Kun:</strong> か・く<br><strong>On:</strong> ショ",
+    description: "<strong>Radical:</strong> 曰 (say) • 10 strokes<br><strong>Mnemonic:</strong> A hand wielding a calligraphy pen (聿) writing on parchment (日).<br><br><strong>Examples:</strong><br>• 書く (かく) — To write<br>• 辞書 (じしょ) — Dictionary<br>• 図書館 (としょかん) — Library"
+  },
+  {
+    front: "話",
+    back: "Speak, Talk, Story<br><strong>Kun:</strong> はな・す, はなし<br><strong>On:</strong> ワ",
+    description: "<strong>Radical:</strong> 言 (word) • 13 strokes<br><strong>Mnemonic:</strong> Shaping words (言) with the movement of your tongue (舌).<br><br><strong>Examples:</strong><br>• 話す (はなす) — To speak / talk<br>• 話 (はなし) — Story / Conversation<br>• 電話 (でんわ) — Telephone"
+  },
+  {
+    front: "買",
+    back: "Buy<br><strong>Kun:</strong> か・う<br><strong>On:</strong> バイ",
+    description: "<strong>Radical:</strong> 貝 (shell/money) • 12 strokes<br><strong>Mnemonic:</strong> Bringing money shells (貝) to exchange for goods.<br><br><strong>Examples:</strong><br>• 買う (かう) — To buy<br>• 買い物 (かいもの) — Shopping<br>• 売買 (ばいばい) — Buying and selling"
+  },
+  {
+    front: "会",
+    back: "Meet, Association<br><strong>Kun:</strong> あ・う<br><strong>On:</strong> カイ, エ",
+    description: "<strong>Radical:</strong> 人 (person) • 6 strokes<br><strong>Mnemonic:</strong> People congregating under a common roof to converse.<br><br><strong>Examples:</strong><br>• 会う (あう) — To meet<br>• 会社 (かいしゃ) — Company<br>• 会話 (かいわ) — Conversation"
+  },
+  {
+    front: "休",
+    back: "Rest, Day Off<br><strong>Kun:</strong> やす・む, やす・まる<br><strong>On:</strong> キュウ",
+    description: "<strong>Radical:</strong> 亻 (person) • 6 strokes<br><strong>Mnemonic:</strong> A person (亻) relaxing comfortably against a tree (木).<br><br><strong>Examples:</strong><br>• 休む (やすむ) — To rest<br>• 休み (やすみ) — Break / Holiday<br>• 休日 (きゅうじつ) — Day off"
+  },
+  {
+    front: "言",
+    back: "Say, Word<br><strong>Kun:</strong> い・う, こと<br><strong>On:</strong> ゲン, ゴン",
+    description: "<strong>Radical:</strong> 言 (word) • 7 strokes<br><strong>Mnemonic:</strong> Vowels and speech waves flowing outward from an open mouth (口).<br><br><strong>Examples:</strong><br>• 言う (いう) — To say<br>• 言葉 (ことば) — Word / Language<br>• 方言 (ほうげん) — Dialect"
+  },
+  {
+    front: "立",
+    back: "Stand, Establish<br><strong>Kun:</strong> た・つ, た・てる<br><strong>On:</strong> リツ",
+    description: "<strong>Radical:</strong> 立 (stand) • 5 strokes<br><strong>Mnemonic:</strong> A person standing tall and upright on the earth.<br><br><strong>Examples:</strong><br>• 立つ (たつ) — To stand<br>• 国立 (こくりつ) — National<br>• 立派 (りっぱ) — Splendid / Fine"
+  },
+
+  // --- SOCIETY, PLACES & OBJECTS ---
+  {
+    front: "本",
+    back: "Book, Origin, Main<br><strong>Kun:</strong> もと<br><strong>On:</strong> ホン",
+    description: "<strong>Radical:</strong> 木 (tree) • 5 strokes<br><strong>Mnemonic:</strong> A line marking the roots/origin of a tree, source of book paper.<br><br><strong>Examples:</strong><br>• 本 (ほん) — Book<br>• 日本 (にほん) — Japan<br>• 本当 (ほんとう) — Really / Truth"
+  },
+  {
+    front: "学",
+    back: "Study, Learning, School<br><strong>Kun:</strong> まな・ぶ<br><strong>On:</strong> ガク",
+    description: "<strong>Radical:</strong> 子 (child) • 8 strokes<br><strong>Mnemonic:</strong> A child (子) under a roof acquiring enlightenment.<br><br><strong>Examples:</strong><br>• 学生 (がくせい) — Student<br>• 大学 (だいがく) — University<br>• 学校 (がっこう) — School"
+  },
+  {
+    front: "校",
+    back: "School, Exam<br><strong>Kun:</strong> (none)<br><strong>On:</strong> コウ",
+    description: "<strong>Radical:</strong> 木 (tree) • 10 strokes<br><strong>Mnemonic:</strong> A wooden hall (木) where students exchange (交) thoughts.<br><br><strong>Examples:</strong><br>• 学校 (がっこう) — School<br>• 高校 (こうこう) — High school<br>• 小学校 (しょうがっこう) — Elementary school"
+  },
+  {
+    front: "名",
+    back: "Name, Reputation<br><strong>Kun:</strong> な<br><strong>On:</strong> メイ, ミョウ",
+    description: "<strong>Radical:</strong> 口 (mouth) • 6 strokes<br><strong>Mnemonic:</strong> Calling your name aloud (口) in the dim evening (夕).<br><br><strong>Examples:</strong><br>• 名前 (なまえ) — Name<br>• 有名 (ゆうめい) — Famous<br>• 名刺 (めいし) — Business card"
+  },
+  {
+    front: "語",
+    back: "Language, Word, Tell<br><strong>Kun:</strong> かた・る<br><strong>On:</strong> ゴ",
+    description: "<strong>Radical:</strong> 言 (word) • 14 strokes<br><strong>Mnemonic:</strong> Words (言) spoken by the speaker (吾) to share language.<br><br><strong>Examples:</strong><br>• 日本語 (にほんご) — Japanese language<br>• 英語 (えいご) — English<br>• 単語 (たんご) — Vocabulary"
+  },
+  {
+    front: "国",
+    back: "Country, Nation<br><strong>Kun:</strong> くに<br><strong>On:</strong> コク",
+    description: "<strong>Radical:</strong> 囗 (border) • 8 strokes<br><strong>Mnemonic:</strong> A precious jewel (玉) protected within sovereign borders (囗).<br><br><strong>Examples:</strong><br>• 国 (くに) — Country<br>• 外国 (がいこく) — Foreign country<br>• 中国 (ちゅうごく) — China"
+  },
+  {
+    front: "道",
+    back: "Road, Way, Street, Path<br><strong>Kun:</strong> みち<br><strong>On:</strong> ドウ, トウ",
+    description: "<strong>Radical:</strong> 辶 (movement) • 12 strokes<br><strong>Mnemonic:</strong> Marching forward (辶) keeping your head (首) on the true way.<br><br><strong>Examples:</strong><br>• 道 (みち) — Road / Way<br>• 水道 (すいどう) — Water service<br>• 茶道 (さどう) — Tea ceremony"
+  },
+  {
+    front: "駅",
+    back: "Train Station<br><strong>Kun:</strong> (none)<br><strong>On:</strong> エキ",
+    description: "<strong>Radical:</strong> 馬 (horse) • 14 strokes<br><strong>Mnemonic:</strong> Where travel horses (馬) were once changed at relay posts.<br><br><strong>Examples:</strong><br>• 駅 (えき) — Station<br>• 駅前 (えきまえ) — In front of the station<br>• 駅員 (えきいん) — Station attendant"
+  },
+  {
+    front: "社",
+    back: "Company, Shrine, Society<br><strong>Kun:</strong> やしろ<br><strong>On:</strong> シャ",
+    description: "<strong>Radical:</strong> 礻 (altar) • 7 strokes<br><strong>Mnemonic:</strong> A communal altar (礻) raised upon sacred earth (土).<br><br><strong>Examples:</strong><br>• 会社 (かいしゃ) — Company<br>• 神社 (じんじゃ) — Shinto shrine<br>• 社会 (しゃかい) — Society"
+  },
+  {
+    front: "店",
+    back: "Shop, Store<br><strong>Kun:</strong> みせ<br><strong>On:</strong> テン",
+    description: "<strong>Radical:</strong> 广 (building) • 8 strokes<br><strong>Mnemonic:</strong> Goods placed for sale (占) inside a sheltered building (广).<br><br><strong>Examples:</strong><br>• 店 (みせ) — Shop<br>• 店員 (てんいん) — Shop assistant<br>• 喫茶店 (きっさてん) — Coffee shop"
+  },
+  {
+    front: "員",
+    back: "Member, Employee<br><strong>Kun:</strong> (none)<br><strong>On:</strong> イン",
+    description: "<strong>Radical:</strong> 口 (mouth) • 10 strokes<br><strong>Mnemonic:</strong> A mouth (口) earning shells / pay (貝) as an organization member.<br><br><strong>Examples:</strong><br>• 会社員 (かいしゃいん) — Company employee<br>• 店員 (てんいん) — Clerk<br>• 全員 (ぜんいん) — Everyone"
+  },
+  {
+    front: "車",
+    back: "Car, Vehicle, Wheel<br><strong>Kun:</strong> くるま<br><strong>On:</strong> シャ",
+    description: "<strong>Radical:</strong> 車 (cart) • 7 strokes<br><strong>Mnemonic:</strong> A horse-drawn carriage or car viewed from above.<br><br><strong>Examples:</strong><br>• 車 (くるま) — Car<br>• 電車 (でんしゃ) — Electric train<br>• 自動車 (じどうしゃ) — Automobile"
+  },
+  {
+    front: "電",
+    back: "Electricity<br><strong>Kun:</strong> (none)<br><strong>On:</strong> デン",
+    description: "<strong>Radical:</strong> 雨 (rain) • 13 strokes<br><strong>Mnemonic:</strong> Storm clouds (雨) releasing lightning energy (申) from above.<br><br><strong>Examples:</strong><br>• 電気 (でんき) — Electricity / Light<br>• 電車 (でんしゃ) — Train<br>• 電話 (でんわ) — Telephone"
+  },
+
+  // --- SIZE, QUALITY & STATE ---
+  {
+    front: "大",
+    back: "Big, Large<br><strong>Kun:</strong> おお, おお・きい<br><strong>On:</strong> ダイ, タイ",
+    description: "<strong>Radical:</strong> 大 (big) • 3 strokes<br><strong>Mnemonic:</strong> A person with arms and legs spread out wide to show greatness.<br><br><strong>Examples:</strong><br>• 大きい (おおきい) — Big<br>• 大学 (だいがく) — University<br>• 大変 (たいへん) — Very / Difficult"
+  },
+  {
+    front: "小",
+    back: "Small, Little<br><strong>Kun:</strong> ちい・さい, こ-, お-<br><strong>On:</strong> ショウ",
+    description: "<strong>Radical:</strong> 小 (small) • 3 strokes<br><strong>Mnemonic:</strong> A tiny drop split into even smaller specks.<br><br><strong>Examples:</strong><br>• 小さい (ちいさい) — Small<br>• 小学校 (しょうがっこう) — Elementary school<br>• 小川 (おがわ) — Stream"
+  },
+  {
+    front: "高",
+    back: "Tall, High, Expensive<br><strong>Kun:</strong> たか・い, たか・まる<br><strong>On:</strong> コウ",
+    description: "<strong>Radical:</strong> 高 (tall) • 10 strokes<br><strong>Mnemonic:</strong> A multi-tiered castle tower with an elevated gate.<br><br><strong>Examples:</strong><br>• 高い (たかい) — High / Expensive<br>• 高校 (こうこう) — High school<br>• 円高 (えんだか) — Strong yen"
+  },
+  {
+    front: "安",
+    back: "Cheap, Peaceful, Safe<br><strong>Kun:</strong> やす・い<br><strong>On:</strong> アン",
+    description: "<strong>Radical:</strong> 女 (woman) • 6 strokes<br><strong>Mnemonic:</strong> A woman (女) resting securely in tranquility under her roof (宀).<br><br><strong>Examples:</strong><br>• 安い (やすい) — Cheap<br>• 安心 (あんしん) — Peace of mind<br>• 安全 (あんぜん) — Safety"
+  },
+  {
+    front: "新",
+    back: "New, Fresh<br><strong>Kun:</strong> あたら・しい, あら・た<br><strong>On:</strong> シン",
+    description: "<strong>Radical:</strong> 斤 (axe) • 13 strokes<br><strong>Mnemonic:</strong> Felling fresh new timber (木) in the forest using an axe (斤).<br><br><strong>Examples:</strong><br>• 新しい (あたらしい) — New<br>• 新聞 (しんぶん) — Newspaper<br>• 新幹線 (しんかんせん) — Shinkansen"
+  },
+  {
+    front: "古",
+    back: "Old, Ancient<br><strong>Kun:</strong> ふる・い, ふる・す<br><strong>On:</strong> コ",
+    description: "<strong>Radical:</strong> 口 (mouth) • 5 strokes<br><strong>Mnemonic:</strong> Legends told across ten (十) generations of mouths (口).<br><br><strong>Examples:</strong><br>• 古い (ふるい) — Old<br>• 中古 (ちゅうこ) — Secondhand<br>• 古代 (こだい) — Ancient times"
+  },
+  {
+    front: "長",
+    back: "Long, Leader, Senior<br><strong>Kun:</strong> なが・い<br><strong>On:</strong> チョウ",
+    description: "<strong>Radical:</strong> 長 (long) • 8 strokes<br><strong>Mnemonic:</strong> An elder with long hair holding a leadership staff.<br><br><strong>Examples:</strong><br>• 長い (ながい) — Long<br>• 社長 (しゃちょう) — Company president<br>• 校長 (こうちょう) — School principal"
+  },
+  {
+    front: "多",
+    back: "Many, Much, Frequent<br><strong>Kun:</strong> おお・い<br><strong>On:</strong> タ",
+    description: "<strong>Radical:</strong> 夕 (evening) • 6 strokes<br><strong>Mnemonic:</strong> Multiple crescent moons (夕) stacked, counting many nights.<br><br><strong>Examples:</strong><br>• 多い (おおい) — Many / Much<br>• 多分 (たぶん) — Probably<br>• 多少 (たしょう) — More or less"
+  },
+  {
+    front: "少",
+    back: "Few, Little<br><strong>Kun:</strong> すく・ない, すこ・し<br><strong>On:</strong> ショウ",
+    description: "<strong>Radical:</strong> 小 (small) • 4 strokes<br><strong>Mnemonic:</strong> Small (小) with a slice cut off, leaving very few remaining.<br><br><strong>Examples:</strong><br>• 少し (すこし) — A little<br>• 少ない (すくない) — Few<br>• 少年 (しょうねん) — Boy / Youth"
+  }
+];
+
+export const STARTER_FOLDER = "Japanese";
+export const STARTER_DECK = "JLPT N5 Kanji";
+
+/**
+ * Loads the complete JLPT N5 Kanji deck into IndexedDB.
+ * Safe and idempotent: Won't create duplicate cards if they already exist.
+ * 
+ * @param {Object} [options]
+ * @param {boolean} [options.notify=true]
+ * @returns {Promise<number>} Number of cards inserted
+ */
+export async function loadN5KanjiDeck({ notify = true } = {}) {
+  try {
+    const existingCards = await db.getCards();
+    const existingKanjiFronts = new Set(
+      existingCards
+        .filter(c => !c.deleted && (c.folder || "").trim().toLowerCase() === STARTER_FOLDER.toLowerCase())
+        .map(c => (c.front || "").trim())
+    );
+
+    const now = Date.now();
+    const newCards = [];
+
+    for (const item of JLPT_N5_KANJI_DECK) {
+      if (!existingKanjiFronts.has(item.front.trim())) {
+        newCards.push({
+          id: `preset-jlpt-n5-${item.front.codePointAt(0).toString(16)}`,
+          front: item.front,
+          sub: undefined,
+          back: item.back,
+          description: item.description,
+          folder: STARTER_FOLDER,
+          deck: STARTER_DECK,
+          fsrs_stats: createDefaultFSRSStats(),
+          last_modified: now
+        });
+      }
+    }
+
+    if (newCards.length > 0) {
+      await db.saveCards(newCards);
+    }
+
+    await loadCardsFromDB();
+    setActiveDeckSelection(`deck:${STARTER_FOLDER} / ${STARTER_DECK}`);
+
+    if (notify) {
+      if (newCards.length > 0) {
+        showToast(`Loaded ${newCards.length} JLPT N5 Kanji cards!`, "success");
+      } else {
+        showToast(`JLPT N5 Kanji deck is already up to date (${JLPT_N5_KANJI_DECK.length} cards)`, "info");
+      }
+    }
+
+    return newCards.length;
+  } catch (err) {
+    console.error("Failed to load JLPT N5 Kanji deck:", err);
+    if (notify) showToast("Failed to load JLPT N5 Kanji deck", "error");
+    throw err;
+  }
+}
+
+/**
+ * Check on startup if database is completely empty; if so, seed N5 Kanji deck automatically.
+ */
+export async function checkAndSeedStarterDecks() {
+  const now = Date.now();
+  const cards = JLPT_N5_KANJI_DECK.map(item => ({ ...item,
+    id: `preset-jlpt-n5-${item.front.codePointAt(0).toString(16)}`,
+    folder: STARTER_FOLDER, deck: STARTER_DECK,
+    fsrs_stats: createDefaultFSRSStats(), last_modified: now
+  }));
+  const seeded = await db.seedStarterOnce(cards);
+  if (seeded) {
+    await loadCardsFromDB();
+    setActiveDeckSelection(`deck:${STARTER_FOLDER} / ${STARTER_DECK}`);
+    showToast(`Welcome! Preloaded ${seeded} JLPT N5 Kanji cards`, "success");
+  }
+}
+
+
+========================================================================
+FILE: js/xp.js
+========================================================================
+/**
+ * anamnesis — Unified XP, Leveling & 3-Skill Tracks Engine
+ *
+ * Computes live XP directly from real persisted learner progress:
+ * - Kanji Track   : Kanji Lab radicals & kanji stages
+ * - Words Track   : Kanji Lab vocabulary stages + main FSRS flashcard reviews
+ * - Grammar Track : Checked JLPT N5 / N4 / N3 roadmap points
+ */
+
+import { KANJI_CURRICULUM } from './kanji-data.js';
+import { ALL_GRAMMAR_ITEMS, GRAMMAR_LEVEL_XP } from './grammar-data.js';
+import { cardState } from './state.js';
+
+export const KANJI_PROGRESS_KEY = 'anamnesis_kanji_progress_v1';
+export const GRAMMAR_PROGRESS_KEY = 'anamnesis_grammar_progress_v1';
+
+const RANK_TITLES = [
+  [1, 'Beginner'],
+  [3, 'Foundations'],
+  [5, 'Explorer'],
+  [8, 'Apprentice'],
+  [12, 'Journeyman'],
+  [17, 'Scholar'],
+  [24, 'Master']
+];
+
+export function readGrammarProgress() {
+  try {
+    const raw = localStorage.getItem(GRAMMAR_PROGRESS_KEY);
+    return raw ? JSON.parse(raw) : {};
+  } catch {
+    return {};
+  }
+}
+
+export function writeGrammarProgress(map) {
+  try {
+    localStorage.setItem(GRAMMAR_PROGRESS_KEY, JSON.stringify(map));
+  } catch {
+    // Ignore quota errors
+  }
+}
+
+export function readKanjiProgress() {
+  try {
+    const raw = localStorage.getItem(KANJI_PROGRESS_KEY);
+    return raw ? JSON.parse(raw) : {};
+  } catch {
+    return {};
+  }
+}
+
+/**
+ * Computes level + progress within the current level using a smooth quadratic curve.
+ */
+export function computeLevelFromXP(totalXp = 0, step = 50) {
+  const xp = Math.max(0, Math.floor(totalXp));
+  const level = Math.floor(Math.sqrt(xp / step)) + 1;
+  const floorXp = (level - 1) * (level - 1) * step;
+  const nextXp = level * level * step;
+  const current = xp - floorXp;
+  const needed = Math.max(1, nextXp - floorXp);
+  const pct = Math.min(100, Math.round((current / needed) * 100));
+  return { xp, level, floorXp, nextXp, current, needed, pct };
+}
+
+export function getRankTitle(level = 1) {
+  let title = 'Beginner';
+  for (const [minLv, name] of RANK_TITLES) {
+    if (level >= minLv) title = name;
+  }
+  return title;
+}
+
+/**
+ * Returns overall XP, level, and the 3 separate skill tracks: Kanji, Words, Grammar.
+ */
+export function calculateSkillXP() {
+  const kanjiProg = readKanjiProgress();
+  const grammarProg = readGrammarProgress();
+
+  // 1. Kanji Track (Radicals + Kanji in Kanji Lab)
+  let kanjiXp = 0;
+  let radicalsLearned = 0;
+  let kanjiLearned = 0;
+  let vocabLearned = 0;
+  let vocabXp = 0;
+
+  for (const item of KANJI_CURRICULUM) {
+    const rec = kanjiProg[item.id];
+    const stage = rec?.stage || 0;
+    if (stage < 2) continue;
+    const extraStages = stage - 2;
+    if (item.type === 'radical') {
+      radicalsLearned++;
+      kanjiXp += 15 + extraStages * 10;
+    } else if (item.type === 'kanji') {
+      kanjiLearned++;
+      kanjiXp += 30 + extraStages * 20;
+    } else if (item.type === 'vocab') {
+      vocabLearned++;
+      vocabXp += 25 + extraStages * 15;
+    }
+  }
+
+  // 2. Words Track also rewards FSRS flashcard deck progress
+  const activeCards = (cardState.allCards || []).filter(c => !c.deleted);
+  let reviewedCards = 0;
+  let masteredCards = 0;
+  let cardXp = 0;
+  for (const card of activeCards) {
+    const stats = card.fsrs_stats;
+    if (!stats) continue;
+    const reps = Number(stats.repetitions || 0);
+    if (reps > 0) {
+      reviewedCards++;
+      cardXp += Math.min(reps, 5) * 6;
+      if (stats.state >= 2 && Number(stats.stability || 0) >= 21) {
+        masteredCards++;
+        cardXp += 15;
+      }
+    }
+  }
+  vocabXp += cardXp;
+
+  // 3. Grammar Track (checked N5 / N4 / N3 points)
+  let grammarXp = 0;
+  const grammarCounts = {
+    total: ALL_GRAMMAR_ITEMS.length,
+    done: 0,
+    N5: { done: 0, total: 0 },
+    N4: { done: 0, total: 0 },
+    N3: { done: 0, total: 0 }
+  };
+
+  for (const item of ALL_GRAMMAR_ITEMS) {
+    grammarCounts[item.level].total++;
+    if (grammarProg[item.id]) {
+      grammarCounts[item.level].done++;
+      grammarCounts.done++;
+      grammarXp += GRAMMAR_LEVEL_XP[item.level] || 25;
+    }
+  }
+
+  const totalXp = kanjiXp + vocabXp + grammarXp;
+  const overall = computeLevelFromXP(totalXp, 50);
+
+  return {
+    overall: { ...overall, rank: getRankTitle(overall.level) },
+    tracks: {
+      kanji: {
+        ...computeLevelFromXP(kanjiXp, 40),
+        radicalsLearned,
+        kanjiLearned
+      },
+      words: {
+        ...computeLevelFromXP(vocabXp, 40),
+        vocabLearned,
+        reviewedCards,
+        masteredCards
+      },
+      grammar: {
+        ...computeLevelFromXP(grammarXp, 40),
+        ...grammarCounts
+      }
+    }
+  };
+}
+
+export function emitXpChanged(delta = 0, label = '') {
+  if (typeof document !== 'undefined') {
+    document.dispatchEvent(new CustomEvent('app:xp-changed', { detail: { delta, label } }));
+  }
+}
+
+
