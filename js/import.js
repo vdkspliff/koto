@@ -19,7 +19,12 @@ import { createDefaultFSRSStats } from "../fsrs.js";
 import * as db from "../db.js";
 import { loadCardsFromDB } from "./cards.js";
 import { openCollectionPicker } from "./picker.js";
-import { loadN5KanjiDeck } from "./presets.js";
+import {
+  loadN5KanjiDeck,
+  loadNihongoShohoLesson,
+  loadAllNihongoShohoLessons,
+  NIHONGO_SHOHO_LESSONS
+} from "./presets.js";
 
 let onSyncRequest = () => {};
 export function onSyncNeeded(cb) { onSyncRequest = cb; }
@@ -85,6 +90,50 @@ export function initImportEventListeners() {
         console.error("Failed to load preset deck:", err);
       } finally {
         btnLoadN5.disabled = false;
+      }
+    });
+  }
+
+  const shohoLessonSelect = document.getElementById("shoho-lesson-select");
+  const shohoPrioritySelect = document.getElementById("shoho-priority-select");
+  if (shohoLessonSelect && !shohoLessonSelect.options.length) {
+    for (const lesson of NIHONGO_SHOHO_LESSONS) {
+      const opt = document.createElement("option");
+      opt.value = String(lesson.lesson);
+      opt.textContent = `${lesson.deckName} (${lesson.coreCount} core / ${lesson.usefulCount} useful)`;
+      shohoLessonSelect.appendChild(opt);
+    }
+  }
+
+  const btnLoadShohoLesson = document.getElementById("btn-load-shoho-lesson");
+  if (btnLoadShohoLesson) {
+    btnLoadShohoLesson.addEventListener("click", async () => {
+      btnLoadShohoLesson.disabled = true;
+      try {
+        const lessonNum = Number(shohoLessonSelect?.value || 1);
+        const priority = shohoPrioritySelect?.value === "core" ? "core" : "all";
+        await loadNihongoShohoLesson(lessonNum, { priority, notify: true });
+        switchView("view-review");
+      } catch (err) {
+        console.error("Failed to load Nihongo Shoho lesson:", err);
+      } finally {
+        btnLoadShohoLesson.disabled = false;
+      }
+    });
+  }
+
+  const btnLoadShohoAll = document.getElementById("btn-load-shoho-all");
+  if (btnLoadShohoAll) {
+    btnLoadShohoAll.addEventListener("click", async () => {
+      btnLoadShohoAll.disabled = true;
+      try {
+        const priority = shohoPrioritySelect?.value === "core" ? "core" : "all";
+        await loadAllNihongoShohoLessons({ priority, notify: true });
+        switchView("view-review");
+      } catch (err) {
+        console.error("Failed to load Nihongo Shoho lessons:", err);
+      } finally {
+        btnLoadShohoAll.disabled = false;
       }
     });
   }

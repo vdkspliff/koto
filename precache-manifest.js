@@ -1,4 +1,4 @@
-self.APP_RELEASE = "dev-bbc2dcde4ffb568a";
+self.APP_RELEASE = "dev-cc4909d3a2f74e68";
 self.APP_ASSETS = [
   "./",
   "./index.html",
@@ -47,6 +47,7 @@ self.APP_ASSETS = [
   "./js/kanji-data.js",
   "./js/kanji-lab.js",
   "./js/minimal-ui.js",
+  "./js/nihongo-shoho-data.js",
   "./js/picker.js",
   "./js/presets.js",
   "./js/roadmap.js",

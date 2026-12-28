@@ -13,6 +13,13 @@ import { loadCardsFromDB } from "./cards.js";
 import { showToast } from "./ui.js";
 import { setActiveDeckSelection } from "./dashboard.js";
 import { cardState } from "./state.js";
+import {
+  NIHONGO_SHOHO_FOLDER,
+  NIHONGO_SHOHO_LESSONS,
+  NIHONGO_SHOHO_AUDIT_STATS
+} from "./nihongo-shoho-data.js";
+
+export { NIHONGO_SHOHO_FOLDER, NIHONGO_SHOHO_LESSONS, NIHONGO_SHOHO_AUDIT_STATS };
 
 /**
  * Full Canonical JLPT N5 Kanji Dataset (104 characters)
@@ -623,6 +630,115 @@ export async function loadN5KanjiDeck({ notify = true } = {}) {
     if (notify) showToast("Failed to load JLPT N5 Kanji deck", "error");
     throw err;
   }
+}
+
+/**
+ * Builds a single FSRS-ready card for a Nihongo Shoho vocabulary entry.
+ * Front contains strictly the target Japanese word (no kana spoiler).
+ */
+function buildShohoCard(lesson, word, index, now) {
+  const paddedLesson = String(lesson.lesson).padStart(2, "0");
+  const priorityLabel = word.priority === "core" ? "Core (Essential)" : "Useful";
+  const noteLine = word.note ? `<br><strong>Note:</strong> ${word.note}` : "";
+
+  return {
+    id: `preset-ns-l${paddedLesson}-${index + 1}`,
+    front: word.front,
+    sub: undefined,
+    back: `${word.meaning}<br><strong>Reading:</strong> ${word.reading}`,
+    description: `<strong>Priority:</strong> ${priorityLabel} • <strong>JLPT:</strong> ${word.jlpt} • <strong>POS:</strong> ${word.pos}<br><strong>Source:</strong> Nihongo Shoho Lesson ${lesson.lesson} (${lesson.titleJp})${noteLine}`,
+    folder: NIHONGO_SHOHO_FOLDER,
+    deck: lesson.deckName,
+    fsrs_stats: createDefaultFSRSStats(),
+    last_modified: now
+  };
+}
+
+/**
+ * Loads a single Nihongo Shoho lesson set into IndexedDB (idempotent).
+ * @param {number} lessonNumber 1–34
+ * @param {Object} [options]
+ * @param {'all'|'core'} [options.priority='all']
+ * @param {boolean} [options.notify=true]
+ * @returns {Promise<number>} Number of new cards inserted
+ */
+export async function loadNihongoShohoLesson(lessonNumber, { priority = "all", notify = true } = {}) {
+  const lesson = NIHONGO_SHOHO_LESSONS.find(item => item.lesson === Number(lessonNumber));
+  if (!lesson) throw new Error(`Nihongo Shoho lesson ${lessonNumber} not found.`);
+
+  const selected = priority === "core"
+    ? lesson.words.filter(word => word.priority === "core")
+    : lesson.words;
+
+  const existingCards = await db.getCards();
+  const existingIds = new Set(existingCards.filter(c => !c.deleted).map(c => c.id));
+  const now = Date.now();
+  const newCards = [];
+
+  selected.forEach((word, index) => {
+    const card = buildShohoCard(lesson, word, index, now);
+    if (!existingIds.has(card.id)) newCards.push(card);
+  });
+
+  if (newCards.length > 0) {
+    await db.saveCards(newCards);
+  }
+
+  await loadCardsFromDB();
+  setActiveDeckSelection(`deck:${NIHONGO_SHOHO_FOLDER} / ${lesson.deckName}`);
+
+  if (notify) {
+    if (newCards.length > 0) {
+      showToast(`Loaded ${newCards.length} cards for ${lesson.deckName}`, "success");
+    } else {
+      showToast(`${lesson.deckName} is already loaded`, "info");
+    }
+  }
+
+  return newCards.length;
+}
+
+/**
+ * Loads all 34 audited Nihongo Shoho lessons into IndexedDB (idempotent).
+ * @param {Object} [options]
+ * @param {'all'|'core'} [options.priority='all']
+ * @param {boolean} [options.notify=true]
+ * @returns {Promise<number>} Number of new cards inserted
+ */
+export async function loadAllNihongoShohoLessons({ priority = "all", notify = true } = {}) {
+  const existingCards = await db.getCards();
+  const existingIds = new Set(existingCards.filter(c => !c.deleted).map(c => c.id));
+  const now = Date.now();
+  const newCards = [];
+
+  for (const lesson of NIHONGO_SHOHO_LESSONS) {
+    const selected = priority === "core"
+      ? lesson.words.filter(word => word.priority === "core")
+      : lesson.words;
+
+    selected.forEach((word, index) => {
+      const card = buildShohoCard(lesson, word, index, now);
+      if (!existingIds.has(card.id)) newCards.push(card);
+    });
+  }
+
+  if (newCards.length > 0) {
+    await db.saveCards(newCards);
+  }
+
+  await loadCardsFromDB();
+  setActiveDeckSelection(`folder:${NIHONGO_SHOHO_FOLDER}`);
+
+  if (notify) {
+    const scopeLabel = priority === "core" ? "core " : "";
+    if (newCards.length > 0) {
+      showToast(`Loaded ${newCards.length} ${scopeLabel}Nihongo Shoho cards across 34 lessons!`, "success");
+    } else {
+      showToast(`Nihongo Shoho (${scopeLabel}Lessons 1–34) is already up to date`, "info");
+    }
+  }
+
+  return newCards.length;
 }
 
 /**

@@ -1,0 +1,78 @@
+import { test, beforeEach } from 'node:test';
+import assert from 'node:assert/strict';
+import 'fake-indexeddb/auto';
+import { Window } from 'happy-dom';
+
+const win = new Window();
+globalThis.window = win;
+globalThis.document = win.document;
+globalThis.localStorage = win.localStorage;
+globalThis.CustomEvent = win.CustomEvent;
+
+import * as db from '../db.js';
+import { validateCards } from '../js/domain/data.js';
+import {
+  NIHONGO_SHOHO_FOLDER,
+  NIHONGO_SHOHO_LESSONS,
+  NIHONGO_SHOHO_AUDIT_STATS,
+  loadNihongoShohoLesson,
+  loadAllNihongoShohoLessons
+} from '../js/presets.js';
+
+beforeEach(async () => {
+  await db.clearDatabase();
+});
+
+await test('Nihongo Shoho dataset contains all 34 unique, audited lessons', () => {
+  assert.equal(NIHONGO_SHOHO_LESSONS.length, 34);
+  assert.deepEqual(
+    NIHONGO_SHOHO_LESSONS.map(l => l.lesson),
+    Array.from({ length: 34 }, (_, i) => i + 1)
+  );
+
+  const seenFronts = new Set();
+  let totalWords = 0;
+  let coreWords = 0;
+  for (const lesson of NIHONGO_SHOHO_LESSONS) {
+    assert.ok(lesson.words.length > 0, `Lesson ${lesson.lesson} must not be empty`);
+    for (const word of lesson.words) {
+      assert.ok(word.front && word.reading && word.meaning && word.pos && word.jlpt);
+      assert.ok(['core', 'useful'].includes(word.priority));
+      assert.ok(!seenFronts.has(word.front), `Duplicate word across lessons: ${word.front}`);
+      seenFronts.add(word.front);
+      totalWords += 1;
+      if (word.priority === 'core') coreWords += 1;
+    }
+  }
+
+  assert.equal(totalWords, NIHONGO_SHOHO_AUDIT_STATS.totalKept);
+  assert.equal(coreWords, NIHONGO_SHOHO_AUDIT_STATS.totalCore);
+});
+
+await test('loadNihongoShohoLesson loads only the requested lesson and is idempotent', async () => {
+  const first = await loadNihongoShohoLesson(1, { notify: false });
+  assert.equal(first, NIHONGO_SHOHO_LESSONS[0].words.length);
+
+  const cards = await db.getCards();
+  validateCards(cards);
+  assert.equal(cards.length, first);
+  assert.ok(cards.every(c => c.folder === NIHONGO_SHOHO_FOLDER));
+  assert.ok(cards.every(c => c.deck === NIHONGO_SHOHO_LESSONS[0].deckName));
+  assert.ok(cards.every(c => c.sub === undefined));
+
+  const second = await loadNihongoShohoLesson(1, { notify: false });
+  assert.equal(second, 0);
+  assert.equal((await db.getCards()).length, first);
+});
+
+await test('loadAllNihongoShohoLessons supports core-only filtering and upgrades cleanly to all', async () => {
+  const coreLoaded = await loadAllNihongoShohoLessons({ priority: 'core', notify: false });
+  assert.equal(coreLoaded, NIHONGO_SHOHO_AUDIT_STATS.totalCore);
+
+  const addedUseful = await loadAllNihongoShohoLessons({ priority: 'all', notify: false });
+  assert.equal(addedUseful, NIHONGO_SHOHO_AUDIT_STATS.totalUseful);
+
+  const cards = await db.getCards();
+  validateCards(cards);
+  assert.equal(cards.length, NIHONGO_SHOHO_AUDIT_STATS.totalKept);
+});

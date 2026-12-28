@@ -666,6 +666,18 @@ export function initMinimalUI() {
     closeAddCardModal();
   });
 
+  document.getElementById('btn-modal-load-shoho-core')?.addEventListener('click', async () => {
+    const { loadAllNihongoShohoLessons } = await import('./presets.js');
+    await loadAllNihongoShohoLessons({ priority: 'core', notify: true });
+    closeAddCardModal();
+  });
+
+  document.getElementById('btn-modal-load-shoho-all')?.addEventListener('click', async () => {
+    const { loadAllNihongoShohoLessons } = await import('./presets.js');
+    await loadAllNihongoShohoLessons({ priority: 'all', notify: true });
+    closeAddCardModal();
+  });
+
   // Quick Add inside Modal
   document.getElementById('btn-modal-save-card')?.addEventListener('click', async () => {
     const front = document.getElementById('modal-quick-front')?.value.trim();

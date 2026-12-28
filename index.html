@@ -1176,6 +1176,25 @@
                 </div>
                 <button type="button" id="btn-load-n5-kanji" class="btn btn-primary btn-sm">Add starter deck</button>
               </div>
+              <div class="curated-mini-card">
+                <div class="curated-mini-info">
+                  <strong>Nihongo Shoho · Lessons 1–34</strong>
+                  <span>935 audited words (723 core · 212 useful), obsolete items filtered</span>
+                  <div style="margin-top: 8px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center;">
+                    <select id="shoho-lesson-select" class="input-field" aria-label="Select Nihongo Shoho lesson"
+                      style="max-width: 240px; padding: 4px 8px; font-size: 0.85rem;"></select>
+                    <select id="shoho-priority-select" class="input-field" aria-label="Vocabulary priority filter"
+                      style="max-width: 150px; padding: 4px 8px; font-size: 0.85rem;">
+                      <option value="all">Core + Useful</option>
+                      <option value="core">Core only</option>
+                    </select>
+                  </div>
+                </div>
+                <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+                  <button type="button" id="btn-load-shoho-lesson" class="btn btn-secondary btn-sm">Add lesson</button>
+                  <button type="button" id="btn-load-shoho-all" class="btn btn-primary btn-sm">Add all 34</button>
+                </div>
+              </div>
             </div>
           </div>
         </div>
@@ -1485,6 +1504,16 @@
                 <span>104 cards with readings, meanings, and examples</span>
               </div>
               <button type="button" id="btn-modal-load-n5-kanji" class="btn btn-secondary btn-sm">+ Add</button>
+            </div>
+            <div class="curated-mini-card" style="margin-top: 8px;">
+              <div class="curated-mini-info">
+                <strong>Nihongo Shoho · Lessons 1–34</strong>
+                <span>935 audited words (723 core · 212 useful)</span>
+              </div>
+              <div style="display: flex; gap: 6px;">
+                <button type="button" id="btn-modal-load-shoho-core" class="btn btn-secondary btn-sm">+ Core</button>
+                <button type="button" id="btn-modal-load-shoho-all" class="btn btn-primary btn-sm">+ All 34</button>
+              </div>
             </div>
           </div>
         </div>
