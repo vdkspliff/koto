@@ -346,8 +346,30 @@ export function renderCurrentStudyCard() {
     updatePracticeMasteryBadges(0);
   }
 
+  const isShoho = String(card.id || "").startsWith("preset-ns-") || card.folder === "Nihongo Shoho";
+  let displayBack = card.back || "";
+  let displayDesc = card.description || "";
+
+  if (isShoho) {
+    // Strip legacy "Reading:" header and render clean kanji + furigana
+    const readMatch = displayBack.match(/^(.*?)<br\s*\/?>\s*(?:<strong>\s*)?Reading:\s*(?:<\/strong>\s*)?(.*)$/i);
+    if (readMatch) {
+      const meaning = readMatch[1].trim();
+      const reading = readMatch[2].replace(/<[^>]+>/g, "").trim();
+      const frontText = String(card.front || "").replace(/<[^>]+>/g, "").trim();
+      const hasKanji = frontText && reading && frontText !== reading && /[\u4e00-\u9fff]/.test(frontText);
+      displayBack = `${meaning}<br>${hasKanji ? `<ruby>${frontText}<rt>${reading}</rt></ruby>` : reading}`;
+    }
+    // Strip Priority / JLPT / POS / Source boilerplate, keep only useful Note text
+    const noteMatch = displayDesc.match(/(?:<strong>\s*)?Note:\s*(?:<\/strong>\s*)?([^<]+)$/i);
+    if (/Priority:|Source:/i.test(displayDesc)) {
+      const rawNote = noteMatch ? noteMatch[1].trim() : "";
+      displayDesc = rawNote && !/^In book:/i.test(rawNote) ? rawNote : "";
+    }
+  }
+
   if (dom.cardFrontContent) dom.cardFrontContent.innerHTML = renderCardContent(card.front, false);
-  if (dom.cardBackContent) dom.cardBackContent.innerHTML = renderCardContent(card.back, true);
+  if (dom.cardBackContent) dom.cardBackContent.innerHTML = renderCardContent(displayBack, true);
 
   if (dom.cardFrontSub && dom.cardBackSub) {
     if (card.sub) {
@@ -364,8 +386,8 @@ export function renderCurrentStudyCard() {
   }
 
   if (dom.cardBackDescription && dom.cardBackDivider) {
-    if (card.description) {
-      dom.cardBackDescription.innerHTML = sanitizeHTML(card.description);
+    if (displayDesc) {
+      dom.cardBackDescription.innerHTML = sanitizeHTML(displayDesc);
       dom.cardBackDescription.classList.remove("hidden");
       dom.cardBackDivider.classList.remove("hidden");
     } else {

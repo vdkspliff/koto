@@ -126,13 +126,13 @@ export function generateUUID() {
 }
 
 /**
- * Escapes unsafe HTML characters while preserving safe formatting tags (b, strong, i, em, code, br).
+ * Escapes unsafe HTML characters while preserving safe formatting tags (b, strong, i, em, code, br, ruby, rt, rp).
  * Environment-agnostic (works in browser and Node.js).
  */
 export function sanitizeHTML(str) {
   if (str === null || str === undefined) return "";
   let html = escapeHTML(String(str));
-  const allowed = ["b", "strong", "i", "em", "code", "br"];
+  const allowed = ["b", "strong", "i", "em", "code", "br", "ruby", "rt", "rp"];
   allowed.forEach(tag => {
     if (tag === "br") {
       html = html.replace(/&lt;br\s*\/?&gt;/gi, "<br>");

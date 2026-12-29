@@ -638,17 +638,21 @@ export async function loadN5KanjiDeck({ notify = true } = {}) {
  */
 function buildShohoCard(lesson, word, index, now) {
   const paddedLesson = String(lesson.lesson).padStart(2, "0");
-  const priorityLabel = word.priority === "core" ? "Core (Essential)" : "Useful";
-  const noteLine = word.note ? `<br><strong>Note:</strong> ${word.note}` : "";
+  const hasKanji = word.front && word.reading && word.front !== word.reading && /[\u4e00-\u9fff]/.test(word.front);
+  const jpWithFurigana = hasKanji
+    ? `<ruby>${word.front}<rt>${word.reading}</rt></ruby>`
+    : (word.reading || word.front);
+  const cleanNote = word.note && !/^In book:/i.test(word.note.trim()) ? word.note.trim() : "";
 
   return {
     id: `preset-ns-l${paddedLesson}-${index + 1}`,
     front: word.front,
     sub: undefined,
-    back: `${word.meaning}<br><strong>Reading:</strong> ${word.reading}`,
-    description: `<strong>Priority:</strong> ${priorityLabel} • <strong>JLPT:</strong> ${word.jlpt} • <strong>POS:</strong> ${word.pos}<br><strong>Source:</strong> Nihongo Shoho Lesson ${lesson.lesson} (${lesson.titleJp})${noteLine}`,
+    back: `${word.meaning}<br>${jpWithFurigana}`,
+    description: cleanNote,
     folder: NIHONGO_SHOHO_FOLDER,
     deck: lesson.deckName,
+    suspended: true,
     fsrs_stats: createDefaultFSRSStats(),
     last_modified: now
   };
@@ -742,19 +746,48 @@ export async function loadAllNihongoShohoLessons({ priority = "all", notify = tr
 }
 
 /**
- * Check on startup if database is completely empty; if so, seed N5 Kanji deck automatically.
+ * Check on startup and seed default starter decks once (N5 Kanji on empty DB,
+ * plus Nihongo Shoho Lessons 1–34 for both new and existing installs).
  */
 export async function checkAndSeedStarterDecks() {
   const now = Date.now();
-  const cards = JLPT_N5_KANJI_DECK.map(item => ({ ...item,
+  const n5Cards = JLPT_N5_KANJI_DECK.map(item => ({ ...item,
     id: `preset-jlpt-n5-${item.front.codePointAt(0).toString(16)}`,
     folder: STARTER_FOLDER, deck: STARTER_DECK,
     fsrs_stats: createDefaultFSRSStats(), last_modified: now
   }));
-  const seeded = await db.seedStarterOnce(cards);
-  if (seeded) {
+  const shohoCards = [];
+  for (const lesson of NIHONGO_SHOHO_LESSONS) {
+    lesson.words.forEach((word, index) => {
+      shohoCards.push(buildShohoCard(lesson, word, index, now));
+    });
+  }
+
+  const seededN5 = await db.seedStarterOnce(n5Cards);
+  const seededShoho = await db.seedCollectionOnce("nihongo-shoho-seeded-v1", shohoCards);
+
+  // One-time safety migration: keep unreviewed Nihongo Shoho cards in Practice Mode
+  // instead of dumping 935 new cards straight into Today's due queue.
+  const existing = await db.getCards();
+  const toPause = existing.filter(
+    c =>
+      !c.deleted &&
+      !c.suspended &&
+      c.id.startsWith("preset-ns-") &&
+      !c.fsrs_stats?.repetitions &&
+      !c.fsrs_stats?.last_review
+  );
+  if (toPause.length > 0) {
+    await db.saveCards(toPause.map(c => ({ ...c, suspended: true })));
+  }
+
+  if (seededN5 || seededShoho || toPause.length > 0) {
     await loadCardsFromDB();
-    setActiveDeckSelection(`deck:${STARTER_FOLDER} / ${STARTER_DECK}`);
-    showToast(`Welcome! Preloaded ${seeded} JLPT N5 Kanji cards`, "success");
+    if (seededN5) {
+      setActiveDeckSelection(`deck:${STARTER_FOLDER} / ${STARTER_DECK}`);
+      showToast(`Preloaded ${seededN5} N5 Kanji + ${seededShoho} Nihongo Shoho cards (Practice first)`, "success");
+    } else if (seededShoho) {
+      showToast(`Added ${seededShoho} Nihongo Shoho cards to Library — learn in Practice mode first!`, "success");
+    }
   }
 }

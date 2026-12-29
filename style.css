@@ -14,3 +14,23 @@
 @import url("./css/accessibility.css");
 
 @import url("./css/minimal.css");
+
+
+/* Crisp Japanese ruby / furigana typography */
+ruby {
+  ruby-position: over;
+  ruby-align: center;
+  line-height: 1.9;
+}
+rt {
+  font-size: 0.46em;
+  font-weight: 500;
+  color: var(--text-2, #656560);
+  letter-spacing: 0.04em;
+  user-select: none;
+}
+.card-back-content strong,
+#card-back-content strong {
+  text-decoration: none !important;
+  border-bottom: none !important;
+}
