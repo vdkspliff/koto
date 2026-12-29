@@ -144,7 +144,7 @@ export function startStudySession(force = false, customCards = null, sessionTitl
 
   if (currentSessionIsForce) {
     const shuffledPool = shuffle([...pool]);
-    practiceSession = createPracticeSession(shuffledPool, { ...PRACTICE_CONFIG, TARGET_STREAK: 1 });
+    practiceSession = createPracticeSession(shuffledPool, { ...PRACTICE_CONFIG, TARGET_STREAK: 3 });
     const firstCard = pickNextPracticeCard(practiceSession);
     practiceSession.currentCard = firstCard;
     studyState.studySessionCards = firstCard ? [firstCard] : [];
@@ -187,7 +187,7 @@ export function restartStudySession() {
 
   if (currentSessionIsForce) {
     const shuffledPool = shuffle([...pool]);
-    practiceSession = createPracticeSession(shuffledPool, { ...PRACTICE_CONFIG, TARGET_STREAK: 1 });
+    practiceSession = createPracticeSession(shuffledPool, { ...PRACTICE_CONFIG, TARGET_STREAK: 3 });
     const firstCard = pickNextPracticeCard(practiceSession);
     practiceSession.currentCard = firstCard;
     studyState.studySessionCards = firstCard ? [firstCard] : [];
@@ -512,7 +512,30 @@ export async function submitCardGrade(grade) {
   animateCardExit(fsrsRating);
 
   if (currentSessionIsForce && practiceSession) {
+    const prevGradCount = practiceSession.graduatedCards.length;
     processPracticeGrade(practiceSession, card, fsrsRating);
+    const justGraduated = practiceSession.graduatedCards.length > prevGradCount;
+
+    if (justGraduated) {
+      // Graduate card into the Today/Review queue (unsuspend + schedule with FSRS Good)
+      const gradSource = cardState.allCards.find(c => c.id === card.id) || card;
+      try {
+        const gradReceipt = await gradeReview({
+          card: { ...gradSource, suspended: false },
+          rating: Rating.Good,
+          now: Date.now(),
+          retention: getTargetRetention()
+        });
+        const gIdx = cardState.allCards.findIndex(c => c.id === card.id);
+        if (gIdx !== -1) cardState.allCards[gIdx] = gradReceipt.updated;
+        invalidateStatsCache();
+        await recordDailyReview();
+        onSyncRequest();
+        showToast('3/3! Added to Review tab', 'success');
+      } catch (err) {
+        console.warn('Failed to graduate practice card:', err);
+      }
+    }
 
     if (practiceSession.workingSet.length === 0) {
       setTimeout(() => {

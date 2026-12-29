@@ -63,7 +63,7 @@ export function updateMinimalHome() {
   const scopedCards = cardState.allCards.filter(card => !card.deleted && matchesDeckSelection(card, currentSelection));
   root.classList.toggle('has-no-cards', scopedCards.length === 0);
 
-  const dueCards = scopedCards.filter(card => isCardDue(card));
+  const dueCards = scopedCards.filter(card => isCardDue(card) && !isCardNew(card));
   const newCards = scopedCards.filter(card => isCardNew(card));
   const due = dueCards.length;
   const newCount = newCards.length;
@@ -162,7 +162,7 @@ function renderHeroDeckDropdown(choices, currentSelection) {
   const dueCounts = new Map();
   let totalDue = 0;
   for (const c of cardState.allCards) {
-    if (c.deleted || !isCardDue(c)) continue;
+    if (c.deleted || !isCardDue(c) || isCardNew(c)) continue;
     totalDue++;
     const folder = getCardFolder(c);
     const deck = getCardDeck(c);
@@ -185,6 +185,60 @@ function renderHeroDeckDropdown(choices, currentSelection) {
     });
     dropdown.appendChild(item);
   }
+}
+
+/**
+ * Opens a clean Practice vs Review chooser before starting a deck session.
+ */
+function openDeckModeModal(group, due, newCount) {
+  document.getElementById('koto-deck-mode-modal')?.remove();
+  const practicePool = group.cards.filter(c => isCardNew(c));
+  const effectivePracticePool = practicePool.length ? practicePool : group.cards;
+
+  const overlay = document.createElement('div');
+  overlay.id = 'koto-deck-mode-modal';
+  overlay.className = 'modal-overlay';
+  overlay.setAttribute('role', 'dialog');
+  overlay.setAttribute('aria-modal', 'true');
+  overlay.innerHTML = `
+    <div class="modal-card" style="max-width:400px;">
+      <div class="modal-head" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <h3 style="margin:0;font-size:18px;">${escapeHTML(group.deck)}</h3>
+        <button type="button" class="icon-btn" id="btn-dmm-close" aria-label="Close">×</button>
+      </div>
+      <p style="margin:0 0 16px;font-size:13.5px;color:var(--text-2, #656560);">Choose how you want to study this deck:</p>
+      <div style="display:flex;flex-direction:column;gap:10px;">
+        <button type="button" class="btn btn-primary" id="btn-dmm-practice" style="justify-content:space-between;width:100%;padding:12px 14px;display:flex;align-items:center;">
+          <span><strong>Practice</strong> <small style="opacity:0.85;">· 3 in a row → Review</small></span>
+          <span>${newCount || group.cards.length}</span>
+        </button>
+        <button type="button" class="btn btn-secondary" id="btn-dmm-review" ${due.length === 0 ? 'disabled' : ''} style="justify-content:space-between;width:100%;padding:12px 14px;display:flex;align-items:center;">
+          <span><strong>Review</strong> <small style="opacity:0.75;">· FSRS scheduled</small></span>
+          <span>${due.length} due</span>
+        </button>
+      </div>
+    </div>
+  `;
+
+  const close = () => overlay.remove();
+  overlay.addEventListener('click', e => { if (e.target === overlay) close(); });
+  overlay.querySelector('#btn-dmm-close')?.addEventListener('click', close);
+  overlay.querySelector('#btn-dmm-practice')?.addEventListener('click', async () => {
+    close();
+    const { startStudySession } = await import('./study.js');
+    switchView('view-review');
+    // Practice mode: force=true (3 in a row), recordFSRS=false until card hits 3/3 graduation
+    startStudySession(true, effectivePracticePool, group.deck, false);
+  });
+  overlay.querySelector('#btn-dmm-review')?.addEventListener('click', async () => {
+    if (!due.length) return;
+    close();
+    const { startStudySession } = await import('./study.js');
+    switchView('view-review');
+    startStudySession(false, due, group.deck, true);
+  });
+
+  document.body.appendChild(overlay);
 }
 
 /**
@@ -222,7 +276,8 @@ export function renderSimpleDecks() {
   let totalDueInLibrary = 0;
 
   for (const group of decks.slice(0, deckLimit)) {
-    const due = group.cards.filter(c => isCardDue(c));
+    const due = group.cards.filter(c => isCardDue(c) && !isCardNew(c));
+    const newCount = group.cards.filter(c => isCardNew(c)).length;
     totalDueInLibrary += due.length;
 
     let masteredCount = 0;
@@ -273,9 +328,9 @@ export function renderSimpleDecks() {
       </div>
 
       <div class="deck-card-bottom">
-        <span class="deck-due deck-due-pill ${due.length ? 'terracotta' : 'sage'}">${due.length ? `${due.length} ready` : 'Up to date'}</span>
+        <span class="deck-due deck-due-pill ${due.length ? 'terracotta' : 'sage'}">${due.length ? `${due.length} review` : (newCount ? `${newCount} to practice` : 'Up to date')}</span>
         <button type="button" class="btn ${due.length ? 'btn-primary' : 'btn-secondary'} deck-study">
-          ${due.length ? 'Study' : 'Practice'}
+          Open
           <span class="sr-only"> ${escapeHTML(group.deck)}</span>
         </button>
       </div>
@@ -288,10 +343,8 @@ export function renderSimpleDecks() {
       switchDecksTab('tab-browser');
     });
 
-    cardEl.querySelector('.deck-study').addEventListener('click', async () => {
-      const { startStudySession } = await import('./study.js');
-      switchView('view-review');
-      startStudySession(!due.length, due.length ? due : group.cards, group.deck, Boolean(due.length));
+    cardEl.querySelector('.deck-study').addEventListener('click', () => {
+      openDeckModeModal(group, due, newCount);
     });
 
     const menuBtn = cardEl.querySelector('.deck-row-menu-btn');
@@ -553,7 +606,7 @@ export function initMinimalUI() {
   document.getElementById('btn-library-study-all')?.addEventListener('click', async () => {
     const { startStudySession } = await import('./study.js');
     const allActive = cardState.allCards.filter(c => !c.deleted);
-    const dueCards = allActive.filter(c => isCardDue(c));
+    const dueCards = allActive.filter(c => isCardDue(c) && !isCardNew(c));
     switchView('view-review');
     startStudySession(dueCards.length === 0, dueCards.length ? dueCards : allActive, 'All Decks', dueCards.length > 0);
   });

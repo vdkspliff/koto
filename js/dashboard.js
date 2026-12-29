@@ -171,7 +171,7 @@ export function filterCards(customSelected = null) {
 export function calculateStats() {
   const now = Date.now();
   const filtered = filterCards();
-  cardState.dueCards = filtered.filter(c => isCardDue(c, now));
+  cardState.dueCards = filtered.filter(c => isCardDue(c, now) && !isCardNew(c));
   cardState.newCards = filtered.filter(c => isCardNew(c));
 }
 
@@ -185,7 +185,7 @@ export function updateUIStats() {
   if (dom.statNewCount) dom.statNewCount.textContent = String(newCount);
   if (dom.statTotalCount) dom.statTotalCount.textContent = String(filteredTotal);
 
-  const overallDue = cardState.allCards.filter(c => isCardDue(c, now)).length;
+  const overallDue = cardState.allCards.filter(c => isCardDue(c, now) && !isCardNew(c)).length;
   if (dom.navDueBadge) {
     dom.navDueBadge.textContent = overallDue;
     dom.navDueBadge.classList.toggle("hidden", overallDue === 0);
