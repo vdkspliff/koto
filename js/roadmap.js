@@ -4,8 +4,47 @@
 
 import { GRAMMAR_ROADMAP, GRAMMAR_LEVEL_XP, GRAMMAR_BY_ID } from './grammar-data.js';
 import { calculateSkillXP, readGrammarProgress, writeGrammarProgress, emitXpChanged } from './xp.js';
+import { cardState } from './state.js';
+import { createDefaultFSRSStats } from '../fsrs.js';
+import { loadCardsFromDB } from './cards.js';
+import * as db from '../db.js';
 import { escapeHTML } from './utils.js';
 import { showToast } from './ui.js';
+
+const GRAMMAR_DECK = 'Grammar Core';
+
+function hasGrammarCard(id) {
+  const cardId = `grammar-srs-${id}`;
+  return (cardState.allCards || []).some(c => !c.deleted && c.id === cardId);
+}
+
+async function sendGrammarToSRS(id) {
+  const item = GRAMMAR_BY_ID.get(id);
+  if (!item) return;
+  if (hasGrammarCard(id)) {
+    showToast('Already in your Grammar Core deck', 'info');
+    return;
+  }
+  const escapedPattern = item.pattern.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const clozeFront = item.jp && item.jp.includes(item.pattern)
+    ? item.jp.replace(new RegExp(escapedPattern), '[ ... ]')
+    : `${item.meaning}<br><small>Fill the grammar pattern</small>`;
+
+  await db.saveCard({
+    id: `grammar-srs-${item.id}`,
+    front: clozeFront,
+    back: `${item.pattern} — ${item.meaning}`,
+    sub: `Core ${item.level} · Grammar`,
+    description: `${item.form}<br>${item.desc}<br><br><strong>Example:</strong> ${item.jp}<br>${item.en}`,
+    folder: '',
+    deck: GRAMMAR_DECK,
+    fsrs_stats: createDefaultFSRSStats(),
+    last_modified: Date.now()
+  });
+  await loadCardsFromDB();
+  render();
+  showToast(`Added "${item.pattern}" to ${GRAMMAR_DECK}`, 'success');
+}
 
 let activeLevel = 'N5'; // 'ALL' | 'N5' | 'N4' | 'N3'
 let activeStatus = 'all'; // 'all' | 'todo' | 'done'
@@ -108,10 +147,10 @@ function renderHeroXP() {
 
 function renderLevelTabs(grammarCounts) {
   const tabs = [
-    { id: 'N5', label: 'N5', meta: `${grammarCounts.N5.done}/${grammarCounts.N5.total}`, pct: Math.round((grammarCounts.N5.done / Math.max(1, grammarCounts.N5.total)) * 100) },
-    { id: 'N4', label: 'N4', meta: `${grammarCounts.N4.done}/${grammarCounts.N4.total}`, pct: Math.round((grammarCounts.N4.done / Math.max(1, grammarCounts.N4.total)) * 100) },
-    { id: 'N3', label: 'N3', meta: `${grammarCounts.N3.done}/${grammarCounts.N3.total}`, pct: Math.round((grammarCounts.N3.done / Math.max(1, grammarCounts.N3.total)) * 100) },
-    { id: 'ALL', label: 'All', meta: `${grammarCounts.done}/${grammarCounts.total}`, pct: Math.round((grammarCounts.done / Math.max(1, grammarCounts.total)) * 100) }
+    { id: 'N5', label: 'Core N5', meta: `${grammarCounts.N5.done}/${grammarCounts.N5.total}`, pct: Math.round((grammarCounts.N5.done / Math.max(1, grammarCounts.N5.total)) * 100) },
+    { id: 'N4', label: 'Core N4', meta: `${grammarCounts.N4.done}/${grammarCounts.N4.total}`, pct: Math.round((grammarCounts.N4.done / Math.max(1, grammarCounts.N4.total)) * 100) },
+    { id: 'N3', label: 'Core N3', meta: `${grammarCounts.N3.done}/${grammarCounts.N3.total}`, pct: Math.round((grammarCounts.N3.done / Math.max(1, grammarCounts.N3.total)) * 100) },
+    { id: 'ALL', label: 'All Core', meta: `${grammarCounts.done}/${grammarCounts.total}`, pct: Math.round((grammarCounts.done / Math.max(1, grammarCounts.total)) * 100) }
   ];
 
   return `
@@ -175,6 +214,11 @@ function renderChapters() {
                 <div class="grammar-ex-jp">${escapeHTML(item.jp)}</div>
                 <div class="grammar-ex-en">${escapeHTML(item.en)}</div>
               </div>
+              <div class="grammar-detail-actions">
+                <button type="button" class="btn ${hasGrammarCard(item.id) ? 'btn-secondary' : 'btn-primary'} btn-sm" data-srs-id="${escapeHTML(item.id)}" ${hasGrammarCard(item.id) ? 'disabled' : ''}>
+                  ${hasGrammarCard(item.id) ? 'In SRS ✓' : 'Send to SRS'}
+                </button>
+              </div>
             </div>
           ` : ''}
         </div>
@@ -219,7 +263,7 @@ function render() {
     <div class="view-header roadmap-header">
       <div>
         <h2>Roadmap</h2>
-        <p>Track your JLPT journey from N5 to N3. Learn kanji, memorize words, and check grammar points to level up.</p>
+        <p>Curated 120-point core across Core N5, N4 &amp; N3. Check off points or send them straight into Today SRS.</p>
       </div>
     </div>
 
@@ -273,6 +317,12 @@ function render() {
       if (expandedIds.has(id)) expandedIds.delete(id);
       else expandedIds.add(id);
       render();
+    });
+  });
+
+  root.querySelectorAll('[data-srs-id]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      sendGrammarToSRS(btn.getAttribute('data-srs-id'));
     });
   });
 

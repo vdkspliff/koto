@@ -300,7 +300,7 @@ export function getCardNextReview(card) {
 }
 
 export function isCardDue(card, now = Date.now()) {
-  if (!card || card.deleted) return false;
+  if (!card || card.deleted || card.suspended) return false;
   return getCardNextReview(card) <= now;
 }
 

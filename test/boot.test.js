@@ -54,7 +54,7 @@ try {
       Date.now = () => timestamp + 2000;
       document.querySelector('.app-nav [data-view="view-decks"]').click();
       await new Promise(resolve => setImmediate(resolve));
-      assert.ok(document.querySelector('.deck-due').textContent.includes('1 ready'));
+      assert.ok(document.querySelector('.deck-due').textContent.includes('1 review'));
       document.querySelector('.app-nav [data-view="view-review"]').click();
       assert.equal(document.getElementById('stat-due-count').textContent, '1');
     } finally { Date.now = now; }

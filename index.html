@@ -260,6 +260,15 @@
             </div>
           </div>
 
+          <button type="button" class="today-kanji-row" id="btn-today-kanji-summary" aria-label="Open Kanji Lab">
+            <span class="today-kanji-glyph" aria-hidden="true">字</span>
+            <span class="today-kanji-info">
+              <strong>Kanji Lab</strong>
+              <span id="today-kanji-counts">0 lessons · 0 reviews</span>
+            </span>
+            <span class="today-kanji-arrow" aria-hidden="true">→</span>
+          </button>
+
           <select id="deck-select" class="hidden">
             <option value="all">All decks</option>
           </select>
@@ -335,7 +344,7 @@
               <!-- Front Face -->
               <div class="card-face card-front" aria-hidden="false">
                 <div class="card-tag-row">
-                  <div class="card-tag">QUESTION</div>
+                  <div class="card-tag" id="card-front-tag">QUESTION</div>
                   <div class="card-mastery-pill hidden" id="practice-mastery-pill-front"
                     title="In-session practice mastery progress">
                     <span class="mastery-dots">○ ○ ○</span>
@@ -351,14 +360,16 @@
               <!-- Back Face -->
               <div class="card-face card-back" aria-hidden="true">
                 <div class="card-tag-row">
-                  <div class="card-tag">ANSWER</div>
+                  <div class="card-tag" id="card-back-tag">ANSWER</div>
                   <div class="card-mastery-pill hidden" id="practice-mastery-pill-back"
                     title="In-session practice mastery progress">
                     <span class="mastery-dots">○ ○ ○</span>
                     <span class="mastery-label">0/3</span>
                   </div>
                 </div>
-                <div class="card-text-wrapper scrollable-y">
+                <div class="card-text-wrapper">
+                  <div class="card-back-prompt hidden" id="card-back-prompt"></div>
+                  <hr class="card-divider card-prompt-divider hidden" id="card-back-prompt-divider">
                   <div class="card-subtext" id="card-back-sub"></div>
                   <div class="card-content" id="card-back-content">There are no cards available</div>
                   <hr class="card-divider hidden" id="card-back-divider">
@@ -376,31 +387,35 @@
 
             <div id="study-grading-bar" class="study-grading-bar hidden">
               <div class="grading-title">Did you remember?</div>
-              <div class="simple-grade-actions"><button class="btn-grade grade-again" data-grade="1"
+              <div class="kanji-grading-rule hidden" id="kanji-grading-rule">
+                <strong>Got it:</strong> core meaning + 1 N5 word/reading · <strong>Again:</strong> blanked or mixed up similar kanji (右/左, 待/持)
+              </div>
+              <div class="simple-grade-actions">
+                <button class="btn-grade grade-again" data-grade="1"
                   title="Incorrect recall / Lapse (Key: 1)">
                   <span class="grade-interval" id="grade-interval-1">&lt;10m</span>
                   <span class="grade-num">1</span>
                   <span class="grade-label">Again</span>
-                </button><button class="btn-grade grade-good" data-grade="3"
-                  title="Correct recall with effort (Key: 3)">
+                </button>
+                <button class="btn-grade grade-hard" data-grade="2"
+                  title="Difficult recall (Key: 2)">
+                  <span class="grade-interval" id="grade-interval-2">1d</span>
+                  <span class="grade-num">2</span>
+                  <span class="grade-label">Hard</span>
+                </button>
+                <button class="btn-grade grade-good" data-grade="3"
+                  title="Correct recall with effort (Key: 3 or Space)">
                   <span class="grade-interval" id="grade-interval-3">3d</span>
                   <span class="grade-num">3</span>
                   <span class="grade-label">Got it</span>
-                </button></div>
-              <details class="extra-ratings quiet-options">
-                <summary>More rating options</summary>
-                <div class="extra-rating-actions"><button class="btn-grade grade-hard" data-grade="2"
-                    title="Difficult recall (Key: 2)">
-                    <span class="grade-interval" id="grade-interval-2">1d</span>
-                    <span class="grade-num">2</span>
-                    <span class="grade-label">Hard</span>
-                  </button><button class="btn-grade grade-easy" data-grade="4"
-                    title="Instant, effortless recall (Key: 4)">
-                    <span class="grade-interval" id="grade-interval-4">7d</span>
-                    <span class="grade-num">4</span>
-                    <span class="grade-label">Easy</span>
-                  </button></div>
-              </details>
+                </button>
+                <button class="btn-grade grade-easy" data-grade="4"
+                  title="Instant, effortless recall (Key: 4)">
+                  <span class="grade-interval" id="grade-interval-4">7d</span>
+                  <span class="grade-num">4</span>
+                  <span class="grade-label">Easy</span>
+                </button>
+              </div>
             </div>
           </div>
 
@@ -455,8 +470,6 @@
               </div>
             </div>
             <button type="button" class="btn btn-secondary btn-sm" data-view="view-import">Import</button>
-            <button type="button" class="btn btn-secondary btn-sm" data-open-add="" data-deck-tab="tab-add">Add
-              card</button>
             <button type="button" id="btn-library-study-all" class="btn btn-primary btn-sm">Study all (<span
                 id="library-total-due-count">0</span>)</button>
           </div>
@@ -1247,6 +1260,28 @@
                   <option value="0" selected="">Unlimited (All ready cards)</option>
                 </select>
                 <small class="help-text">A manageable cap keeps study streaks sustainable without burnout.</small>
+              </div>
+
+              <!-- Daily New Card Cap -->
+              <div class="form-group" style="margin-top: 20px;">
+                <label class="input-label" for="settings-new-cap">Daily New Cards</label>
+                <div class="segmented-control" id="segmented-new-cap">
+                  <button type="button" class="segmented-btn" data-new-cap="5">5</button>
+                  <button type="button" class="segmented-btn" data-new-cap="10">10</button>
+                  <button type="button" class="segmented-btn active" data-new-cap="15">15</button>
+                  <button type="button" class="segmented-btn" data-new-cap="20">20</button>
+                  <button type="button" class="segmented-btn" data-new-cap="30">30</button>
+                  <button type="button" class="segmented-btn" data-new-cap="0">All</button>
+                </div>
+                <select id="settings-new-cap" class="sr-only" aria-label="Daily New Cards">
+                  <option value="5">5 new/day</option>
+                  <option value="10">10 new/day</option>
+                  <option value="15" selected="">15 new/day</option>
+                  <option value="20">20 new/day</option>
+                  <option value="30">30 new/day</option>
+                  <option value="0">All (no cap)</option>
+                </select>
+                <small class="help-text">Steady-state reviews stabilize around 8–10× your daily new-card rate.</small>
               </div>
 
               <!-- Target Retention Slider with Live Workload Preview -->

@@ -199,9 +199,10 @@ export function analyzeDecks(cards = [], reviewLogs = [], options = {}) {
     if (cid) cardMap.set(cid, c);
   });
 
-  // Filter relevant review logs
+  // Filter relevant review logs (exclude dry-run practice_buffer logs so recall reflects real FSRS reviews)
   const filteredLogs = (reviewLogs || []).filter(log => {
     if (!log || !log.timestamp) return false;
+    if (log.mode === "practice_buffer") return false;
     if (timeLimit > 0 && log.timestamp < timeLimit) return false;
     return true;
   });
@@ -250,6 +251,9 @@ export function analyzeDecks(cards = [], reviewLogs = [], options = {}) {
   let overallStabilityGain = 0;
   let overallDurationMs = 0;
   let overallDurationCount = 0;
+  let overallReviewedCardCount = 0;
+  let overallStabilitySum = 0;
+  let overallDifficultySum = 0;
 
   allKeys.forEach(key => {
     const deckInfo = deckCardsMap.get(key) || { folder: "", deck: key, cards: [] };
@@ -397,6 +401,9 @@ export function analyzeDecks(cards = [], reviewLogs = [], options = {}) {
     overallStabilityGain += netStabilityGain;
     overallDurationMs += totalDuration;
     overallDurationCount += durationLogCount;
+    overallReviewedCardCount += reviewedCardCount;
+    overallStabilitySum += totalStability;
+    overallDifficultySum += totalDifficulty;
   });
 
   // Sort decks: Most reviewed first by default
@@ -408,12 +415,14 @@ export function analyzeDecks(cards = [], reviewLogs = [], options = {}) {
   const overallCalibrationDelta = overallReviewsCount > 0 ? overallRetention - targetRetention : 0;
   const overallVelocity = overallReviewsCount > 0 ? Math.round((overallStabilityGain / overallReviewsCount) * 100) / 100 : 0;
   const overallAvgDurationMs = overallDurationCount > 0 ? Math.round(overallDurationMs / overallDurationCount) : 0;
+  const overallAvgStability = overallReviewedCardCount > 0 ? Math.round((overallStabilitySum / overallReviewedCardCount) * 10) / 10 : 0;
+  const overallAvgDifficulty = overallReviewedCardCount > 0 ? Math.round((overallDifficultySum / overallReviewedCardCount) * 10) / 10 : null;
 
   const { score: overallEfficiencyScore, grade: overallEfficiencyGrade } = calculateEfficiencyScore({
     retentionRate: overallRetention,
     targetRetention,
     stabilityVelocity: overallVelocity,
-    avgDifficulty: 5.0,
+    avgDifficulty: overallAvgDifficulty ?? 5.0,
     avgDurationMs: overallAvgDurationMs
   });
 
@@ -422,6 +431,7 @@ export function analyzeDecks(cards = [], reviewLogs = [], options = {}) {
     summary: {
       totalDecks: deckResults.length,
       totalCards: overallCardsCount,
+      reviewedCardCount: overallReviewedCardCount,
       totalReviews: overallReviewsCount,
       passedReviews: overallPassesCount,
       failedReviews: overallLapsesCount,
@@ -429,6 +439,8 @@ export function analyzeDecks(cards = [], reviewLogs = [], options = {}) {
       wilsonCI: overallWilson,
       targetRetention,
       calibrationDelta: Math.round(overallCalibrationDelta * 1000) / 1000,
+      avgStability: overallAvgStability,
+      avgDifficulty: overallAvgDifficulty,
       stabilityVelocity: overallVelocity,
       avgDurationMs: overallAvgDurationMs,
       efficiencyScore: overallEfficiencyScore,
@@ -454,10 +466,10 @@ export function analyzeCardFriction(cards = [], reviewLogs = [], options = {}) {
   const limit = options.limit || 30;
   const selectedDeck = options.selectedDeck || "all";
 
-  // Group review logs by card ID for telemetry
+  // Group review logs by card ID for telemetry (exclude dry-run practice_buffer logs)
   const logStatsByCard = new Map();
   (reviewLogs || []).forEach(log => {
-    if (!log || !log.card_id) return;
+    if (!log || !log.card_id || log.mode === "practice_buffer") return;
     const cid = log.card_id;
     if (!logStatsByCard.has(cid)) {
       logStatsByCard.set(cid, {
@@ -722,7 +734,7 @@ export function calculateModelCalibration(reviewLogs = []) {
   let brierSum = 0;
 
   (reviewLogs || []).forEach(log => {
-    if (!log) return;
+    if (!log || log.mode === "practice_buffer") return;
     const g = Number(log.grade) || 0;
     if (g < 1 || g > 4) return;
 

@@ -78,6 +78,11 @@ function isItemDue(item, now = Date.now()) {
   return (rec.nextReview || 0) <= now;
 }
 
+export function getKanjiLabCounts() {
+  loadProgress();
+  return getCounts();
+}
+
 function getCounts() {
   const now = Date.now();
   let lessons = 0;
@@ -381,7 +386,7 @@ function renderDashboard(root) {
           <span class="kanji-action-badge">${availableLessons.length}</span>
         </div>
         <div class="kanji-action-title">${availableLessons.length ? 'Learn new items' : 'All caught up'}</div>
-        <div class="kanji-action-sub">${availableLessons.length ? `Next batch: ${availableLessons.slice(0, LESSON_BATCH_SIZE).map(i => i.char).join(' ')}` : 'Pass reviews to unlock the next tier.'}</div>
+        <div class="kanji-action-sub">${availableLessons.length ? `Next batch: ${availableLessons.slice(0, LESSON_BATCH_SIZE).map(i => `<span class="kanji-batch-chip">${escapeHTML(i.char)}</span>`).join('<span class="kanji-batch-sep" aria-hidden="true">·</span>')}` : 'Pass reviews to unlock the next tier.'}</div>
       </button>
 
       <button type="button" class="kanji-action-card is-reviews ${due.length ? '' : 'is-empty'}" id="btn-kanji-start-reviews">
@@ -485,7 +490,7 @@ function renderLesson(root) {
       bodyHtml = `
         <div class="kanji-lesson-block">
           <div class="kanji-lesson-big-val">${escapeHTML(item.reading)}</div>
-          <div class="kanji-lesson-synonyms">${escapeHTML(item.partOfSpeech || 'word')}</div>
+          <div class="kanji-lesson-synonyms">${escapeHTML(item.partOfSpeech || 'word')}${item.irregular ? ' <span class="kanji-irregular-pill">Irregular reading</span>' : ''}</div>
           <p class="kanji-lesson-mnemonic">${escapeHTML(item.mnemonic)}</p>
         </div>
       `;
@@ -510,7 +515,7 @@ function renderLesson(root) {
       </div>
 
       <div class="kanji-hero-banner type-${item.type}">
-        <span class="kanji-banner-pill">${getTypeLabel(item.type)} · Level ${item.level}</span>
+        <span class="kanji-banner-pill">${getTypeLabel(item.type)} · Level ${item.level}</span>${item.irregular ? ' <span class="kanji-irregular-pill is-on-banner">Irregular reading</span>' : ''}
         <div class="kanji-banner-char">${escapeHTML(item.char)}</div>
         <div class="kanji-banner-meaning">${escapeHTML(item.meaning)}</div>
       </div>
@@ -592,7 +597,7 @@ function renderReview(root) {
       <div class="kanji-info-grid">
         <div><span>Meaning</span><strong>${escapeHTML(item.meaning)}</strong></div>
         ${item.type === 'kanji' ? `<div><span>On’yomi</span><strong>${escapeHTML((item.readings?.on || []).join(', ') || '—')}</strong></div><div><span>Kun’yomi</span><strong>${escapeHTML((item.readings?.kun || []).join(', ') || '—')}</strong></div>` : ''}
-        ${item.type === 'vocab' ? `<div><span>Reading</span><strong>${escapeHTML(item.reading)}</strong></div>` : ''}
+        ${item.type === 'vocab' ? `<div><span>Reading</span><strong>${escapeHTML(item.reading)}</strong>${item.irregular ? ' <span class="kanji-irregular-pill">Irregular reading</span>' : ''}</div>` : ''}
       </div>
       <p class="kanji-info-mnemonic">${escapeHTML(isReading && item.readingMnemonic ? item.readingMnemonic : item.mnemonic)}</p>
     </div>

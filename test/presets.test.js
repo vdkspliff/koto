@@ -10,6 +10,8 @@ globalThis.localStorage = win.localStorage;
 globalThis.CustomEvent = win.CustomEvent;
 
 import * as db from '../db.js';
+import { isCardDue } from '../fsrs.js';
+import { gradeReview, undoReview } from '../js/services/reviews.js';
 import { validateCards } from '../js/domain/data.js';
 import {
   NIHONGO_SHOHO_FOLDER,
@@ -75,4 +77,37 @@ await test('loadAllNihongoShohoLessons supports core-only filtering and upgrades
   const cards = await db.getCards();
   validateCards(cards);
   assert.equal(cards.length, NIHONGO_SHOHO_AUDIT_STATS.totalKept);
+  assert.ok(cards.every(c => c.suspended === true && !isCardDue(c)), 'New Shoho cards must start in Practice Mode (not dumped into due queue)');
+});
+
+await test('grading a Practice-first Shoho card with FSRS unlocks it for scheduled review and undo re-suspends it', async () => {
+  await loadNihongoShohoLesson(1, { notify: false });
+  const card = (await db.getCards())[0];
+  assert.equal(card.suspended, true);
+  assert.equal(isCardDue(card), false);
+
+  const receipt = await gradeReview(card, 3, { now: 1000, logId: 'shoho-grad-1' });
+  const savedAfter = (await db.getCards()).find(c => c.id === card.id);
+  assert.equal(savedAfter.suspended, undefined);
+  assert.equal(savedAfter.fsrs_stats.repetitions, 1);
+
+  await undoReview(receipt, 1100);
+  const savedUndo = (await db.getCards()).find(c => c.id === card.id);
+  assert.equal(savedUndo.suspended, true);
+  assert.equal(isCardDue(savedUndo), false);
+});
+
+await test('important Nihongo Shoho words include concise context examples on the back only', async () => {
+  await loadAllNihongoShohoLessons({ priority: 'all', notify: false });
+  const cards = await db.getCards();
+  const withExamples = cards.filter(c => String(c.description || '').includes('<strong>Example:</strong>'));
+  assert.ok(withExamples.length >= 150, `Expected at least 150 context examples, got ${withExamples.length}`);
+  assert.ok(withExamples.every(c => c.sub === undefined));
+  const meet = cards.find(c => c.front === '会う');
+  assert.ok(meet && meet.description.includes('友だちに会います'));
+
+  // Restraint check: no useless filler notes
+  const america = cards.find(c => c.front === 'アメリカ');
+  assert.equal(america.description, '');
+  assert.ok(cards.every(c => !/Common country name|Everyday loanword|\bLoanword\b|Basic geography|In book:/i.test(c.description || '')));
 });

@@ -3,7 +3,8 @@
  *
  * Extracted verbatim from the scanned textbook's `◎ あたらしい ことば` / `◎ 新しい 言葉`
  * sections (учебник/006.png–302.png), deduplicated across lessons, and audited for
- * modern Japanese usefulness.
+ * modern Japanese usefulness. Notes and examples are included with restraint — only
+ * where they teach something genuinely non-obvious.
  *
  * Full audit log (including every skipped outdated/rare word): docs/nihongo-shoho-audit.md
  */
@@ -51,7 +52,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "In book: にほんご"
+        "note": ""
       },
       {
         "front": "英語",
@@ -60,7 +61,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "In book: えいご"
+        "note": ""
       },
       {
         "front": "先生",
@@ -69,7 +70,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "In book: せんせい"
+        "note": ""
       },
       {
         "front": "学生",
@@ -78,7 +79,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "In book: がくせい"
+        "note": ""
       },
       {
         "front": "人",
@@ -87,7 +88,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "In book: ひと"
+        "note": ""
       },
       {
         "front": "方",
@@ -96,7 +97,12 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Polite equivalent of 人; e.g. この方"
+        "note": "Polite form of 人",
+        "example": {
+          "jp": "あの方はどなたですか。",
+          "reading": "あのかたはどなたですか。",
+          "en": "Who is that person? (polite)"
+        }
       },
       {
         "front": "男",
@@ -105,7 +111,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Often used as 男の人 / 男の子"
+        "note": ""
       },
       {
         "front": "女",
@@ -114,7 +120,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Often used as 女の人 / 女の子"
+        "note": ""
       },
       {
         "front": "日本",
@@ -132,7 +138,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "useful",
-        "note": "Common country name"
+        "note": ""
       },
       {
         "front": "アメリカ",
@@ -141,7 +147,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "useful",
-        "note": "Common country name"
+        "note": ""
       },
       {
         "front": "イギリス",
@@ -150,7 +156,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "useful",
-        "note": "Common country name"
+        "note": ""
       },
       {
         "front": "フランス",
@@ -159,7 +165,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "useful",
-        "note": "Common country name"
+        "note": ""
       },
       {
         "front": "オーストラリア",
@@ -168,7 +174,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "useful",
-        "note": "Common country name"
+        "note": ""
       },
       {
         "front": "私",
@@ -177,7 +183,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "pronoun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Neutral polite first-person pronoun"
+        "note": "Neutral polite 'I'"
       },
       {
         "front": "あなた",
@@ -186,7 +192,12 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "pronoun",
         "jlpt": "N5",
         "priority": "useful",
-        "note": "Avoid overuse; Japanese usually uses name + さん"
+        "note": "Avoid overuse — use name + さん when known",
+        "example": {
+          "jp": "あなたの名前は何ですか。",
+          "reading": "あなたのなまえはなんですか。",
+          "en": "What is your name? (use 〜さん when known)"
+        }
       },
       {
         "front": "だれ",
@@ -195,7 +206,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "pronoun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Plain 'who'; kanji 誰"
+        "note": ""
       },
       {
         "front": "どなた",
@@ -204,7 +215,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "pronoun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Polite equivalent of だれ"
+        "note": "Polite form of だれ"
       },
       {
         "front": "この",
@@ -213,7 +224,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "adnominal",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Ko-so-a-do demonstrative (near speaker)"
+        "note": ""
       },
       {
         "front": "その",
@@ -222,7 +233,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "adnominal",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Ko-so-a-do demonstrative (near listener)"
+        "note": ""
       },
       {
         "front": "あの",
@@ -231,7 +242,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "adnominal",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Ko-so-a-do demonstrative (far from both)"
+        "note": ""
       },
       {
         "front": "どの",
@@ -240,7 +251,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "adnominal",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Ko-so-a-do question modifier"
+        "note": ""
       },
       {
         "front": "はい",
@@ -249,7 +260,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "expression",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Polite affirmative"
+        "note": ""
       },
       {
         "front": "いいえ",
@@ -258,7 +269,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "expression",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Polite negative"
+        "note": ""
       },
       {
         "front": "こんにちは",
@@ -276,7 +287,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "expression",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Used only on first meeting"
+        "note": ""
       },
       {
         "front": "どうぞよろしく",
@@ -285,7 +296,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "expression",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Short for どうぞよろしくお願いします"
+        "note": ""
       },
       {
         "front": "〜人（国籍）",
@@ -294,7 +305,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "suffix",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Attach to country name"
+        "note": ""
       },
       {
         "front": "〜さん",
@@ -303,7 +314,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "suffix",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Standard respectful title"
+        "note": ""
       },
       {
         "front": "〜語",
@@ -312,7 +323,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "suffix",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Attach to country name"
+        "note": ""
       }
     ]
   },
@@ -333,7 +344,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "In book: つくえ"
+        "note": ""
       },
       {
         "front": "いす",
@@ -342,7 +353,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Usually written in kana (kanji 椅子)"
+        "note": ""
       },
       {
         "front": "電気",
@@ -351,7 +362,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "In book: でんき"
+        "note": ""
       },
       {
         "front": "本",
@@ -360,7 +371,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "In book: ほん"
+        "note": ""
       },
       {
         "front": "鉛筆",
@@ -369,7 +380,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "In book: えんぴつ"
+        "note": ""
       },
       {
         "front": "新聞",
@@ -378,7 +389,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "In book: しんぶん"
+        "note": ""
       },
       {
         "front": "時計",
@@ -387,7 +398,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "In book: とけい"
+        "note": ""
       },
       {
         "front": "靴",
@@ -396,7 +407,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "In book: くつ"
+        "note": ""
       },
       {
         "front": "家",
@@ -405,7 +416,12 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Reads うち for one's own home, いえ for physical house"
+        "note": "うち (one's home) / いえ (physical building)",
+        "example": {
+          "jp": "今、家に帰ります。",
+          "reading": "いま、うちにかえります。",
+          "en": "I am going home now."
+        }
       },
       {
         "front": "電車",
@@ -414,7 +430,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "In book: でんしゃ"
+        "note": ""
       },
       {
         "front": "傘",
@@ -423,7 +439,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "In book: かさ"
+        "note": ""
       },
       {
         "front": "帽子",
@@ -432,7 +448,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "In book: ぼうし"
+        "note": ""
       },
       {
         "front": "車",
@@ -441,7 +457,12 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Book uses じどうしゃ; modern speech strongly prefers 車 (くるま)"
+        "note": "Modern speech prefers 車 over book's じどうしゃ",
+        "example": {
+          "jp": "車で駅まで行きます。",
+          "reading": "くるまでえきまでいきます。",
+          "en": "I go to the station by car."
+        }
       },
       {
         "front": "かばん",
@@ -450,7 +471,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Usually kana in everyday writing"
+        "note": ""
       },
       {
         "front": "靴下",
@@ -459,7 +480,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "In book: くつした"
+        "note": ""
       },
       {
         "front": "ネクタイ",
@@ -468,7 +489,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "useful",
-        "note": "Loanword"
+        "note": ""
       },
       {
         "front": "スリッパ",
@@ -477,7 +498,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "useful",
-        "note": "Essential for Japanese homes"
+        "note": ""
       },
       {
         "front": "眼鏡",
@@ -486,7 +507,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Often written in kana: めがね"
+        "note": ""
       },
       {
         "front": "シャツ",
@@ -495,7 +516,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Loanword"
+        "note": ""
       },
       {
         "front": "上着",
@@ -504,7 +525,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "useful",
-        "note": "In book: うわぎ"
+        "note": ""
       },
       {
         "front": "ズボン",
@@ -513,7 +534,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Also パンツ in modern fashion"
+        "note": ""
       },
       {
         "front": "スカート",
@@ -522,7 +543,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "useful",
-        "note": "Loanword"
+        "note": ""
       },
       {
         "front": "サンダル",
@@ -531,7 +552,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "useful",
-        "note": "Loanword"
+        "note": ""
       },
       {
         "front": "これ",
@@ -540,7 +561,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "pronoun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Standalone demonstrative"
+        "note": ""
       },
       {
         "front": "それ",
@@ -549,7 +570,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "pronoun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Standalone demonstrative"
+        "note": ""
       },
       {
         "front": "あれ",
@@ -558,7 +579,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "pronoun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Standalone demonstrative"
+        "note": ""
       },
       {
         "front": "どれ",
@@ -567,7 +588,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "pronoun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Standalone question pronoun"
+        "note": ""
       },
       {
         "front": "何",
@@ -576,7 +597,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "pronoun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Also read なに depending on following sound"
+        "note": "Read なに or なん depending on following sound"
       }
     ]
   },
@@ -597,7 +618,12 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "In book: でんわ; 電話をかける = make a call"
+        "note": "",
+        "example": {
+          "jp": "あとで電話をかけます。",
+          "reading": "あとででんわをかけます。",
+          "en": "I'll call you later."
+        }
       },
       {
         "front": "テレビ",
@@ -606,7 +632,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Everyday loanword"
+        "note": ""
       },
       {
         "front": "ベッド",
@@ -615,7 +641,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Everyday loanword"
+        "note": ""
       },
       {
         "front": "部屋",
@@ -624,7 +650,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "In book: へや"
+        "note": ""
       },
       {
         "front": "台所",
@@ -642,7 +668,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "In book: れいぞうこ"
+        "note": ""
       },
       {
         "front": "中",
@@ -651,7 +677,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Spatial noun"
+        "note": ""
       },
       {
         "front": "上",
@@ -660,7 +686,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Spatial noun"
+        "note": ""
       },
       {
         "front": "下",
@@ -669,7 +695,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Spatial noun"
+        "note": ""
       },
       {
         "front": "そば",
@@ -678,7 +704,12 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "useful",
-        "note": "Also 近く (ちかく) in modern speech"
+        "note": "",
+        "example": {
+          "jp": "駅は銀行のそばにあります。",
+          "reading": "えきはぎんこうのそばにあります。",
+          "en": "The station is next to the bank."
+        }
       },
       {
         "front": "向こう",
@@ -687,7 +718,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "useful",
-        "note": "In book: むこう"
+        "note": ""
       },
       {
         "front": "野菜",
@@ -696,7 +727,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "In book: やさい"
+        "note": ""
       },
       {
         "front": "果物",
@@ -705,7 +736,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "In book: くだもの"
+        "note": ""
       },
       {
         "front": "牛乳",
@@ -714,7 +745,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "In book: ぎゅうにゅう"
+        "note": ""
       },
       {
         "front": "卵",
@@ -723,7 +754,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "In book: たまご"
+        "note": ""
       },
       {
         "front": "ご飯",
@@ -732,7 +763,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "In book: ごはん"
+        "note": ""
       },
       {
         "front": "病院",
@@ -741,7 +772,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "In book: びょういん"
+        "note": ""
       },
       {
         "front": "工場",
@@ -750,7 +781,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N4",
         "priority": "useful",
-        "note": "In book: こうじょう"
+        "note": ""
       },
       {
         "front": "学校",
@@ -759,7 +790,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "In book: がっこう"
+        "note": ""
       },
       {
         "front": "教室",
@@ -768,7 +799,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "In book: きょうしつ"
+        "note": ""
       },
       {
         "front": "駅",
@@ -777,7 +808,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "In book: えき"
+        "note": ""
       },
       {
         "front": "郵便局",
@@ -786,7 +817,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "In book: ゆうびんきょく"
+        "note": ""
       },
       {
         "front": "山",
@@ -795,7 +826,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Basic geography"
+        "note": ""
       },
       {
         "front": "川",
@@ -804,7 +835,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Basic geography"
+        "note": ""
       },
       {
         "front": "はさみ",
@@ -813,7 +844,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "useful",
-        "note": "Usually written in kana"
+        "note": ""
       },
       {
         "front": "ナイフ",
@@ -822,7 +853,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "useful",
-        "note": "Loanword"
+        "note": ""
       },
       {
         "front": "ノート",
@@ -831,7 +862,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Loanword"
+        "note": ""
       },
       {
         "front": "消しゴム",
@@ -840,7 +871,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "useful",
-        "note": "In book: けしゴム"
+        "note": ""
       },
       {
         "front": "紙",
@@ -849,7 +880,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "In book: かみ"
+        "note": ""
       },
       {
         "front": "ここ",
@@ -858,7 +889,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "pronoun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Near speaker"
+        "note": ""
       },
       {
         "front": "そこ",
@@ -867,7 +898,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "pronoun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Near listener"
+        "note": ""
       },
       {
         "front": "あそこ",
@@ -876,7 +907,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "pronoun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Far from both"
+        "note": ""
       },
       {
         "front": "どこ",
@@ -885,7 +916,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "pronoun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Question word"
+        "note": ""
       },
       {
         "front": "ある",
@@ -894,7 +925,12 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "verb-godan",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Polite form: あります"
+        "note": "",
+        "example": {
+          "jp": "机の上に本があります。",
+          "reading": "つくえのうえにほんがあります。",
+          "en": "There is a book on the desk. (inanimate)"
+        }
       },
       {
         "front": "何も",
@@ -903,7 +939,12 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "expression",
         "jlpt": "N5",
         "priority": "core",
-        "note": "e.g. 何もありません"
+        "note": "With negative",
+        "example": {
+          "jp": "冷蔵庫に何もありません。",
+          "reading": "れいぞうこになにもありません。",
+          "en": "There is nothing in the fridge."
+        }
       },
       {
         "front": "何か",
@@ -912,7 +953,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "pronoun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "e.g. 何かありますか"
+        "note": ""
       }
     ]
   },
@@ -933,7 +974,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Spatial noun"
+        "note": ""
       },
       {
         "front": "前",
@@ -942,7 +983,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Spatial noun"
+        "note": ""
       },
       {
         "front": "庭",
@@ -951,7 +992,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "useful",
-        "note": "In book: にわ"
+        "note": ""
       },
       {
         "front": "木",
@@ -960,7 +1001,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Basic noun"
+        "note": ""
       },
       {
         "front": "池",
@@ -969,7 +1010,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "useful",
-        "note": "In book: いけ"
+        "note": ""
       },
       {
         "front": "鳥",
@@ -978,7 +1019,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "In book: とり"
+        "note": ""
       },
       {
         "front": "魚",
@@ -987,7 +1028,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "In book: さかな"
+        "note": ""
       },
       {
         "front": "犬",
@@ -996,7 +1037,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "In book: いぬ"
+        "note": ""
       },
       {
         "front": "猫",
@@ -1005,7 +1046,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "In book: ねこ"
+        "note": ""
       },
       {
         "front": "建物",
@@ -1014,7 +1055,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "In book: たてもの"
+        "note": ""
       },
       {
         "front": "図書館",
@@ -1023,7 +1064,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "In book: としょかん"
+        "note": ""
       },
       {
         "front": "トイレ",
@@ -1032,7 +1073,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Everyday loanword"
+        "note": ""
       },
       {
         "front": "事務室",
@@ -1041,7 +1082,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N4",
         "priority": "useful",
-        "note": "School/work admin office"
+        "note": ""
       },
       {
         "front": "門",
@@ -1050,7 +1091,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N4",
         "priority": "useful",
-        "note": "e.g. 学校の前/門"
+        "note": ""
       },
       {
         "front": "東",
@@ -1059,7 +1100,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Compass direction"
+        "note": ""
       },
       {
         "front": "西",
@@ -1068,7 +1109,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Compass direction"
+        "note": ""
       },
       {
         "front": "南",
@@ -1077,7 +1118,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Compass direction"
+        "note": ""
       },
       {
         "front": "北",
@@ -1086,7 +1127,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Compass direction"
+        "note": ""
       },
       {
         "front": "どちら",
@@ -1095,7 +1136,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "pronoun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Polite direction/choice"
+        "note": ""
       },
       {
         "front": "こちら",
@@ -1104,7 +1145,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "pronoun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Polite ko-so-a-do"
+        "note": ""
       },
       {
         "front": "そちら",
@@ -1113,7 +1154,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "pronoun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Polite ko-so-a-do"
+        "note": ""
       },
       {
         "front": "あちら",
@@ -1122,7 +1163,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "pronoun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Polite ko-so-a-do"
+        "note": ""
       },
       {
         "front": "いる",
@@ -1131,7 +1172,12 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "verb-ichidan",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Polite form: います"
+        "note": "",
+        "example": {
+          "jp": "庭に猫がいます。",
+          "reading": "にわにねこがいます。",
+          "en": "There is a cat in the garden. (animate)"
+        }
       },
       {
         "front": "どこか",
@@ -1140,7 +1186,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "pronoun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "e.g. どこかにあります"
+        "note": ""
       },
       {
         "front": "どこにも",
@@ -1149,7 +1195,12 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "expression",
         "jlpt": "N5",
         "priority": "core",
-        "note": "e.g. どこにもいません"
+        "note": "With negative",
+        "example": {
+          "jp": "鍵がどこにもありません。",
+          "reading": "かぎがどこにもありません。",
+          "en": "My keys aren't anywhere."
+        }
       },
       {
         "front": "だれか",
@@ -1158,7 +1209,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "pronoun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Book uses polite どなたか; だれか is far more common"
+        "note": "More natural than book's どなたか"
       }
     ]
   },
@@ -1179,7 +1230,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Usually written in kana"
+        "note": ""
       },
       {
         "front": "みかん",
@@ -1188,7 +1239,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "useful",
-        "note": "Very common fruit in Japan"
+        "note": ""
       },
       {
         "front": "バナナ",
@@ -1197,7 +1248,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "useful",
-        "note": "Loanword"
+        "note": ""
       },
       {
         "front": "子ども",
@@ -1206,7 +1257,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Preferred modern orthography (子 + ども)"
+        "note": ""
       },
       {
         "front": "一人",
@@ -1215,7 +1266,12 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Irregular native counter"
+        "note": "",
+        "example": {
+          "jp": "一人で日本へ行きました。",
+          "reading": "ひとりでにほんへいきました。",
+          "en": "I went to Japan alone."
+        }
       },
       {
         "front": "二人",
@@ -1224,7 +1280,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Irregular native counter"
+        "note": ""
       },
       {
         "front": "みんな",
@@ -1233,7 +1289,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Casual/everyday; polite みなさん"
+        "note": ""
       },
       {
         "front": "小学校",
@@ -1242,7 +1298,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "useful",
-        "note": "In book: しょうがっこう"
+        "note": ""
       },
       {
         "front": "生徒",
@@ -1251,7 +1307,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N4",
         "priority": "useful",
-        "note": "In book: せいと"
+        "note": ""
       },
       {
         "front": "皿",
@@ -1260,7 +1316,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "In book: さら"
+        "note": ""
       },
       {
         "front": "茶碗",
@@ -1269,7 +1325,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "useful",
-        "note": "Common tableware in Japan"
+        "note": ""
       },
       {
         "front": "はがき",
@@ -1278,7 +1334,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "useful",
-        "note": "Kanji 葉書"
+        "note": ""
       },
       {
         "front": "封筒",
@@ -1287,7 +1343,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "useful",
-        "note": "In book: ふうとう"
+        "note": ""
       },
       {
         "front": "切手",
@@ -1296,7 +1352,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "useful",
-        "note": "In book: きって"
+        "note": ""
       },
       {
         "front": "ハンカチ",
@@ -1305,7 +1361,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "useful",
-        "note": "Widely carried in Japan"
+        "note": ""
       },
       {
         "front": "自転車",
@@ -1314,7 +1370,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "In book: じてんしゃ"
+        "note": ""
       },
       {
         "front": "カメラ",
@@ -1323,7 +1379,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Loanword"
+        "note": ""
       },
       {
         "front": "雑誌",
@@ -1332,7 +1388,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "In book: ざっし"
+        "note": ""
       },
       {
         "front": "瓶",
@@ -1341,7 +1397,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "useful",
-        "note": "Often written in kana: びん"
+        "note": ""
       },
       {
         "front": "虫",
@@ -1350,7 +1406,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N4",
         "priority": "useful",
-        "note": "In book: むし"
+        "note": ""
       },
       {
         "front": "いくつ",
@@ -1359,7 +1415,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "pronoun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Used with native counters つ"
+        "note": ""
       },
       {
         "front": "赤い",
@@ -1368,7 +1424,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "i-adj",
         "jlpt": "N5",
         "priority": "core",
-        "note": "In book: あかい"
+        "note": ""
       },
       {
         "front": "青い",
@@ -1377,7 +1433,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "i-adj",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Used for traffic lights & vegetation too"
+        "note": ""
       },
       {
         "front": "白い",
@@ -1386,7 +1442,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "i-adj",
         "jlpt": "N5",
         "priority": "core",
-        "note": "In book: しろい"
+        "note": ""
       },
       {
         "front": "黒い",
@@ -1395,7 +1451,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "i-adj",
         "jlpt": "N5",
         "priority": "core",
-        "note": "In book: くろい"
+        "note": ""
       },
       {
         "front": "黄色い",
@@ -1404,7 +1460,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "i-adj",
         "jlpt": "N5",
         "priority": "core",
-        "note": "In book: きいろい"
+        "note": ""
       },
       {
         "front": "たくさん",
@@ -1413,7 +1469,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "adv/noun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "High frequency quantifier"
+        "note": ""
       },
       {
         "front": "少し",
@@ -1422,7 +1478,12 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "adv/noun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "In book: すこし"
+        "note": "",
+        "example": {
+          "jp": "日本語が少し分かります。",
+          "reading": "にほんごがすこしわかります。",
+          "en": "I understand a little Japanese."
+        }
       },
       {
         "front": "大勢",
@@ -1431,7 +1492,12 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun/adv",
         "jlpt": "N5",
         "priority": "useful",
-        "note": "Used only for people"
+        "note": "",
+        "example": {
+          "jp": "公園に大勢の人がいます。",
+          "reading": "こうえんにおおぜいのひとがいます。",
+          "en": "There are many people in the park."
+        }
       },
       {
         "front": "そう",
@@ -1440,7 +1506,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "adv",
         "jlpt": "N5",
         "priority": "core",
-        "note": "e.g. そうです"
+        "note": ""
       },
       {
         "front": "〜人（人数）",
@@ -1449,7 +1515,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "counter",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Note: 1=ひとり, 2=ふたり, 4=よにん"
+        "note": "1=ひとり, 2=ふたり, 4=よにん"
       },
       {
         "front": "〜枚",
@@ -1458,7 +1524,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "counter",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Paper, shirts, plates, tickets"
+        "note": ""
       },
       {
         "front": "〜台",
@@ -1467,7 +1533,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "counter",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Cars, bikes, TVs, computers"
+        "note": ""
       },
       {
         "front": "〜冊",
@@ -1476,7 +1542,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "counter",
         "jlpt": "N5",
         "priority": "core",
-        "note": "In book: ～さつ"
+        "note": ""
       },
       {
         "front": "〜本",
@@ -1485,7 +1551,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "counter",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Pens, bottles, umbrellas, trains (ぼん/ぽん)"
+        "note": "ぼん / ぽん on 1, 3, 6, 8, 10"
       },
       {
         "front": "〜匹",
@@ -1494,7 +1560,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "counter",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Cats, dogs, fish, bugs (びき/ぴき)"
+        "note": "びき / ぴき on 1, 3, 6, 8, 10"
       }
     ]
   },
@@ -1515,7 +1581,12 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "In book: はな"
+        "note": "",
+        "example": {
+          "jp": "庭にきれいな花が咲いています。",
+          "reading": "にわにきれいなはながさいています。",
+          "en": "Pretty flowers are blooming in the garden."
+        }
       },
       {
         "front": "店",
@@ -1524,7 +1595,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Polite: お店"
+        "note": ""
       },
       {
         "front": "お金",
@@ -1533,7 +1604,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Almost always with お-"
+        "note": ""
       },
       {
         "front": "百",
@@ -1560,7 +1631,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "number",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Japanese groups big numbers by 10,000"
+        "note": ""
       },
       {
         "front": "ボールペン",
@@ -1569,7 +1640,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Everyday stationery"
+        "note": ""
       },
       {
         "front": "本屋",
@@ -1578,7 +1649,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "〜屋 = shop selling X"
+        "note": ""
       },
       {
         "front": "薬",
@@ -1587,7 +1658,12 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Take medicine = 薬を飲む"
+        "note": "",
+        "example": {
+          "jp": "毎晩、薬を飲みます。",
+          "reading": "まいばん、くすりをのみます。",
+          "en": "I take medicine every night."
+        }
       },
       {
         "front": "薬局",
@@ -1596,7 +1672,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N4",
         "priority": "useful",
-        "note": "Book uses くすりや; modern speech prefers 薬局 / ドラッグストア"
+        "note": "Modern speech prefers 薬局 over book's くすりや"
       },
       {
         "front": "水",
@@ -1605,7 +1681,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "In book: 水"
+        "note": ""
       },
       {
         "front": "お湯",
@@ -1614,7 +1690,12 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Contrasts with 水 (cold water)"
+        "note": "Hot water (cold water: 水)",
+        "example": {
+          "jp": "お湯を沸かしてください。",
+          "reading": "おゆをわかしてください。",
+          "en": "Please boil some water."
+        }
       },
       {
         "front": "いくら",
@@ -1623,7 +1704,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "pronoun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Essential shopping phrase"
+        "note": ""
       },
       {
         "front": "大きい",
@@ -1632,7 +1713,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "i-adj",
         "jlpt": "N5",
         "priority": "core",
-        "note": "In book: 大きい"
+        "note": ""
       },
       {
         "front": "小さい",
@@ -1641,7 +1722,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "i-adj",
         "jlpt": "N5",
         "priority": "core",
-        "note": "In book: 小さい"
+        "note": ""
       },
       {
         "front": "高い",
@@ -1650,7 +1731,12 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "i-adj",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Opposite: 安い (price) / 低い (height)"
+        "note": "",
+        "example": {
+          "jp": "このかばんは高いです。",
+          "reading": "このかばんはたかいです。",
+          "en": "This bag is expensive. (also 'tall')"
+        }
       },
       {
         "front": "安い",
@@ -1659,7 +1745,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "i-adj",
         "jlpt": "N5",
         "priority": "core",
-        "note": "In book: やすい"
+        "note": ""
       },
       {
         "front": "長い",
@@ -1668,7 +1754,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "i-adj",
         "jlpt": "N5",
         "priority": "core",
-        "note": "In book: ながい"
+        "note": ""
       },
       {
         "front": "短い",
@@ -1677,7 +1763,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "i-adj",
         "jlpt": "N5",
         "priority": "core",
-        "note": "In book: みじかい"
+        "note": ""
       },
       {
         "front": "太い",
@@ -1686,7 +1772,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "i-adj",
         "jlpt": "N5",
         "priority": "useful",
-        "note": "Opposite: 細い"
+        "note": ""
       },
       {
         "front": "細い",
@@ -1695,7 +1781,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "i-adj",
         "jlpt": "N5",
         "priority": "useful",
-        "note": "Opposite: 太い"
+        "note": ""
       },
       {
         "front": "冷たい",
@@ -1704,7 +1790,12 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "i-adj",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Contrasts with 寒い (weather)"
+        "note": "Touch / drinks (weather: 寒い)",
+        "example": {
+          "jp": "冷たい水が飲みたいです。",
+          "reading": "つめたいみずがのみたいです。",
+          "en": "I want to drink cold water. (touch)"
+        }
       },
       {
         "front": "熱い",
@@ -1713,7 +1804,12 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "i-adj",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Contrasts with 暑い (weather)"
+        "note": "Touch / drinks (weather: 暑い)",
+        "example": {
+          "jp": "このお茶は熱いです。",
+          "reading": "このおちゃはあついです。",
+          "en": "This tea is hot. (touch/drinks)"
+        }
       },
       {
         "front": "きれい",
@@ -1722,7 +1818,12 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "na-adj",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Ends in い but conjugates as な-adjective!"
+        "note": "Ends in い, but conjugates as な-adj",
+        "example": {
+          "jp": "きれいな花ですね。",
+          "reading": "きれいなはなですね。",
+          "en": "What a pretty flower! (na-adj)"
+        }
       },
       {
         "front": "丈夫",
@@ -1731,7 +1832,12 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "na-adj",
         "jlpt": "N5",
         "priority": "useful",
-        "note": "Also means healthy"
+        "note": "",
+        "example": {
+          "jp": "この靴は丈夫です。",
+          "reading": "このくつはじょうぶです。",
+          "en": "These shoes are sturdy."
+        }
       },
       {
         "front": "買う",
@@ -1740,7 +1846,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "verb-godan",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Polite: かいます"
+        "note": ""
       },
       {
         "front": "ください",
@@ -1749,7 +1855,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "expression",
         "jlpt": "N5",
         "priority": "core",
-        "note": "〜をください"
+        "note": ""
       },
       {
         "front": "全部",
@@ -1758,7 +1864,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun/adv",
         "jlpt": "N5",
         "priority": "core",
-        "note": "e.g. 全部で千円"
+        "note": ""
       },
       {
         "front": "ありがとうございます",
@@ -1767,7 +1873,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "expression",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Polite everyday gratitude"
+        "note": ""
       },
       {
         "front": "それでは",
@@ -1776,7 +1882,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "expression",
         "jlpt": "N5",
         "priority": "useful",
-        "note": "Spoken casual: じゃあ"
+        "note": ""
       },
       {
         "front": "〜円",
@@ -1785,7 +1891,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "counter",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Currency counter"
+        "note": ""
       }
     ]
   },
@@ -1806,7 +1912,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun/adv",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Irregular reading (今日)"
+        "note": ""
       },
       {
         "front": "明日",
@@ -1815,7 +1921,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun/adv",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Formal reading: あす"
+        "note": ""
       },
       {
         "front": "あさって",
@@ -1824,7 +1930,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun/adv",
         "jlpt": "N5",
         "priority": "core",
-        "note": "In book: あさって"
+        "note": ""
       },
       {
         "front": "昨日",
@@ -1833,7 +1939,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun/adv",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Irregular reading"
+        "note": ""
       },
       {
         "front": "おととい",
@@ -1842,7 +1948,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun/adv",
         "jlpt": "N5",
         "priority": "useful",
-        "note": "In book: おととい"
+        "note": ""
       },
       {
         "front": "今月",
@@ -1851,7 +1957,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun/adv",
         "jlpt": "N5",
         "priority": "core",
-        "note": "In book: こんげつ"
+        "note": ""
       },
       {
         "front": "来月",
@@ -1860,7 +1966,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun/adv",
         "jlpt": "N5",
         "priority": "core",
-        "note": "In book: らいげつ"
+        "note": ""
       },
       {
         "front": "先月",
@@ -1869,7 +1975,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun/adv",
         "jlpt": "N5",
         "priority": "core",
-        "note": "In book: せんげつ"
+        "note": ""
       },
       {
         "front": "今年",
@@ -1878,7 +1984,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun/adv",
         "jlpt": "N5",
         "priority": "core",
-        "note": "In book: ことし"
+        "note": ""
       },
       {
         "front": "一年",
@@ -1887,7 +1993,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Duration"
+        "note": ""
       },
       {
         "front": "一か月",
@@ -1896,7 +2002,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Duration counter 〜か月"
+        "note": ""
       },
       {
         "front": "一週間",
@@ -1905,7 +2011,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Duration counter 〜週間"
+        "note": ""
       },
       {
         "front": "一日",
@@ -1914,7 +2020,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Contrasts with ついたち (1st of month)"
+        "note": "Duration (1st of month is ついたち)"
       },
       {
         "front": "誕生日",
@@ -1923,7 +2029,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "In book: たんじょうび"
+        "note": ""
       },
       {
         "front": "国",
@@ -1932,7 +2038,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "In book: くに"
+        "note": ""
       },
       {
         "front": "大学",
@@ -1941,7 +2047,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "In book: 大学"
+        "note": ""
       },
       {
         "front": "銀行",
@@ -1950,7 +2056,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "In book: ぎんこう"
+        "note": ""
       },
       {
         "front": "大使館",
@@ -1959,7 +2065,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "useful",
-        "note": "In book: たいしかん"
+        "note": ""
       },
       {
         "front": "ホテル",
@@ -1968,7 +2074,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Loanword"
+        "note": ""
       },
       {
         "front": "アパート",
@@ -1977,7 +2083,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Modern high-rise is マンション"
+        "note": "Low-rise apartment (high-rise: マンション)"
       },
       {
         "front": "春",
@@ -1986,7 +2092,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "In book: はる"
+        "note": ""
       },
       {
         "front": "夏",
@@ -1995,7 +2101,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "In book: なつ"
+        "note": ""
       },
       {
         "front": "秋",
@@ -2004,7 +2110,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "In book: あき"
+        "note": ""
       },
       {
         "front": "冬",
@@ -2013,7 +2119,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "In book: ふゆ"
+        "note": ""
       },
       {
         "front": "いつ",
@@ -2022,7 +2128,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "pronoun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "No に needed after いつ"
+        "note": ""
       },
       {
         "front": "暖かい",
@@ -2031,7 +2137,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "i-adj",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Warm food/drinks use 温かい"
+        "note": ""
       },
       {
         "front": "暑い",
@@ -2040,7 +2146,12 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "i-adj",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Contrasts with 熱い (touch)"
+        "note": "Weather (touch / drinks: 熱い)",
+        "example": {
+          "jp": "今日はとても暑いです。",
+          "reading": "きょうはとてもあついです。",
+          "en": "It's very hot today. (weather)"
+        }
       },
       {
         "front": "涼しい",
@@ -2049,7 +2160,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "i-adj",
         "jlpt": "N5",
         "priority": "core",
-        "note": "In book: すずしい"
+        "note": ""
       },
       {
         "front": "寒い",
@@ -2058,7 +2169,12 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "i-adj",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Contrasts with 冷たい (touch)"
+        "note": "Weather (touch / drinks: 冷たい)",
+        "example": {
+          "jp": "冬はとても寒いです。",
+          "reading": "ふゆはとてもさむいです。",
+          "en": "Winter is very cold. (weather)"
+        }
       },
       {
         "front": "行く",
@@ -2067,7 +2183,12 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "verb-godan",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Polite: いきます"
+        "note": "",
+        "example": {
+          "jp": "明日、京都へ行きます。",
+          "reading": "あした、きょうとへいきます。",
+          "en": "I'm going to Kyoto tomorrow."
+        }
       },
       {
         "front": "来る",
@@ -2076,7 +2197,12 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "verb-kuru",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Irregular verb; polite: きます"
+        "note": "",
+        "example": {
+          "jp": "友だちが家に来ます。",
+          "reading": "ともだちがうちにきます。",
+          "en": "My friend is coming to my house."
+        }
       },
       {
         "front": "入る",
@@ -2085,7 +2211,12 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "verb-godan",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Godan -ru verb (not ichidan!)"
+        "note": "Godan -ru verb (takes に)",
+        "example": {
+          "jp": "部屋に入ってください。",
+          "reading": "へやにはいってください。",
+          "en": "Please come into the room. (takes に)"
+        }
       },
       {
         "front": "始まる",
@@ -2094,7 +2225,12 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "verb-godan",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Pair: 始める (transitive)"
+        "note": "",
+        "example": {
+          "jp": "授業は九時に始まります。",
+          "reading": "じゅぎょうはくじにはじまります。",
+          "en": "Class starts at nine. (intr.)"
+        }
       },
       {
         "front": "生まれる",
@@ -2103,7 +2239,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "verb-ichidan",
         "jlpt": "N5",
         "priority": "core",
-        "note": "In book: 生まれる"
+        "note": ""
       },
       {
         "front": "〜歳",
@@ -2133,7 +2269,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun/adv",
         "jlpt": "N5",
         "priority": "core",
-        "note": "In book: 毎日"
+        "note": ""
       },
       {
         "front": "仕事",
@@ -2142,7 +2278,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "In book: しごと"
+        "note": ""
       },
       {
         "front": "勉強",
@@ -2151,7 +2287,12 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "勉強する = to study"
+        "note": "",
+        "example": {
+          "jp": "毎日、日本語を勉強します。",
+          "reading": "まいにち、にほんごをべんきょうします。",
+          "en": "I study Japanese every day."
+        }
       },
       {
         "front": "公園",
@@ -2160,7 +2301,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "In book: こうえん"
+        "note": ""
       },
       {
         "front": "運動",
@@ -2169,7 +2310,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "運動する = to exercise"
+        "note": ""
       },
       {
         "front": "散歩",
@@ -2178,7 +2319,12 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "散歩する = to take a walk"
+        "note": "",
+        "example": {
+          "jp": "朝、公園を散歩します。",
+          "reading": "あさ、こうえんをさんぽします。",
+          "en": "I take a walk in the park in the morning."
+        }
       },
       {
         "front": "掃除",
@@ -2187,7 +2333,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "掃除する = to clean"
+        "note": ""
       },
       {
         "front": "洗濯",
@@ -2196,7 +2342,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "洗濯する = to do laundry"
+        "note": ""
       },
       {
         "front": "買い物",
@@ -2205,7 +2351,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "買い物する = to shop"
+        "note": ""
       },
       {
         "front": "手紙",
@@ -2214,7 +2360,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "In book: てがみ"
+        "note": ""
       },
       {
         "front": "歌",
@@ -2223,7 +2369,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "In book: うた"
+        "note": ""
       },
       {
         "front": "ピアノ",
@@ -2232,7 +2378,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "useful",
-        "note": "Plays with 弾く (ひく)"
+        "note": ""
       },
       {
         "front": "パン",
@@ -2241,7 +2387,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "From Portuguese pão"
+        "note": ""
       },
       {
         "front": "お茶",
@@ -2250,7 +2396,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Almost always with お-"
+        "note": ""
       },
       {
         "front": "お菓子",
@@ -2259,7 +2405,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "In book: (お)かし"
+        "note": ""
       },
       {
         "front": "どう",
@@ -2268,7 +2414,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "adv",
         "jlpt": "N5",
         "priority": "core",
-        "note": "e.g. どうですか = how is it?"
+        "note": ""
       },
       {
         "front": "どんな",
@@ -2277,7 +2423,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "adnominal",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Asks for description"
+        "note": ""
       },
       {
         "front": "難しい",
@@ -2286,7 +2432,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "i-adj",
         "jlpt": "N5",
         "priority": "core",
-        "note": "In book: むずかしい"
+        "note": ""
       },
       {
         "front": "面白い",
@@ -2295,7 +2441,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "i-adj",
         "jlpt": "N5",
         "priority": "core",
-        "note": "In book: おもしろい"
+        "note": ""
       },
       {
         "front": "忙しい",
@@ -2304,7 +2450,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "i-adj",
         "jlpt": "N5",
         "priority": "core",
-        "note": "In book: いそがしい"
+        "note": ""
       },
       {
         "front": "楽しい",
@@ -2313,7 +2459,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "i-adj",
         "jlpt": "N5",
         "priority": "core",
-        "note": "In book: たのしい"
+        "note": ""
       },
       {
         "front": "広い",
@@ -2322,7 +2468,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "i-adj",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Opposite: 狭い"
+        "note": ""
       },
       {
         "front": "狭い",
@@ -2331,7 +2477,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "i-adj",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Opposite: 広い"
+        "note": ""
       },
       {
         "front": "低い",
@@ -2340,7 +2486,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "i-adj",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Opposite: 高い"
+        "note": ""
       },
       {
         "front": "新しい",
@@ -2349,7 +2495,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "i-adj",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Opposite: 古い"
+        "note": ""
       },
       {
         "front": "古い",
@@ -2358,7 +2504,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "i-adj",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Opposite: 新しい"
+        "note": ""
       },
       {
         "front": "おいしい",
@@ -2367,7 +2513,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "i-adj",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Usually written in kana"
+        "note": ""
       },
       {
         "front": "まずい",
@@ -2385,7 +2531,12 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "i-adj",
         "jlpt": "N5",
         "priority": "useful",
-        "note": "Opposite: 薄い"
+        "note": "Thickness (temperature: 熱い/暑い)",
+        "example": {
+          "jp": "これは厚い本です。",
+          "reading": "これはあついほんです。",
+          "en": "This is a thick book."
+        }
       },
       {
         "front": "薄い",
@@ -2394,7 +2545,12 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "i-adj",
         "jlpt": "N5",
         "priority": "useful",
-        "note": "Opposite: 厚い / 濃い"
+        "note": "",
+        "example": {
+          "jp": "このコーヒーは薄いです。",
+          "reading": "このコーヒーはうすいです。",
+          "en": "This coffee is weak/thin."
+        }
       },
       {
         "front": "する",
@@ -2403,7 +2559,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "verb-suru",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Irregular verb; polite: します"
+        "note": ""
       },
       {
         "front": "読む",
@@ -2412,7 +2568,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "verb-godan",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Polite: よみます"
+        "note": ""
       },
       {
         "front": "書く",
@@ -2421,7 +2577,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "verb-godan",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Polite: かきます"
+        "note": ""
       },
       {
         "front": "見る",
@@ -2430,7 +2586,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "verb-ichidan",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Polite: みます"
+        "note": ""
       },
       {
         "front": "聞く",
@@ -2439,7 +2595,12 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "verb-godan",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Dual meaning: listen & ask"
+        "note": "",
+        "example": {
+          "jp": "先生に質問を聞きます。",
+          "reading": "せんせいにしつもんをききます。",
+          "en": "I ask the teacher a question. (also 'listen')"
+        }
       },
       {
         "front": "弾く",
@@ -2448,7 +2609,12 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "verb-godan",
         "jlpt": "N5",
         "priority": "useful",
-        "note": "e.g. ピアノを弾く"
+        "note": "",
+        "example": {
+          "jp": "姉はピアノが弾けます。",
+          "reading": "あねはピアノがひけます。",
+          "en": "My older sister can play the piano."
+        }
       },
       {
         "front": "歌う",
@@ -2457,7 +2623,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "verb-godan",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Polite: うたいます"
+        "note": ""
       },
       {
         "front": "食べる",
@@ -2466,7 +2632,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "verb-ichidan",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Polite: たべます"
+        "note": ""
       },
       {
         "front": "飲む",
@@ -2475,7 +2641,12 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "verb-godan",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Polite: のみます"
+        "note": "",
+        "example": {
+          "jp": "朝ごはんのあとで薬を飲みます。",
+          "reading": "あさごはんのあとでくすりをのみます。",
+          "en": "I take medicine after breakfast."
+        }
       },
       {
         "front": "大変",
@@ -2484,7 +2655,12 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "adv/na-adj",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Common adverb & na-adj"
+        "note": "",
+        "example": {
+          "jp": "日本の生活は大変ですが、楽しいです。",
+          "reading": "にほんのせいかつはたいへんですが、たのしいです。",
+          "en": "Life in Japan is tough, but fun."
+        }
       },
       {
         "front": "あまり",
@@ -2493,7 +2669,12 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "adv",
         "jlpt": "N5",
         "priority": "core",
-        "note": "e.g. あまり難しくない"
+        "note": "Always with negative",
+        "example": {
+          "jp": "この映画はあまり面白くないです。",
+          "reading": "このえいがはあまりおもしろくないです。",
+          "en": "This movie isn't very interesting. (+ neg.)"
+        }
       },
       {
         "front": "しかし",
@@ -2502,7 +2683,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "conj",
         "jlpt": "N4",
         "priority": "useful",
-        "note": "Written/formal; spoken: でも"
+        "note": ""
       },
       {
         "front": "どこへも",
@@ -2511,7 +2692,12 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "expression",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Also どこにも"
+        "note": "With negative",
+        "example": {
+          "jp": "日曜日はどこへも行きません。",
+          "reading": "にちようびはどこへもいきません。",
+          "en": "I'm not going anywhere on Sunday."
+        }
       }
     ]
   },
@@ -2532,7 +2718,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "In book: あさ"
+        "note": ""
       },
       {
         "front": "今",
@@ -2541,7 +2727,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun/adv",
         "jlpt": "N5",
         "priority": "core",
-        "note": "In book: 今"
+        "note": ""
       },
       {
         "front": "夜",
@@ -2550,7 +2736,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "In book: よる"
+        "note": ""
       },
       {
         "front": "毎朝",
@@ -2559,7 +2745,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun/adv",
         "jlpt": "N5",
         "priority": "core",
-        "note": "In book: 毎あさ"
+        "note": ""
       },
       {
         "front": "毎晩",
@@ -2568,7 +2754,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun/adv",
         "jlpt": "N5",
         "priority": "core",
-        "note": "In book: 毎ばん"
+        "note": ""
       },
       {
         "front": "今朝",
@@ -2577,7 +2763,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun/adv",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Irregular reading"
+        "note": ""
       },
       {
         "front": "ゆうべ",
@@ -2586,7 +2772,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun/adv",
         "jlpt": "N5",
         "priority": "useful",
-        "note": "Modern speech also uses 昨夜 / 昨日の夜"
+        "note": ""
       },
       {
         "front": "午前",
@@ -2595,7 +2781,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "In book: ごぜん"
+        "note": ""
       },
       {
         "front": "午後",
@@ -2604,7 +2790,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "In book: ごご"
+        "note": ""
       },
       {
         "front": "昼休み",
@@ -2613,7 +2799,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "In book: ひるやすみ"
+        "note": ""
       },
       {
         "front": "授業",
@@ -2622,7 +2808,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "In book: じゅぎょう"
+        "note": ""
       },
       {
         "front": "バス",
@@ -2631,7 +2817,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Loanword"
+        "note": ""
       },
       {
         "front": "飛行機",
@@ -2640,7 +2826,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "In book: ひこうき"
+        "note": ""
       },
       {
         "front": "会社",
@@ -2649,7 +2835,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "In book: かいしゃ"
+        "note": ""
       },
       {
         "front": "色",
@@ -2658,7 +2844,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "In book: いろ"
+        "note": ""
       },
       {
         "front": "大人",
@@ -2667,7 +2853,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Irregular reading"
+        "note": ""
       },
       {
         "front": "病気",
@@ -2676,7 +2862,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "In book: びょうき"
+        "note": ""
       },
       {
         "front": "体",
@@ -2685,7 +2871,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "In book: からだ"
+        "note": ""
       },
       {
         "front": "町",
@@ -2694,7 +2880,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Also 街"
+        "note": ""
       },
       {
         "front": "音",
@@ -2703,7 +2889,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "In book: おと"
+        "note": ""
       },
       {
         "front": "半年",
@@ -2712,7 +2898,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N4",
         "priority": "useful",
-        "note": "In book: 半年"
+        "note": ""
       },
       {
         "front": "どのぐらい",
@@ -2721,7 +2907,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "adv",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Also どれくらい"
+        "note": ""
       },
       {
         "front": "早い",
@@ -2730,7 +2916,12 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "i-adj",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Fast is written 速い"
+        "note": "Early (fast: 速い)",
+        "example": {
+          "jp": "今日は早く起きました。",
+          "reading": "きょうははやくおきました。",
+          "en": "I woke up early today."
+        }
       },
       {
         "front": "遅い",
@@ -2739,7 +2930,12 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "i-adj",
         "jlpt": "N5",
         "priority": "core",
-        "note": "In book: おそい"
+        "note": "",
+        "example": {
+          "jp": "昨日、帰るのが遅かったです。",
+          "reading": "きのう、かえるのがおそかったです。",
+          "en": "I got home late yesterday."
+        }
       },
       {
         "front": "暗い",
@@ -2748,7 +2944,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "i-adj",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Opposite: 明るい"
+        "note": ""
       },
       {
         "front": "汚い",
@@ -2757,7 +2953,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "i-adj",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Opposite: きれい"
+        "note": ""
       },
       {
         "front": "寂しい",
@@ -2766,7 +2962,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "i-adj",
         "jlpt": "N4",
         "priority": "useful",
-        "note": "Also pronounced さみしい"
+        "note": ""
       },
       {
         "front": "元気",
@@ -2775,7 +2971,12 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "na-adj",
         "jlpt": "N5",
         "priority": "core",
-        "note": "お元気ですか"
+        "note": "",
+        "example": {
+          "jp": "お元気ですか。",
+          "reading": "おげんきですか。",
+          "en": "How are you?"
+        }
       },
       {
         "front": "にぎやか",
@@ -2784,7 +2985,12 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "na-adj",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Opposite: 静か"
+        "note": "",
+        "example": {
+          "jp": "新宿はとてもにぎやかです。",
+          "reading": "しんじゅくはとてもにぎやかです。",
+          "en": "Shinjuku is very lively."
+        }
       },
       {
         "front": "静か",
@@ -2793,7 +2999,12 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "na-adj",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Opposite: にぎやか"
+        "note": "",
+        "example": {
+          "jp": "図書館は静かです。",
+          "reading": "としょかんはしずかです。",
+          "en": "The library is quiet."
+        }
       },
       {
         "front": "起きる",
@@ -2802,7 +3013,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "verb-ichidan",
         "jlpt": "N5",
         "priority": "core",
-        "note": "In book: おきる"
+        "note": ""
       },
       {
         "front": "寝る",
@@ -2811,7 +3022,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "verb-ichidan",
         "jlpt": "N5",
         "priority": "core",
-        "note": "In book: ねる"
+        "note": ""
       },
       {
         "front": "終わる",
@@ -2820,7 +3031,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "verb-godan",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Pair: 終える (transitive)"
+        "note": ""
       },
       {
         "front": "なる",
@@ -2829,7 +3040,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "verb-godan",
         "jlpt": "N5",
         "priority": "core",
-        "note": "〜になる / 〜くなる"
+        "note": ""
       },
       {
         "front": "かかる",
@@ -2838,7 +3049,12 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "verb-godan",
         "jlpt": "N5",
         "priority": "core",
-        "note": "e.g. 十分かかります"
+        "note": "",
+        "example": {
+          "jp": "家から駅まで十分かかります。",
+          "reading": "うちからえきまでじゅっぷんかかります。",
+          "en": "It takes 10 minutes from home to the station."
+        }
       },
       {
         "front": "歩く",
@@ -2847,7 +3063,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "verb-godan",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Te-form: 歩いて"
+        "note": ""
       },
       {
         "front": "帰る",
@@ -2856,7 +3072,12 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "verb-godan",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Godan -ru verb!"
+        "note": "Godan -ru verb (かえります, かえって)",
+        "example": {
+          "jp": "六時に家へ帰ります。",
+          "reading": "ろくじにうちへかえります。",
+          "en": "I go home at six. (godan -ru)"
+        }
       },
       {
         "front": "待つ",
@@ -2865,7 +3086,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "verb-godan",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Te-form: 待って"
+        "note": ""
       },
       {
         "front": "もう",
@@ -2874,7 +3095,12 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "adv",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Pairs with まだ"
+        "note": "",
+        "example": {
+          "jp": "もう昼ごはんを食べましたか。",
+          "reading": "もうひるごはんをたべましたか。",
+          "en": "Have you eaten lunch already?"
+        }
       },
       {
         "front": "まだ",
@@ -2883,7 +3109,12 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "adv",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Pairs with もう"
+        "note": "With negative: 'not yet'",
+        "example": {
+          "jp": "まだ宿題が終わっていません。",
+          "reading": "まだしゅくだいがおわっていません。",
+          "en": "I haven't finished my homework yet."
+        }
       },
       {
         "front": "〜時",
@@ -2901,7 +3132,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "counter",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Changes to ぷん on 1,3,4,6,8,10"
+        "note": "っぷん on 1, 3, 4, 6, 8, 10"
       },
       {
         "front": "〜時間",
@@ -2910,7 +3141,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "counter",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Duration vs point in time 〜時"
+        "note": ""
       },
       {
         "front": "〜秒",
@@ -2919,7 +3150,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "counter",
         "jlpt": "N5",
         "priority": "useful",
-        "note": "In book: ～びょう"
+        "note": ""
       },
       {
         "front": "〜ごろ",
@@ -2928,7 +3159,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "suffix",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Time points only (contrasts with ぐらい)"
+        "note": ""
       }
     ]
   },
@@ -2949,7 +3180,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "In book: 天気"
+        "note": ""
       },
       {
         "front": "雨",
@@ -2958,7 +3189,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "雨が降る = it rains"
+        "note": ""
       },
       {
         "front": "雪",
@@ -2967,7 +3198,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "雪が降る = it snows"
+        "note": ""
       },
       {
         "front": "風",
@@ -2976,7 +3207,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "風が吹く = wind blows"
+        "note": ""
       },
       {
         "front": "空",
@@ -2985,7 +3216,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "In book: 空"
+        "note": ""
       },
       {
         "front": "雷",
@@ -2994,7 +3225,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N4",
         "priority": "useful",
-        "note": "雷が鳴る"
+        "note": ""
       },
       {
         "front": "気候",
@@ -3003,7 +3234,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N4",
         "priority": "useful",
-        "note": "In book: きこう"
+        "note": ""
       },
       {
         "front": "季節",
@@ -3012,7 +3243,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N4",
         "priority": "core",
-        "note": "In book: きせつ"
+        "note": ""
       },
       {
         "front": "月",
@@ -3021,7 +3252,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "In book: 月"
+        "note": ""
       },
       {
         "front": "同じ",
@@ -3030,7 +3261,12 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun/adj",
         "jlpt": "N5",
         "priority": "core",
-        "note": "〜と同じ"
+        "note": "",
+        "example": {
+          "jp": "私と彼は同じ年です。",
+          "reading": "わたしとかれはおなじとしです。",
+          "en": "He and I are the same age."
+        }
       },
       {
         "front": "都会",
@@ -3039,7 +3275,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N4",
         "priority": "useful",
-        "note": "Opposite: 田舎"
+        "note": ""
       },
       {
         "front": "所",
@@ -3048,7 +3284,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Often written in kana: ところ"
+        "note": ""
       },
       {
         "front": "食べ物",
@@ -3057,7 +3293,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "In book: たべもの"
+        "note": ""
       },
       {
         "front": "住所",
@@ -3066,7 +3302,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "In book: じゅうしょ"
+        "note": ""
       },
       {
         "front": "桜",
@@ -3075,7 +3311,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "In book: さくら"
+        "note": ""
       },
       {
         "front": "物",
@@ -3084,7 +3320,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Contrasts with こと (abstract)"
+        "note": ""
       },
       {
         "front": "テーブル",
@@ -3093,7 +3329,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Loanword"
+        "note": ""
       },
       {
         "front": "いい",
@@ -3111,7 +3347,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "i-adj",
         "jlpt": "N5",
         "priority": "core",
-        "note": "In book: わるい"
+        "note": ""
       },
       {
         "front": "降る",
@@ -3120,7 +3356,12 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "verb-godan",
         "jlpt": "N5",
         "priority": "core",
-        "note": "雨が降る / 雪が降る"
+        "note": "",
+        "example": {
+          "jp": "明日は雨が降るでしょう。",
+          "reading": "あしたはあめがふるでしょう。",
+          "en": "It will probably rain tomorrow."
+        }
       },
       {
         "front": "やむ",
@@ -3129,7 +3370,12 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "verb-godan",
         "jlpt": "N4",
         "priority": "useful",
-        "note": "雨がやむ"
+        "note": "",
+        "example": {
+          "jp": "やっと雨がやみました。",
+          "reading": "やっとあめがやみました。",
+          "en": "The rain has finally stopped."
+        }
       },
       {
         "front": "晴れる",
@@ -3138,7 +3384,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "verb-ichidan",
         "jlpt": "N5",
         "priority": "core",
-        "note": "In book: はれる"
+        "note": ""
       },
       {
         "front": "曇る",
@@ -3147,7 +3393,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "verb-godan",
         "jlpt": "N5",
         "priority": "core",
-        "note": "In book: くもる"
+        "note": ""
       },
       {
         "front": "吹く",
@@ -3156,7 +3402,12 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "verb-godan",
         "jlpt": "N5",
         "priority": "useful",
-        "note": "風が吹く"
+        "note": "",
+        "example": {
+          "jp": "今日は強い風が吹いています。",
+          "reading": "きょうはつよいかぜがふいています。",
+          "en": "A strong wind is blowing today."
+        }
       },
       {
         "front": "違う",
@@ -3165,7 +3416,12 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "verb-godan",
         "jlpt": "N5",
         "priority": "core",
-        "note": "In book: ちがう"
+        "note": "",
+        "example": {
+          "jp": "いいえ、それは違います。",
+          "reading": "いいえ、それはちがいます。",
+          "en": "No, that's wrong / different."
+        }
       },
       {
         "front": "多分",
@@ -3174,7 +3430,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "adv",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Often pairs with でしょう"
+        "note": ""
       },
       {
         "front": "一番",
@@ -3183,7 +3439,12 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "adv",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Superlative marker"
+        "note": "",
+        "example": {
+          "jp": "夏で一番好きなのは海です。",
+          "reading": "なつでいちばんすきなのはうみです。",
+          "en": "What I like most about summer is the beach."
+        }
       },
       {
         "front": "〜中",
@@ -3192,7 +3453,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "suffix",
         "jlpt": "N4",
         "priority": "useful",
-        "note": "Whole period/place"
+        "note": ""
       }
     ]
   },
@@ -3213,7 +3474,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Others' father: お父さん"
+        "note": "My own father (others': お父さん)"
       },
       {
         "front": "お父さん",
@@ -3222,7 +3483,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Also used to address one's own dad"
+        "note": "Someone else's father (own: 父)"
       },
       {
         "front": "友達",
@@ -3231,7 +3492,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "In book: 友だち"
+        "note": ""
       },
       {
         "front": "先輩",
@@ -3240,7 +3501,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N4",
         "priority": "core",
-        "note": "Core Japanese social concept"
+        "note": ""
       },
       {
         "front": "話",
@@ -3249,7 +3510,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "In book: 話"
+        "note": ""
       },
       {
         "front": "文学",
@@ -3258,7 +3519,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N4",
         "priority": "useful",
-        "note": "In book: 文学"
+        "note": ""
       },
       {
         "front": "工業",
@@ -3267,7 +3528,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N4",
         "priority": "useful",
-        "note": "In book: 工業"
+        "note": ""
       },
       {
         "front": "技術",
@@ -3276,7 +3537,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N4",
         "priority": "core",
-        "note": "In book: ぎじゅつ"
+        "note": ""
       },
       {
         "front": "見物",
@@ -3285,7 +3546,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N4",
         "priority": "useful",
-        "note": "Also 観光 (かんこう) is very common today"
+        "note": ""
       },
       {
         "front": "旅行",
@@ -3294,7 +3555,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "旅行する = to travel"
+        "note": ""
       },
       {
         "front": "外国",
@@ -3303,7 +3564,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "In book: 外国"
+        "note": ""
       },
       {
         "front": "デパート",
@@ -3312,7 +3573,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Loanword"
+        "note": ""
       },
       {
         "front": "森",
@@ -3321,7 +3582,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "useful",
-        "note": "In book: 森"
+        "note": ""
       },
       {
         "front": "海",
@@ -3330,7 +3591,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "In book: 海"
+        "note": ""
       },
       {
         "front": "田舎",
@@ -3339,7 +3600,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N4",
         "priority": "core",
-        "note": "Opposite: 都会"
+        "note": ""
       },
       {
         "front": "自分",
@@ -3348,7 +3609,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N4",
         "priority": "core",
-        "note": "In book: じぶん"
+        "note": ""
       },
       {
         "front": "映画",
@@ -3357,7 +3618,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "In book: えいが"
+        "note": ""
       },
       {
         "front": "映画館",
@@ -3366,7 +3627,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "In book: えいがかん"
+        "note": ""
       },
       {
         "front": "音楽",
@@ -3375,7 +3636,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "In book: おんがく"
+        "note": ""
       },
       {
         "front": "レストラン",
@@ -3384,7 +3645,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Loanword"
+        "note": ""
       },
       {
         "front": "手",
@@ -3393,7 +3654,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "In book: 手"
+        "note": ""
       },
       {
         "front": "忘れ物",
@@ -3402,7 +3663,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N4",
         "priority": "core",
-        "note": "Very practical in Japan"
+        "note": ""
       },
       {
         "front": "習う",
@@ -3411,7 +3672,12 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "verb-godan",
         "jlpt": "N5",
         "priority": "core",
-        "note": "In book: ならう"
+        "note": "",
+        "example": {
+          "jp": "先生に日本語を習っています。",
+          "reading": "せんせいににほんごをならっています。",
+          "en": "I'm learning Japanese from a teacher."
+        }
       },
       {
         "front": "遊ぶ",
@@ -3420,7 +3686,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "verb-godan",
         "jlpt": "N5",
         "priority": "core",
-        "note": "In book: あそぶ"
+        "note": ""
       },
       {
         "front": "泳ぐ",
@@ -3429,7 +3695,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "verb-godan",
         "jlpt": "N5",
         "priority": "core",
-        "note": "In book: およぐ"
+        "note": ""
       },
       {
         "front": "働く",
@@ -3438,7 +3704,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "verb-godan",
         "jlpt": "N5",
         "priority": "core",
-        "note": "In book: はたらく"
+        "note": ""
       },
       {
         "front": "泊まる",
@@ -3447,7 +3713,12 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "verb-godan",
         "jlpt": "N4",
         "priority": "core",
-        "note": "e.g. ホテルに泊まる"
+        "note": "Takes に",
+        "example": {
+          "jp": "京都のホテルに泊まります。",
+          "reading": "きょうとのホテルにとまります。",
+          "en": "I'll stay at a hotel in Kyoto. (takes に)"
+        }
       },
       {
         "front": "出す",
@@ -3456,7 +3727,12 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "verb-godan",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Transitive pair of 出る"
+        "note": "",
+        "example": {
+          "jp": "レポートを明日出します。",
+          "reading": "レポートをあしただします。",
+          "en": "I'll hand in the report tomorrow. (tr.)"
+        }
       },
       {
         "front": "洗う",
@@ -3465,7 +3741,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "verb-godan",
         "jlpt": "N5",
         "priority": "core",
-        "note": "In book: あらう"
+        "note": ""
       },
       {
         "front": "取る",
@@ -3474,7 +3750,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "verb-godan",
         "jlpt": "N5",
         "priority": "core",
-        "note": "In book: とる"
+        "note": ""
       },
       {
         "front": "戻る",
@@ -3483,7 +3759,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "verb-godan",
         "jlpt": "N4",
         "priority": "core",
-        "note": "In book: もどる"
+        "note": ""
       },
       {
         "front": "出かける",
@@ -3492,7 +3768,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "verb-ichidan",
         "jlpt": "N5",
         "priority": "core",
-        "note": "In book: 出かける"
+        "note": ""
       },
       {
         "front": "一緒",
@@ -3501,7 +3777,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun/adv",
         "jlpt": "N5",
         "priority": "core",
-        "note": "一緒に〜する"
+        "note": ""
       }
     ]
   },
@@ -3522,7 +3798,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N4",
         "priority": "core",
-        "note": "In book: やくそく"
+        "note": ""
       },
       {
         "front": "喫茶店",
@@ -3531,7 +3807,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "useful",
-        "note": "Classic cafe; modern speech also uses カフェ"
+        "note": ""
       },
       {
         "front": "停留所",
@@ -3540,7 +3816,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "useful",
-        "note": "Usually shortened to バス停 (バスてい) today"
+        "note": "Usually shortened to バス停 today"
       },
       {
         "front": "反対",
@@ -3549,7 +3825,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N4",
         "priority": "core",
-        "note": "In book: はんたい"
+        "note": ""
       },
       {
         "front": "質問",
@@ -3558,7 +3834,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "質問する = to ask a question"
+        "note": ""
       },
       {
         "front": "結婚",
@@ -3567,7 +3843,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "結婚する = to get married"
+        "note": ""
       },
       {
         "front": "けんか",
@@ -3576,7 +3852,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N4",
         "priority": "useful",
-        "note": "けんかする"
+        "note": ""
       },
       {
         "front": "競争",
@@ -3585,7 +3861,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N4",
         "priority": "useful",
-        "note": "In book: きょうそう"
+        "note": ""
       },
       {
         "front": "母",
@@ -3594,7 +3870,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Others' mother: お母さん"
+        "note": "My own mother (others': お母さん)"
       },
       {
         "front": "相談",
@@ -3603,7 +3879,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N4",
         "priority": "core",
-        "note": "相談する = to consult"
+        "note": ""
       },
       {
         "front": "荷物",
@@ -3612,7 +3888,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "In book: にもつ"
+        "note": ""
       },
       {
         "front": "切符",
@@ -3621,7 +3897,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "In book: きっぷ"
+        "note": ""
       },
       {
         "front": "着物",
@@ -3630,7 +3906,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "useful",
-        "note": "Cultural staple"
+        "note": ""
       },
       {
         "front": "鍋",
@@ -3639,7 +3915,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N4",
         "priority": "useful",
-        "note": "In book: なべ"
+        "note": ""
       },
       {
         "front": "近い",
@@ -3648,7 +3924,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "i-adj",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Opposite: 遠い"
+        "note": ""
       },
       {
         "front": "遠い",
@@ -3657,7 +3933,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "i-adj",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Opposite: 近い"
+        "note": ""
       },
       {
         "front": "会う",
@@ -3666,7 +3942,12 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "verb-godan",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Takes particle に: 友達に会う"
+        "note": "Takes に",
+        "example": {
+          "jp": "駅で友だちに会います。",
+          "reading": "えきでともだちにあいます。",
+          "en": "I'm meeting a friend at the station. (takes に)"
+        }
       },
       {
         "front": "出る",
@@ -3675,7 +3956,12 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "verb-ichidan",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Takes を for departure: 家を出る"
+        "note": "Takes を for departure point",
+        "example": {
+          "jp": "八時に家を出ます。",
+          "reading": "はちじにうちをでます。",
+          "en": "I leave the house at eight. (takes を)"
+        }
       },
       {
         "front": "乗る",
@@ -3684,7 +3970,12 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "verb-godan",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Takes に: バスに乗る"
+        "note": "Takes に",
+        "example": {
+          "jp": "毎朝、電車に乗ります。",
+          "reading": "まいあさ、でんしゃにのります。",
+          "en": "I take the train every morning. (takes に)"
+        }
       },
       {
         "front": "降りる",
@@ -3693,7 +3984,12 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "verb-ichidan",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Takes を: バスを降りる"
+        "note": "Takes を",
+        "example": {
+          "jp": "次の駅で降ります。",
+          "reading": "つぎのえきでおります。",
+          "en": "I'll get off at the next station. (usually を/で)"
+        }
       },
       {
         "front": "止まる",
@@ -3702,7 +3998,12 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "verb-godan",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Pair: 止める (transitive)"
+        "note": "",
+        "example": {
+          "jp": "バスが前に止まります。",
+          "reading": "バスがまえにとまります。",
+          "en": "The bus stops in front. (intr.)"
+        }
       },
       {
         "front": "教える",
@@ -3711,7 +4012,12 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "verb-ichidan",
         "jlpt": "N5",
         "priority": "core",
-        "note": "In book: おしえる"
+        "note": "",
+        "example": {
+          "jp": "道を教えてください。",
+          "reading": "みちをおしえてください。",
+          "en": "Please tell me the way."
+        }
       },
       {
         "front": "話す",
@@ -3720,7 +4026,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "verb-godan",
         "jlpt": "N5",
         "priority": "core",
-        "note": "In book: 話す"
+        "note": ""
       },
       {
         "front": "話し合う",
@@ -3729,7 +4035,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "verb-godan",
         "jlpt": "N4",
         "priority": "useful",
-        "note": "In book: 話しあう"
+        "note": ""
       },
       {
         "front": "切る",
@@ -3738,7 +4044,12 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "verb-godan",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Godan -ru verb!"
+        "note": "Godan -ru verb (vs 着る ichidan)",
+        "example": {
+          "jp": "電話を切ってから寝ました。",
+          "reading": "でんわをきってからねました。",
+          "en": "I hung up the phone and went to sleep. (godan -ru)"
+        }
       },
       {
         "front": "運ぶ",
@@ -3747,7 +4058,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "verb-godan",
         "jlpt": "N4",
         "priority": "useful",
-        "note": "In book: はこぶ"
+        "note": ""
       },
       {
         "front": "売る",
@@ -3756,7 +4067,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "verb-godan",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Opposite: 買う"
+        "note": ""
       },
       {
         "front": "先に",
@@ -3765,7 +4076,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "adv",
         "jlpt": "N5",
         "priority": "core",
-        "note": "お先に失礼します"
+        "note": ""
       },
       {
         "front": "ええ",
@@ -3774,7 +4085,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "expression",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Softer than はい in conversation"
+        "note": ""
       }
     ]
   },
@@ -3795,7 +4106,12 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "歯を磨く = brush teeth"
+        "note": "",
+        "example": {
+          "jp": "寝る前に歯を磨きます。",
+          "reading": "ねるまえにはをみがきます。",
+          "en": "I brush my teeth before bed."
+        }
       },
       {
         "front": "顔",
@@ -3804,7 +4120,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "In book: かお"
+        "note": ""
       },
       {
         "front": "朝ごはん",
@@ -3813,7 +4129,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Also 朝食 (ちょうしょく)"
+        "note": ""
       },
       {
         "front": "晩ごはん",
@@ -3822,7 +4138,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Also 夕食 (ゆうしょく)"
+        "note": ""
       },
       {
         "front": "お風呂",
@@ -3831,7 +4147,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "お風呂に入る = take a bath"
+        "note": ""
       },
       {
         "front": "タクシー",
@@ -3840,7 +4156,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Loanword"
+        "note": ""
       },
       {
         "front": "留学生",
@@ -3849,7 +4165,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "In book: りゅうがくせい"
+        "note": ""
       },
       {
         "front": "足",
@@ -3858,7 +4174,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "In book: 足"
+        "note": ""
       },
       {
         "front": "鏡",
@@ -3867,7 +4183,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N4",
         "priority": "useful",
-        "note": "In book: かがみ"
+        "note": ""
       },
       {
         "front": "箸",
@@ -3876,7 +4192,12 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Watch pitch vs 橋 (bridge)"
+        "note": "Pitch differs from 橋 (bridge)",
+        "example": {
+          "jp": "日本では箸で食べます。",
+          "reading": "にほんでははしでたべます。",
+          "en": "In Japan, people eat with chopsticks."
+        }
       },
       {
         "front": "辞書",
@@ -3885,7 +4206,12 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "辞書を引く = look up in dictionary"
+        "note": "",
+        "example": {
+          "jp": "分からない言葉を辞書で引きます。",
+          "reading": "わからないことばをじしょでひきます。",
+          "en": "I look up unknown words in a dictionary."
+        }
       },
       {
         "front": "ひらがな",
@@ -3894,7 +4220,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "In book: ひらがな"
+        "note": ""
       },
       {
         "front": "かたかな",
@@ -3903,7 +4229,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "In book: かたかな"
+        "note": ""
       },
       {
         "front": "漢字",
@@ -3912,7 +4238,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "In book: かんじ"
+        "note": ""
       },
       {
         "front": "左",
@@ -3921,7 +4247,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Opposite: 右"
+        "note": ""
       },
       {
         "front": "右",
@@ -3930,7 +4256,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Opposite: 左"
+        "note": ""
       },
       {
         "front": "洋服",
@@ -3939,7 +4265,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "useful",
-        "note": "Opposite: 和服/着物"
+        "note": ""
       },
       {
         "front": "風邪",
@@ -3948,7 +4274,12 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "風邪を引く = catch a cold"
+        "note": "",
+        "example": {
+          "jp": "風邪を引いてしまいました。",
+          "reading": "かぜをひいてしまいました。",
+          "en": "I caught a cold."
+        }
       },
       {
         "front": "けが",
@@ -3957,7 +4288,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N4",
         "priority": "useful",
-        "note": "けがをする = get injured"
+        "note": ""
       },
       {
         "front": "ニュース",
@@ -3966,7 +4297,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Loanword"
+        "note": ""
       },
       {
         "front": "写真",
@@ -3975,7 +4306,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "写真を撮る = take a photo"
+        "note": ""
       },
       {
         "front": "試合",
@@ -3984,7 +4315,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N4",
         "priority": "useful",
-        "note": "In book: しあい"
+        "note": ""
       },
       {
         "front": "名前",
@@ -3993,7 +4324,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "In book: 名前"
+        "note": ""
       },
       {
         "front": "先週",
@@ -4002,7 +4333,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun/adv",
         "jlpt": "N5",
         "priority": "core",
-        "note": "In book: せんしゅう"
+        "note": ""
       },
       {
         "front": "磨く",
@@ -4011,7 +4342,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "verb-godan",
         "jlpt": "N4",
         "priority": "core",
-        "note": "歯を磨く = brush teeth"
+        "note": ""
       },
       {
         "front": "休む",
@@ -4020,7 +4351,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "verb-godan",
         "jlpt": "N5",
         "priority": "core",
-        "note": "In book: 休む"
+        "note": ""
       },
       {
         "front": "開く",
@@ -4029,7 +4360,12 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "verb-godan",
         "jlpt": "N4",
         "priority": "useful",
-        "note": "Also あく (door opens)"
+        "note": "",
+        "example": {
+          "jp": "ドアが自動で開きます。",
+          "reading": "ドアがじどうであきます。",
+          "en": "The door opens automatically. (intr.)"
+        }
       },
       {
         "front": "上げる",
@@ -4038,7 +4374,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "verb-ichidan",
         "jlpt": "N5",
         "priority": "core",
-        "note": "手を上げる = raise hand"
+        "note": ""
       },
       {
         "front": "使う",
@@ -4047,7 +4383,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "verb-godan",
         "jlpt": "N5",
         "priority": "core",
-        "note": "In book: つかう"
+        "note": ""
       },
       {
         "front": "引く",
@@ -4056,7 +4392,12 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "verb-godan",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Very versatile verb"
+        "note": "",
+        "example": {
+          "jp": "風邪を引かないようにしてください。",
+          "reading": "かぜをひかないようにしてください。",
+          "en": "Please be careful not to catch a cold."
+        }
       },
       {
         "front": "直す",
@@ -4065,7 +4406,12 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "verb-godan",
         "jlpt": "N4",
         "priority": "core",
-        "note": "Pair: 直る (intransitive)"
+        "note": "",
+        "example": {
+          "jp": "パソコンを直してもらいました。",
+          "reading": "パソコンをなおしてもらいました。",
+          "en": "I had my computer fixed. (tr.)"
+        }
       },
       {
         "front": "下げる",
@@ -4074,7 +4420,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "verb-ichidan",
         "jlpt": "N4",
         "priority": "useful",
-        "note": "Pair: 下がる (intransitive)"
+        "note": ""
       },
       {
         "front": "脱ぐ",
@@ -4083,7 +4429,12 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "verb-godan",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Opposite: 着る/はく"
+        "note": "",
+        "example": {
+          "jp": "家では靴を脱ぎます。",
+          "reading": "うちではくつをぬぎます。",
+          "en": "You take off your shoes inside the house."
+        }
       },
       {
         "front": "疲れる",
@@ -4092,7 +4443,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "verb-ichidan",
         "jlpt": "N5",
         "priority": "core",
-        "note": "In book: つかれる"
+        "note": ""
       },
       {
         "front": "汚れる",
@@ -4101,7 +4452,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "verb-ichidan",
         "jlpt": "N4",
         "priority": "useful",
-        "note": "In book: よごれる"
+        "note": ""
       },
       {
         "front": "驚く",
@@ -4110,7 +4461,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "verb-godan",
         "jlpt": "N4",
         "priority": "useful",
-        "note": "Also びっくりする in speech"
+        "note": ""
       },
       {
         "front": "死ぬ",
@@ -4119,7 +4470,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "verb-godan",
         "jlpt": "N5",
         "priority": "useful",
-        "note": "Only -ぬ godan verb in Japanese"
+        "note": "Only -ぬ godan verb"
       },
       {
         "front": "勝つ",
@@ -4128,7 +4479,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "verb-godan",
         "jlpt": "N4",
         "priority": "core",
-        "note": "Opposite: 負ける"
+        "note": ""
       },
       {
         "front": "もらう",
@@ -4137,7 +4488,12 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "verb-godan",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Giving/receiving triad"
+        "note": "",
+        "example": {
+          "jp": "友だちにプレゼントをもらいました。",
+          "reading": "ともだちにプレゼントをもらいました。",
+          "en": "I received a present from a friend."
+        }
       },
       {
         "front": "喜ぶ",
@@ -4146,7 +4502,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "verb-godan",
         "jlpt": "N4",
         "priority": "useful",
-        "note": "In book: よろこぶ"
+        "note": ""
       },
       {
         "front": "盗む",
@@ -4155,7 +4511,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "verb-godan",
         "jlpt": "N4",
         "priority": "useful",
-        "note": "In book: ぬすむ"
+        "note": ""
       },
       {
         "front": "いつも",
@@ -4164,7 +4520,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "adv",
         "jlpt": "N5",
         "priority": "core",
-        "note": "High frequency adverb"
+        "note": ""
       },
       {
         "front": "さっき",
@@ -4173,7 +4529,12 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "adv",
         "jlpt": "N4",
         "priority": "core",
-        "note": "Polite: 先ほど"
+        "note": "",
+        "example": {
+          "jp": "さっき、田中さんから電話がありました。",
+          "reading": "さっき、たなかさんからでんわがありました。",
+          "en": "Tanaka called a little while ago."
+        }
       },
       {
         "front": "そして",
@@ -4182,7 +4543,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "conj",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Connects sentences"
+        "note": ""
       },
       {
         "front": "それから",
@@ -4191,7 +4552,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "conj",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Connects sentences"
+        "note": ""
       },
       {
         "front": "それで",
@@ -4200,7 +4561,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "conj",
         "jlpt": "N4",
         "priority": "useful",
-        "note": "In book: それで"
+        "note": ""
       }
     ]
   },
@@ -4221,7 +4582,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N4",
         "priority": "useful",
-        "note": "In book: 数学"
+        "note": ""
       },
       {
         "front": "棚",
@@ -4230,7 +4591,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N4",
         "priority": "useful",
-        "note": "In book: たな"
+        "note": ""
       },
       {
         "front": "曜日",
@@ -4239,7 +4600,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "In book: よう日"
+        "note": ""
       },
       {
         "front": "番号",
@@ -4248,7 +4609,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "電話番号 = phone number"
+        "note": ""
       },
       {
         "front": "クラス",
@@ -4257,7 +4618,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Loanword"
+        "note": ""
       },
       {
         "front": "来週",
@@ -4266,7 +4627,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun/adv",
         "jlpt": "N5",
         "priority": "core",
-        "note": "In book: らいしゅう"
+        "note": ""
       },
       {
         "front": "ほか",
@@ -4275,7 +4636,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Kanji 他/外"
+        "note": ""
       },
       {
         "front": "窓",
@@ -4284,7 +4645,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "In book: まど"
+        "note": ""
       },
       {
         "front": "医者",
@@ -4293,7 +4654,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "In book: いしゃ"
+        "note": ""
       },
       {
         "front": "駐車場",
@@ -4302,7 +4663,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N4",
         "priority": "useful",
-        "note": "In book: ちゅうしゃ場"
+        "note": ""
       },
       {
         "front": "野球",
@@ -4311,7 +4672,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N4",
         "priority": "useful",
-        "note": "Japan's classic sport"
+        "note": ""
       },
       {
         "front": "味",
@@ -4320,7 +4681,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N4",
         "priority": "core",
-        "note": "In book: あじ"
+        "note": ""
       },
       {
         "front": "濃い",
@@ -4329,7 +4690,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "i-adj",
         "jlpt": "N4",
         "priority": "useful",
-        "note": "Opposite: 薄い"
+        "note": ""
       },
       {
         "front": "明るい",
@@ -4338,7 +4699,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "i-adj",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Opposite: 暗い"
+        "note": ""
       },
       {
         "front": "甘い",
@@ -4347,7 +4708,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "i-adj",
         "jlpt": "N5",
         "priority": "core",
-        "note": "In book: あまい"
+        "note": ""
       },
       {
         "front": "辛い",
@@ -4356,7 +4717,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "i-adj",
         "jlpt": "N5",
         "priority": "core",
-        "note": "In book: からい"
+        "note": ""
       },
       {
         "front": "借りる",
@@ -4365,7 +4726,12 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "verb-ichidan",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Opposite: 貸す"
+        "note": "",
+        "example": {
+          "jp": "図書館で本を借りました。",
+          "reading": "としょかんでほんをかりました。",
+          "en": "I borrowed a book from the library."
+        }
       },
       {
         "front": "貸す",
@@ -4374,7 +4740,12 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "verb-godan",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Opposite: 借りる"
+        "note": "",
+        "example": {
+          "jp": "ペンを貸してもらえますか。",
+          "reading": "ペンをかしてもらえますか。",
+          "en": "Could you lend me a pen?"
+        }
       },
       {
         "front": "見せる",
@@ -4383,7 +4754,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "verb-ichidan",
         "jlpt": "N5",
         "priority": "core",
-        "note": "In book: 見せる"
+        "note": ""
       },
       {
         "front": "返す",
@@ -4392,7 +4763,12 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "verb-godan",
         "jlpt": "N5",
         "priority": "core",
-        "note": "vs 帰る (go home)"
+        "note": "Return an item (go home: 帰る)",
+        "example": {
+          "jp": "明日、この本を返します。",
+          "reading": "あした、このほんをかえします。",
+          "en": "I'll return this book tomorrow. (item)"
+        }
       },
       {
         "front": "分かる",
@@ -4401,7 +4777,12 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "verb-godan",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Takes が: 日本語が分かる"
+        "note": "Takes が",
+        "example": {
+          "jp": "意味がよく分かりました。",
+          "reading": "いみがよくわかりました。",
+          "en": "I understood the meaning well. (takes が)"
+        }
       },
       {
         "front": "開ける",
@@ -4410,7 +4791,12 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "verb-ichidan",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Pair: 開く (intransitive)"
+        "note": "",
+        "example": {
+          "jp": "暑いから窓を開けましょう。",
+          "reading": "あついからまどをあけましょう。",
+          "en": "It's hot, so let's open the window. (tr.)"
+        }
       },
       {
         "front": "つける",
@@ -4419,7 +4805,12 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "verb-ichidan",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Pair: つく (intransitive)"
+        "note": "",
+        "example": {
+          "jp": "暗いので電気をつけます。",
+          "reading": "くらいのででんきをつけます。",
+          "en": "It's dark, so I'll turn on the light. (tr.)"
+        }
       },
       {
         "front": "手伝う",
@@ -4428,7 +4819,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "verb-godan",
         "jlpt": "N5",
         "priority": "core",
-        "note": "In book: てつだう"
+        "note": ""
       },
       {
         "front": "片付ける",
@@ -4437,7 +4828,12 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "verb-ichidan",
         "jlpt": "N4",
         "priority": "core",
-        "note": "In book: かたづける"
+        "note": "",
+        "example": {
+          "jp": "週末に部屋を片付けます。",
+          "reading": "しゅうまつにへやをかたづけます。",
+          "en": "I'll tidy up my room on the weekend."
+        }
       },
       {
         "front": "持つ",
@@ -4446,7 +4842,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "verb-godan",
         "jlpt": "N5",
         "priority": "core",
-        "note": "持っている = own/have"
+        "note": ""
       },
       {
         "front": "捨てる",
@@ -4455,7 +4851,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "verb-ichidan",
         "jlpt": "N4",
         "priority": "core",
-        "note": "In book: すてる"
+        "note": ""
       },
       {
         "front": "呼ぶ",
@@ -4464,7 +4860,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "verb-godan",
         "jlpt": "N5",
         "priority": "core",
-        "note": "In book: よぶ"
+        "note": ""
       },
       {
         "front": "止める",
@@ -4473,7 +4869,12 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "verb-ichidan",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Pair: 止まる (intransitive)"
+        "note": "",
+        "example": {
+          "jp": "ここに車を止めないでください。",
+          "reading": "ここにくるまをとめないでください。",
+          "en": "Please don't park your car here. (tr.)"
+        }
       },
       {
         "front": "やる",
@@ -4482,7 +4883,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "verb-godan",
         "jlpt": "N4",
         "priority": "core",
-        "note": "Casual equivalent of する"
+        "note": ""
       },
       {
         "front": "置く",
@@ -4491,7 +4892,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "verb-godan",
         "jlpt": "N5",
         "priority": "core",
-        "note": "In book: おく"
+        "note": ""
       },
       {
         "front": "ちょっと",
@@ -4500,7 +4901,12 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "adv",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Essential polite softener"
+        "note": "",
+        "example": {
+          "jp": "ちょっと待ってください。",
+          "reading": "ちょっとまってください。",
+          "en": "Please wait a moment."
+        }
       },
       {
         "front": "まず",
@@ -4509,7 +4915,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "adv",
         "jlpt": "N4",
         "priority": "core",
-        "note": "In book: まず"
+        "note": ""
       },
       {
         "front": "すみません",
@@ -4518,7 +4924,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "expression",
         "jlpt": "N5",
         "priority": "core",
-        "note": "All-purpose apology/attention-getter"
+        "note": ""
       },
       {
         "front": "お願いします",
@@ -4527,7 +4933,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "expression",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Polite request"
+        "note": ""
       },
       {
         "front": "失礼します",
@@ -4536,7 +4942,12 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "expression",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Workplace/classroom staple"
+        "note": "",
+        "example": {
+          "jp": "お先に失礼します。",
+          "reading": "おさきにしつれいします。",
+          "en": "Excuse me for leaving first."
+        }
       }
     ]
   },
@@ -4557,7 +4968,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "In book: (おきた)時"
+        "note": ""
       },
       {
         "front": "あいさつ",
@@ -4566,7 +4977,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N4",
         "priority": "core",
-        "note": "Kanji 挨拶"
+        "note": ""
       },
       {
         "front": "昼間",
@@ -4575,7 +4986,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N4",
         "priority": "useful",
-        "note": "In book: 昼間"
+        "note": ""
       },
       {
         "front": "返事",
@@ -4584,7 +4995,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N4",
         "priority": "core",
-        "note": "In book: へんじ"
+        "note": ""
       },
       {
         "front": "牛",
@@ -4593,7 +5004,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "useful",
-        "note": "牛肉 = beef"
+        "note": ""
       },
       {
         "front": "豚",
@@ -4602,7 +5013,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "useful",
-        "note": "豚肉 = pork"
+        "note": ""
       },
       {
         "front": "言う",
@@ -4611,7 +5022,12 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "verb-godan",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Quotation marker と + 言う"
+        "note": "",
+        "example": {
+          "jp": "これは日本語で何と言いますか。",
+          "reading": "これはにほんごでなんといいますか。",
+          "en": "How do you say this in Japanese?"
+        }
       },
       {
         "front": "知る",
@@ -4620,7 +5036,12 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "verb-godan",
         "jlpt": "N5",
         "priority": "core",
-        "note": "State: 知っている / 知らない"
+        "note": "Use 知っている for 'know'",
+        "example": {
+          "jp": "その店を知っていますか。",
+          "reading": "そのみせをしっていますか。",
+          "en": "Do you know that shop? (use 知っている)"
+        }
       },
       {
         "front": "別れる",
@@ -4629,7 +5050,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "verb-ichidan",
         "jlpt": "N4",
         "priority": "useful",
-        "note": "In book: わかれる"
+        "note": ""
       },
       {
         "front": "頼む",
@@ -4638,7 +5059,12 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "verb-godan",
         "jlpt": "N4",
         "priority": "core",
-        "note": "In book: たのむ"
+        "note": "",
+        "example": {
+          "jp": "友だちに手伝いを頼みました。",
+          "reading": "ともだちにてつだいをたのみました。",
+          "en": "I asked a friend for help."
+        }
       },
       {
         "front": "答える",
@@ -4647,7 +5073,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "verb-ichidan",
         "jlpt": "N5",
         "priority": "core",
-        "note": "In book: 答える"
+        "note": ""
       },
       {
         "front": "謝る",
@@ -4656,7 +5082,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "verb-godan",
         "jlpt": "N4",
         "priority": "core",
-        "note": "In book: あやまる"
+        "note": ""
       },
       {
         "front": "もっと",
@@ -4665,7 +5091,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "adv",
         "jlpt": "N5",
         "priority": "core",
-        "note": "In book: もっと"
+        "note": ""
       },
       {
         "front": "ゆっくり",
@@ -4674,7 +5100,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "adv",
         "jlpt": "N5",
         "priority": "core",
-        "note": "ゆっくり話してください"
+        "note": ""
       },
       {
         "front": "よく",
@@ -4683,7 +5109,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "adv",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Adverb form of いい/よい"
+        "note": ""
       },
       {
         "front": "また",
@@ -4692,7 +5118,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "adv",
         "jlpt": "N5",
         "priority": "core",
-        "note": "また明日 = see you tomorrow"
+        "note": ""
       },
       {
         "front": "初めて",
@@ -4701,7 +5127,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "adv",
         "jlpt": "N5",
         "priority": "core",
-        "note": "In book: はじめて"
+        "note": ""
       },
       {
         "front": "おはようございます",
@@ -4710,7 +5136,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "expression",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Casual: おはよう"
+        "note": ""
       },
       {
         "front": "こんばんは",
@@ -4728,7 +5154,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "expression",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Casual: おやすみ"
+        "note": ""
       },
       {
         "front": "さようなら",
@@ -4737,7 +5163,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "expression",
         "jlpt": "N5",
         "priority": "useful",
-        "note": "Formal/long-term farewell"
+        "note": ""
       },
       {
         "front": "どういたしまして",
@@ -4746,7 +5172,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "expression",
         "jlpt": "N5",
         "priority": "useful",
-        "note": "Polite response to thanks"
+        "note": ""
       },
       {
         "front": "ごめんなさい",
@@ -4755,7 +5181,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "expression",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Casual: ごめん"
+        "note": ""
       },
       {
         "front": "いただきます",
@@ -4764,7 +5190,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "expression",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Essential Japanese custom"
+        "note": ""
       },
       {
         "front": "ごちそうさま",
@@ -4773,7 +5199,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "expression",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Polite: ごちそうさまでした"
+        "note": ""
       },
       {
         "front": "行ってまいります",
@@ -4782,7 +5208,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "expression",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Everyday casual: 行ってきます"
+        "note": ""
       },
       {
         "front": "ただいま",
@@ -4791,7 +5217,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "expression",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Response: おかえりなさい"
+        "note": ""
       }
     ]
   },
@@ -4812,7 +5238,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "In book: しょくどう"
+        "note": ""
       },
       {
         "front": "食事",
@@ -4821,7 +5247,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N4",
         "priority": "core",
-        "note": "食事する = to have a meal"
+        "note": ""
       },
       {
         "front": "シャワー",
@@ -4830,7 +5256,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "シャワーを浴びる = take a shower"
+        "note": ""
       },
       {
         "front": "社長",
@@ -4839,7 +5265,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N4",
         "priority": "core",
-        "note": "In book: 社長"
+        "note": ""
       },
       {
         "front": "お母さん",
@@ -4848,7 +5274,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Own humble form: 母"
+        "note": "Someone else's mother (own: 母)"
       },
       {
         "front": "お兄さん",
@@ -4857,7 +5283,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Own humble form: 兄"
+        "note": "Someone else's older brother (own: 兄)"
       },
       {
         "front": "兄",
@@ -4866,7 +5292,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "In book: 兄"
+        "note": "My own older brother (others': お兄さん)"
       },
       {
         "front": "お姉さん",
@@ -4875,7 +5301,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Own humble form: 姉"
+        "note": "Someone else's older sister (own: 姉)"
       },
       {
         "front": "姉",
@@ -4884,7 +5310,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "In book: 姉"
+        "note": "My own older sister (others': お姉さん)"
       },
       {
         "front": "弟",
@@ -4893,7 +5319,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "In book: 弟"
+        "note": ""
       },
       {
         "front": "妹",
@@ -4902,7 +5328,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "In book: 妹"
+        "note": ""
       },
       {
         "front": "研究",
@@ -4911,7 +5337,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N4",
         "priority": "useful",
-        "note": "研究する = to research"
+        "note": ""
       },
       {
         "front": "政府",
@@ -4920,7 +5346,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N3",
         "priority": "useful",
-        "note": "In book: せいふ"
+        "note": ""
       },
       {
         "front": "中学校",
@@ -4929,7 +5355,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N4",
         "priority": "useful",
-        "note": "In book: 中学校"
+        "note": ""
       },
       {
         "front": "高校",
@@ -4938,7 +5364,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N4",
         "priority": "core",
-        "note": "Short for 高等学校"
+        "note": ""
       },
       {
         "front": "校長",
@@ -4947,7 +5373,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N4",
         "priority": "useful",
-        "note": "In book: 校長"
+        "note": ""
       },
       {
         "front": "看護師",
@@ -4956,7 +5382,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N3",
         "priority": "useful",
-        "note": "Book uses outdated gendered かんごふ (看護婦); modern term is 看護師!"
+        "note": "Modern term (replaces book's outdated かんごふ)"
       },
       {
         "front": "さす",
@@ -4965,7 +5391,12 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "verb-godan",
         "jlpt": "N5",
         "priority": "useful",
-        "note": "傘をさす"
+        "note": "",
+        "example": {
+          "jp": "雨だから傘をさします。",
+          "reading": "あめだからかさをさします。",
+          "en": "I'll use an umbrella because it's raining."
+        }
       },
       {
         "front": "浴びる",
@@ -4974,7 +5405,12 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "verb-ichidan",
         "jlpt": "N5",
         "priority": "core",
-        "note": "シャワーを浴びる"
+        "note": "",
+        "example": {
+          "jp": "朝、シャワーを浴びます。",
+          "reading": "あさ、シャワーをあびます。",
+          "en": "I take a shower in the morning."
+        }
       },
       {
         "front": "立つ",
@@ -4983,7 +5419,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "verb-godan",
         "jlpt": "N5",
         "priority": "core",
-        "note": "In book: 立つ"
+        "note": ""
       },
       {
         "front": "勤める",
@@ -4992,7 +5428,12 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "verb-ichidan",
         "jlpt": "N4",
         "priority": "core",
-        "note": "Takes に: 銀行に勤めている"
+        "note": "Takes に",
+        "example": {
+          "jp": "兄は銀行に勤めています。",
+          "reading": "あにはぎんこうにつとめています。",
+          "en": "My older brother works at a bank. (takes に)"
+        }
       },
       {
         "front": "走る",
@@ -5001,7 +5442,12 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "verb-godan",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Godan -ru verb!"
+        "note": "Godan -ru verb",
+        "example": {
+          "jp": "毎朝、公園を走ります。",
+          "reading": "まいあさ、こうえんをはしります。",
+          "en": "I run in the park every morning. (godan -ru)"
+        }
       },
       {
         "front": "飛ぶ",
@@ -5010,7 +5456,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "verb-godan",
         "jlpt": "N5",
         "priority": "core",
-        "note": "In book: とぶ"
+        "note": ""
       }
     ]
   },
@@ -5031,7 +5477,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "In book: 茶色"
+        "note": ""
       },
       {
         "front": "服装",
@@ -5040,7 +5486,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N3",
         "priority": "useful",
-        "note": "In book: ふくそう"
+        "note": ""
       },
       {
         "front": "セーター",
@@ -5049,7 +5495,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "useful",
-        "note": "Loanword"
+        "note": ""
       },
       {
         "front": "奥さん",
@@ -5058,7 +5504,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N4",
         "priority": "useful",
-        "note": "Own wife: 妻 (つま)"
+        "note": "Someone else's wife (own: 妻)"
       },
       {
         "front": "マフラー",
@@ -5067,7 +5513,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "useful",
-        "note": "Loanword (muffler)"
+        "note": ""
       },
       {
         "front": "指輪",
@@ -5076,7 +5522,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N4",
         "priority": "useful",
-        "note": "In book: ゆびわ"
+        "note": ""
       },
       {
         "front": "手袋",
@@ -5085,7 +5531,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "useful",
-        "note": "In book: てぶくろ"
+        "note": ""
       },
       {
         "front": "星",
@@ -5094,7 +5540,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N4",
         "priority": "core",
-        "note": "In book: 星"
+        "note": ""
       },
       {
         "front": "草",
@@ -5103,7 +5549,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N4",
         "priority": "useful",
-        "note": "In book: 草"
+        "note": ""
       },
       {
         "front": "はく",
@@ -5112,7 +5558,12 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "verb-godan",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Shoes, pants, skirts, socks"
+        "note": "Lower body / feet",
+        "example": {
+          "jp": "新しい靴をはいて行きます。",
+          "reading": "あたらしいくつをはいていきます。",
+          "en": "I'll wear my new shoes. (lower body/feet)"
+        }
       },
       {
         "front": "着る",
@@ -5121,7 +5572,12 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "verb-ichidan",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Shirts, jackets, coats"
+        "note": "Upper body",
+        "example": {
+          "jp": "寒いのでコートを着ます。",
+          "reading": "さむいのでコートをきます。",
+          "en": "I'll put on a coat because it's cold. (upper body)"
+        }
       },
       {
         "front": "締める",
@@ -5130,7 +5586,12 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "verb-ichidan",
         "jlpt": "N4",
         "priority": "useful",
-        "note": "ネクタイを締める"
+        "note": "Necktie / belt",
+        "example": {
+          "jp": "ネクタイを締めます。",
+          "reading": "ネクタイをしめます。",
+          "en": "I put on / tie a necktie."
+        }
       },
       {
         "front": "かぶる",
@@ -5139,7 +5600,12 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "verb-godan",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Hat, cap, helmet"
+        "note": "Head (hats, helmets)",
+        "example": {
+          "jp": "夏は帽子をかぶります。",
+          "reading": "なつはぼうしをかぶります。",
+          "en": "I wear a hat in summer. (head)"
+        }
       },
       {
         "front": "巻く",
@@ -5148,7 +5614,12 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "verb-godan",
         "jlpt": "N4",
         "priority": "useful",
-        "note": "マフラーを巻く"
+        "note": "Scarf / wrap",
+        "example": {
+          "jp": "寒いのでマフラーを巻きます。",
+          "reading": "さむいのでマフラーをまきます。",
+          "en": "I'll wrap a scarf around my neck."
+        }
       },
       {
         "front": "光る",
@@ -5157,7 +5628,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "verb-godan",
         "jlpt": "N4",
         "priority": "useful",
-        "note": "In book: 光る"
+        "note": ""
       },
       {
         "front": "咲く",
@@ -5166,7 +5637,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "verb-godan",
         "jlpt": "N5",
         "priority": "core",
-        "note": "花が咲く"
+        "note": ""
       },
       {
         "front": "生える",
@@ -5175,7 +5646,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "verb-ichidan",
         "jlpt": "N4",
         "priority": "useful",
-        "note": "草が生える"
+        "note": ""
       }
     ]
   },
@@ -5196,7 +5667,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N4",
         "priority": "core",
-        "note": "In book: かべ"
+        "note": ""
       },
       {
         "front": "地図",
@@ -5205,7 +5676,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "In book: 地図"
+        "note": ""
       },
       {
         "front": "カレンダー",
@@ -5214,7 +5685,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Loanword"
+        "note": ""
       },
       {
         "front": "カーテン",
@@ -5223,7 +5694,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "useful",
-        "note": "Loanword"
+        "note": ""
       },
       {
         "front": "引き出し",
@@ -5232,7 +5703,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N4",
         "priority": "useful",
-        "note": "In book: 引き出し"
+        "note": ""
       },
       {
         "front": "出入り口",
@@ -5241,7 +5712,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N4",
         "priority": "useful",
-        "note": "Also 入口 / 出口"
+        "note": ""
       },
       {
         "front": "鍵",
@@ -5250,7 +5721,12 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "鍵をかける = to lock"
+        "note": "",
+        "example": {
+          "jp": "出かける前に鍵をかけます。",
+          "reading": "でかけるまえにかぎをかけます。",
+          "en": "I lock the door before going out."
+        }
       },
       {
         "front": "火",
@@ -5259,7 +5735,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "In book: 火"
+        "note": ""
       },
       {
         "front": "ガラス",
@@ -5268,7 +5744,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N4",
         "priority": "useful",
-        "note": "Loanword"
+        "note": ""
       },
       {
         "front": "ポケット",
@@ -5277,7 +5753,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Loanword"
+        "note": ""
       },
       {
         "front": "大切",
@@ -5286,7 +5762,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "na-adj",
         "jlpt": "N5",
         "priority": "core",
-        "note": "In book: たいせつ(な)"
+        "note": ""
       },
       {
         "front": "貼る",
@@ -5295,7 +5771,12 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "verb-godan",
         "jlpt": "N5",
         "priority": "core",
-        "note": "地図を貼る"
+        "note": "",
+        "example": {
+          "jp": "壁に地図を貼っています。",
+          "reading": "かべにちずをはっています。",
+          "en": "I have a map put up on the wall."
+        }
       },
       {
         "front": "閉める",
@@ -5304,7 +5785,12 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "verb-ichidan",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Pair: 閉まる (intransitive)"
+        "note": "",
+        "example": {
+          "jp": "ドアを閉めてください。",
+          "reading": "ドアをしめてください。",
+          "en": "Please close the door. (tr.)"
+        }
       },
       {
         "front": "閉まる",
@@ -5313,7 +5799,12 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "verb-godan",
         "jlpt": "N4",
         "priority": "core",
-        "note": "Pair: 閉める (transitive)"
+        "note": "",
+        "example": {
+          "jp": "店が八時に閉まります。",
+          "reading": "みせがはちじにしまります。",
+          "en": "The store closes at eight. (intr.)"
+        }
       },
       {
         "front": "消す",
@@ -5322,7 +5813,12 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "verb-godan",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Pair: 消える (intransitive)"
+        "note": "",
+        "example": {
+          "jp": "寝る前に電気を消します。",
+          "reading": "ねるまえにでんきをけします。",
+          "en": "I turn off the light before sleeping. (tr.)"
+        }
       },
       {
         "front": "消える",
@@ -5331,7 +5827,12 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "verb-ichidan",
         "jlpt": "N4",
         "priority": "core",
-        "note": "Pair: 消す (transitive)"
+        "note": "",
+        "example": {
+          "jp": "急に電気が消えました。",
+          "reading": "きゅうにでんきがきえました。",
+          "en": "The light suddenly went out. (intr.)"
+        }
       },
       {
         "front": "つく",
@@ -5340,7 +5841,12 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "verb-godan",
         "jlpt": "N4",
         "priority": "core",
-        "note": "Pair: つける (transitive)"
+        "note": "",
+        "example": {
+          "jp": "電気がついています。",
+          "reading": "でんきがついています。",
+          "en": "The light is on. (intr.)"
+        }
       },
       {
         "front": "入れる",
@@ -5349,7 +5855,12 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "verb-ichidan",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Pair: 入る (intransitive)"
+        "note": "",
+        "example": {
+          "jp": "かばんに財布を入れます。",
+          "reading": "かばんにさいふをいれます。",
+          "en": "I put my wallet in my bag. (tr.)"
+        }
       },
       {
         "front": "かける",
@@ -5358,7 +5869,12 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "verb-ichidan",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Very versatile verb"
+        "note": "",
+        "example": {
+          "jp": "眼鏡をかけるとよく見えます。",
+          "reading": "めがねをかけるとよくみえます。",
+          "en": "I can see well when I wear glasses."
+        }
       },
       {
         "front": "しまう",
@@ -5367,7 +5883,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "verb-godan",
         "jlpt": "N4",
         "priority": "useful",
-        "note": "In book: しまう"
+        "note": ""
       },
       {
         "front": "飾る",
@@ -5376,7 +5892,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "verb-godan",
         "jlpt": "N4",
         "priority": "useful",
-        "note": "In book: かざる"
+        "note": ""
       },
       {
         "front": "割れる",
@@ -5385,7 +5901,12 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "verb-ichidan",
         "jlpt": "N4",
         "priority": "useful",
-        "note": "Pair: 割る (transitive)"
+        "note": "",
+        "example": {
+          "jp": "コップが床で割れました。",
+          "reading": "コップがゆかでわれました。",
+          "en": "The cup broke on the floor. (intr.)"
+        }
       },
       {
         "front": "割る",
@@ -5394,7 +5915,12 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "verb-godan",
         "jlpt": "N4",
         "priority": "useful",
-        "note": "Pair: 割れる (intransitive)"
+        "note": "",
+        "example": {
+          "jp": "卵を二つ割ってください。",
+          "reading": "たまごをふたつわってください。",
+          "en": "Please crack two eggs. (tr.)"
+        }
       },
       {
         "front": "並ぶ",
@@ -5403,7 +5929,12 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "verb-godan",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Pair: 並べる (transitive)"
+        "note": "",
+        "example": {
+          "jp": "店の前に人が並んでいます。",
+          "reading": "みせのまえにひとがならんでいます。",
+          "en": "People are lining up in front of the shop. (intr.)"
+        }
       },
       {
         "front": "並べる",
@@ -5412,7 +5943,12 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "verb-ichidan",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Pair: 並ぶ (intransitive)"
+        "note": "",
+        "example": {
+          "jp": "テーブルに皿を並べます。",
+          "reading": "テーブルにさらをならべます。",
+          "en": "I arrange the plates on the table. (tr.)"
+        }
       }
     ]
   },
@@ -5433,7 +5969,12 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N4",
         "priority": "core",
-        "note": "行くつもりです"
+        "note": "",
+        "example": {
+          "jp": "来月、日本へ行くつもりです。",
+          "reading": "らいげつ、にほんへいくつもりです。",
+          "en": "I plan to go to Japan next month."
+        }
       },
       {
         "front": "将来",
@@ -5442,7 +5983,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N4",
         "priority": "core",
-        "note": "In book: しょうらい"
+        "note": ""
       },
       {
         "front": "試験",
@@ -5451,7 +5992,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N4",
         "priority": "core",
-        "note": "試験を受ける = take an exam"
+        "note": ""
       },
       {
         "front": "銀行員",
@@ -5460,7 +6001,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "useful",
-        "note": "In book: 銀行員"
+        "note": ""
       },
       {
         "front": "音楽家",
@@ -5469,7 +6010,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N4",
         "priority": "useful",
-        "note": "〜家 = specialist/artist"
+        "note": ""
       },
       {
         "front": "大学院",
@@ -5478,7 +6019,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N4",
         "priority": "useful",
-        "note": "In book: 大学院"
+        "note": ""
       },
       {
         "front": "思う",
@@ -5487,7 +6028,12 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "verb-godan",
         "jlpt": "N5",
         "priority": "core",
-        "note": "〜と思う"
+        "note": "",
+        "example": {
+          "jp": "これはいいアイデアだと思います。",
+          "reading": "これはいいアイデアだとおもいます。",
+          "en": "I think this is a good idea."
+        }
       },
       {
         "front": "考える",
@@ -5496,7 +6042,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "verb-ichidan",
         "jlpt": "N4",
         "priority": "core",
-        "note": "In book: 考える"
+        "note": ""
       },
       {
         "front": "受ける",
@@ -5505,7 +6051,12 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "verb-ichidan",
         "jlpt": "N4",
         "priority": "core",
-        "note": "試験を受ける"
+        "note": "",
+        "example": {
+          "jp": "来週、JLPTの試験を受けます。",
+          "reading": "らいしゅう、JLPTのしけんをうけます。",
+          "en": "I'm taking the JLPT exam next week."
+        }
       },
       {
         "front": "負ける",
@@ -5514,7 +6065,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "verb-ichidan",
         "jlpt": "N4",
         "priority": "core",
-        "note": "Opposite: 勝つ"
+        "note": ""
       }
     ]
   },
@@ -5535,7 +6086,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "In book: にく"
+        "note": ""
       },
       {
         "front": "料理",
@@ -5544,7 +6095,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "料理を作る"
+        "note": ""
       },
       {
         "front": "におい",
@@ -5553,7 +6104,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N4",
         "priority": "core",
-        "note": "In book: におい"
+        "note": ""
       },
       {
         "front": "しょうゆ",
@@ -5562,7 +6113,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Kanji 醤油"
+        "note": ""
       },
       {
         "front": "塩",
@@ -5571,7 +6122,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "In book: しお"
+        "note": ""
       },
       {
         "front": "砂糖",
@@ -5580,7 +6131,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "In book: さとう"
+        "note": ""
       },
       {
         "front": "豆腐",
@@ -5589,7 +6140,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "useful",
-        "note": "In book: とうふ"
+        "note": ""
       },
       {
         "front": "味噌汁",
@@ -5598,7 +6149,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "useful",
-        "note": "Japanese staple"
+        "note": ""
       },
       {
         "front": "袋",
@@ -5607,7 +6158,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N4",
         "priority": "core",
-        "note": "レジ袋 = plastic shopping bag"
+        "note": ""
       },
       {
         "front": "米",
@@ -5616,7 +6167,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N4",
         "priority": "core",
-        "note": "Cooked rice = ご飯"
+        "note": "Uncooked rice (cooked: ご飯)"
       },
       {
         "front": "お酒",
@@ -5625,7 +6176,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "In book: さけ"
+        "note": ""
       },
       {
         "front": "いちご",
@@ -5634,7 +6185,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "useful",
-        "note": "Usually kana"
+        "note": ""
       },
       {
         "front": "ぶどう",
@@ -5643,7 +6194,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "useful",
-        "note": "Usually kana"
+        "note": ""
       },
       {
         "front": "バター",
@@ -5652,7 +6203,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "useful",
-        "note": "Loanword"
+        "note": ""
       },
       {
         "front": "声",
@@ -5661,7 +6212,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N4",
         "priority": "core",
-        "note": "vs 音 (sound)"
+        "note": "Voice (inanimate sound: 音)"
       },
       {
         "front": "作文",
@@ -5670,7 +6221,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "useful",
-        "note": "In book: 作文"
+        "note": ""
       },
       {
         "front": "宿題",
@@ -5679,7 +6230,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "In book: しゅくだい"
+        "note": ""
       },
       {
         "front": "せっけん",
@@ -5688,7 +6239,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "useful",
-        "note": "Kanji 石鹸"
+        "note": ""
       },
       {
         "front": "重い",
@@ -5697,7 +6248,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "i-adj",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Opposite: 軽い"
+        "note": ""
       },
       {
         "front": "多い",
@@ -5706,7 +6257,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "i-adj",
         "jlpt": "N5",
         "priority": "core",
-        "note": "In book: 多い"
+        "note": ""
       },
       {
         "front": "少ない",
@@ -5715,7 +6266,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "i-adj",
         "jlpt": "N5",
         "priority": "core",
-        "note": "In book: 少ない"
+        "note": ""
       },
       {
         "front": "おかしい",
@@ -5724,7 +6275,12 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "i-adj",
         "jlpt": "N4",
         "priority": "core",
-        "note": "Very common in speech"
+        "note": "",
+        "example": {
+          "jp": "この機械の音がちょっとおかしいです。",
+          "reading": "このきかいのおとがちょっとおかしいです。",
+          "en": "This machine sounds a bit strange. (also 'funny')"
+        }
       },
       {
         "front": "残念",
@@ -5733,7 +6289,12 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "na-adj",
         "jlpt": "N4",
         "priority": "core",
-        "note": "残念ですね"
+        "note": "",
+        "example": {
+          "jp": "行けなくて残念です。",
+          "reading": "いけなくてざんねんです。",
+          "en": "It's a shame I can't go."
+        }
       },
       {
         "front": "いや",
@@ -5742,7 +6303,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "na-adj",
         "jlpt": "N4",
         "priority": "core",
-        "note": "Also casual 'no'"
+        "note": ""
       },
       {
         "front": "作る",
@@ -5751,7 +6312,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "verb-godan",
         "jlpt": "N5",
         "priority": "core",
-        "note": "In book: 作る"
+        "note": ""
       },
       {
         "front": "できる",
@@ -5760,7 +6321,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "verb-ichidan",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Very high frequency"
+        "note": ""
       },
       {
         "front": "残る",
@@ -5769,7 +6330,12 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "verb-godan",
         "jlpt": "N4",
         "priority": "core",
-        "note": "In book: のこる"
+        "note": "",
+        "example": {
+          "jp": "料理がまだ残っています。",
+          "reading": "りょうりがまだのこっています。",
+          "en": "There is still food left over."
+        }
       },
       {
         "front": "落とす",
@@ -5778,7 +6344,12 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "verb-godan",
         "jlpt": "N4",
         "priority": "core",
-        "note": "Pair: 落ちる (intransitive)"
+        "note": "",
+        "example": {
+          "jp": "道で財布を落としました。",
+          "reading": "みちでさいふをおとしました。",
+          "en": "I dropped my wallet on the street. (tr.)"
+        }
       },
       {
         "front": "拾う",
@@ -5787,7 +6358,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "verb-godan",
         "jlpt": "N4",
         "priority": "core",
-        "note": "In book: ひろう"
+        "note": ""
       },
       {
         "front": "覚える",
@@ -5796,7 +6367,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "verb-ichidan",
         "jlpt": "N5",
         "priority": "core",
-        "note": "In book: おぼえる"
+        "note": ""
       },
       {
         "front": "忘れる",
@@ -5805,7 +6376,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "verb-ichidan",
         "jlpt": "N5",
         "priority": "core",
-        "note": "In book: わすれる"
+        "note": ""
       },
       {
         "front": "笑う",
@@ -5814,7 +6385,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "verb-godan",
         "jlpt": "N4",
         "priority": "core",
-        "note": "In book: わらう"
+        "note": ""
       },
       {
         "front": "とても",
@@ -5823,7 +6394,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "adv",
         "jlpt": "N5",
         "priority": "core",
-        "note": "High frequency adverb"
+        "note": ""
       },
       {
         "front": "つい",
@@ -5832,7 +6403,12 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "adv",
         "jlpt": "N3",
         "priority": "useful",
-        "note": "Often with 〜てしまう"
+        "note": "",
+        "example": {
+          "jp": "おいしくて、つい食べすぎました。",
+          "reading": "おいしくて、ついたべすぎました。",
+          "en": "It was so good I accidentally ate too much."
+        }
       },
       {
         "front": "うっかり",
@@ -5841,7 +6417,12 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "adv",
         "jlpt": "N3",
         "priority": "useful",
-        "note": "In book: うっかり"
+        "note": "",
+        "example": {
+          "jp": "うっかり約束を忘れてしまいました。",
+          "reading": "うっかりやくそくをわすれてしまいました。",
+          "en": "I carelessly forgot my appointment."
+        }
       }
     ]
   },
@@ -5862,7 +6443,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Opposite: 中"
+        "note": ""
       },
       {
         "front": "天気予報",
@@ -5871,7 +6452,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N4",
         "priority": "core",
-        "note": "In book: 天気よほう"
+        "note": ""
       },
       {
         "front": "気温",
@@ -5880,7 +6461,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N4",
         "priority": "useful",
-        "note": "In book: 気温"
+        "note": ""
       },
       {
         "front": "夕方",
@@ -5889,7 +6470,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "In book: 夕方"
+        "note": ""
       },
       {
         "front": "両親",
@@ -5898,7 +6479,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "In book: 両親"
+        "note": ""
       },
       {
         "front": "兄弟",
@@ -5907,7 +6488,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "In book: 兄弟"
+        "note": ""
       },
       {
         "front": "生活",
@@ -5916,7 +6497,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N4",
         "priority": "core",
-        "note": "In book: 生活"
+        "note": ""
       },
       {
         "front": "彼",
@@ -5925,7 +6506,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "pronoun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "In book: かれ"
+        "note": ""
       },
       {
         "front": "彼女",
@@ -5934,7 +6515,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "pronoun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "In book: かのじょ"
+        "note": ""
       },
       {
         "front": "船",
@@ -5943,7 +6524,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "In book: 船"
+        "note": ""
       },
       {
         "front": "台風",
@@ -5952,7 +6533,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N4",
         "priority": "core",
-        "note": "Very common in Japan"
+        "note": ""
       },
       {
         "front": "火事",
@@ -5961,7 +6542,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N4",
         "priority": "useful",
-        "note": "In book: 火事"
+        "note": ""
       },
       {
         "front": "問題",
@@ -5970,7 +6551,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "In book: もんだい"
+        "note": ""
       },
       {
         "front": "答え",
@@ -5979,7 +6560,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N4",
         "priority": "core",
-        "note": "Verb: 答える"
+        "note": ""
       },
       {
         "front": "地震",
@@ -5988,7 +6569,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N4",
         "priority": "core",
-        "note": "Essential safety word in Japan"
+        "note": ""
       },
       {
         "front": "お祭り",
@@ -5997,7 +6578,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N4",
         "priority": "useful",
-        "note": "In book: (お)まつり"
+        "note": ""
       },
       {
         "front": "目",
@@ -6006,7 +6587,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "In book: 目"
+        "note": ""
       },
       {
         "front": "嬉しい",
@@ -6015,7 +6596,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "i-adj",
         "jlpt": "N4",
         "priority": "core",
-        "note": "In book: うれしい"
+        "note": ""
       },
       {
         "front": "危ない",
@@ -6024,7 +6605,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "i-adj",
         "jlpt": "N5",
         "priority": "core",
-        "note": "In book: あぶない"
+        "note": ""
       },
       {
         "front": "優しい",
@@ -6033,7 +6614,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "i-adj",
         "jlpt": "N4",
         "priority": "core",
-        "note": "Easy is also written 易しい"
+        "note": ""
       },
       {
         "front": "正しい",
@@ -6042,7 +6623,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "i-adj",
         "jlpt": "N4",
         "priority": "core",
-        "note": "In book: 正しい"
+        "note": ""
       },
       {
         "front": "悲しい",
@@ -6051,7 +6632,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "i-adj",
         "jlpt": "N4",
         "priority": "core",
-        "note": "In book: かなしい"
+        "note": ""
       },
       {
         "front": "親切",
@@ -6060,7 +6641,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "na-adj",
         "jlpt": "N4",
         "priority": "core",
-        "note": "In book: しんせつ(な)"
+        "note": ""
       },
       {
         "front": "まじめ",
@@ -6069,7 +6650,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "na-adj",
         "jlpt": "N4",
         "priority": "useful",
-        "note": "In book: まじめ(な)"
+        "note": ""
       },
       {
         "front": "有名",
@@ -6078,7 +6659,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "na-adj",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Ends in い-looking? No, na-adj!"
+        "note": "na-adj"
       },
       {
         "front": "続く",
@@ -6087,7 +6668,12 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "verb-godan",
         "jlpt": "N4",
         "priority": "core",
-        "note": "Pair: 続ける (transitive)"
+        "note": "",
+        "example": {
+          "jp": "雨が一週間続いています。",
+          "reading": "あめがいっしゅうかんつづいています。",
+          "en": "It has been raining for a week. (intr.)"
+        }
       },
       {
         "front": "下がる",
@@ -6096,7 +6682,12 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "verb-godan",
         "jlpt": "N4",
         "priority": "core",
-        "note": "Pair: 下げる (transitive)"
+        "note": "",
+        "example": {
+          "jp": "明日は気温が下がるそうです。",
+          "reading": "あしたはきおんがさがるそうです。",
+          "en": "I hear the temperature will drop tomorrow. (intr.)"
+        }
       },
       {
         "front": "倒れる",
@@ -6105,7 +6696,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "verb-ichidan",
         "jlpt": "N4",
         "priority": "useful",
-        "note": "In book: たおれる"
+        "note": ""
       },
       {
         "front": "建てる",
@@ -6114,7 +6705,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "verb-ichidan",
         "jlpt": "N4",
         "priority": "core",
-        "note": "In book: (家を)たてる"
+        "note": ""
       },
       {
         "front": "やめる",
@@ -6123,7 +6714,12 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "verb-ichidan",
         "jlpt": "N4",
         "priority": "core",
-        "note": "仕事/たばこをやめる"
+        "note": "",
+        "example": {
+          "jp": "来月、会社をやめます。",
+          "reading": "らいげつ、かいしゃをやめます。",
+          "en": "I'm quitting my job next month."
+        }
       },
       {
         "front": "泣く",
@@ -6132,7 +6728,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "verb-godan",
         "jlpt": "N4",
         "priority": "core",
-        "note": "In book: なく"
+        "note": ""
       },
       {
         "front": "相変わらず",
@@ -6141,7 +6737,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "adv",
         "jlpt": "N3",
         "priority": "useful",
-        "note": "Natural conversational phrase"
+        "note": ""
       }
     ]
   },
@@ -6162,7 +6758,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Loanword"
+        "note": ""
       },
       {
         "front": "絵",
@@ -6171,7 +6767,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "In book: 絵"
+        "note": ""
       },
       {
         "front": "練習",
@@ -6180,7 +6776,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N4",
         "priority": "core",
-        "note": "練習する = to practice"
+        "note": ""
       },
       {
         "front": "時間",
@@ -6189,7 +6785,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "In book: 時間"
+        "note": ""
       },
       {
         "front": "コーヒー",
@@ -6198,7 +6794,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Loanword"
+        "note": ""
       },
       {
         "front": "ビール",
@@ -6207,7 +6803,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Loanword"
+        "note": ""
       },
       {
         "front": "チョコレート",
@@ -6216,7 +6812,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "useful",
-        "note": "Loanword"
+        "note": ""
       },
       {
         "front": "ほしい",
@@ -6225,7 +6821,12 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "i-adj",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Takes が: 時間がほしい"
+        "note": "Takes が",
+        "example": {
+          "jp": "新しいパソコンがほしいです。",
+          "reading": "あたらしいパソコンがほしいです。",
+          "en": "I want a new computer. (takes が)"
+        }
       },
       {
         "front": "好き",
@@ -6234,7 +6835,12 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "na-adj",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Takes が: スポーツが好き"
+        "note": "Takes が",
+        "example": {
+          "jp": "私は日本のラーメンが好きです。",
+          "reading": "わたしはにほんのラーメンがすきです。",
+          "en": "I like Japanese ramen. (takes が)"
+        }
       },
       {
         "front": "大好き",
@@ -6243,7 +6849,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "na-adj",
         "jlpt": "N5",
         "priority": "core",
-        "note": "In book: 大すき(な)"
+        "note": "Takes が"
       },
       {
         "front": "嫌い",
@@ -6252,7 +6858,12 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "na-adj",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Takes が; softer: 苦手 (にがて)"
+        "note": "na-adj (takes が); softer: 苦手",
+        "example": {
+          "jp": "辛い食べ物が嫌いです。",
+          "reading": "からいたべものがきらいです。",
+          "en": "I dislike spicy food. (takes が)"
+        }
       },
       {
         "front": "自由",
@@ -6261,7 +6872,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "na-adj",
         "jlpt": "N4",
         "priority": "core",
-        "note": "In book: 自由(な)"
+        "note": ""
       },
       {
         "front": "集める",
@@ -6270,7 +6881,12 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "verb-ichidan",
         "jlpt": "N4",
         "priority": "core",
-        "note": "Pair: 集まる (intransitive)"
+        "note": "",
+        "example": {
+          "jp": "古い切手を集めています。",
+          "reading": "ふるいきってをあつめています。",
+          "en": "I collect old stamps. (tr.)"
+        }
       },
       {
         "front": "例えば",
@@ -6279,7 +6895,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "adv",
         "jlpt": "N4",
         "priority": "core",
-        "note": "In book: たとえば"
+        "note": ""
       }
     ]
   },
@@ -6300,7 +6916,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "useful",
-        "note": "In book: 中国語"
+        "note": ""
       },
       {
         "front": "言葉",
@@ -6309,7 +6925,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "In book: 言葉"
+        "note": ""
       },
       {
         "front": "隣",
@@ -6318,7 +6934,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Same-category adjacency"
+        "note": ""
       },
       {
         "front": "会話",
@@ -6327,7 +6943,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N4",
         "priority": "core",
-        "note": "In book: 会話"
+        "note": ""
       },
       {
         "front": "水泳",
@@ -6336,7 +6952,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N4",
         "priority": "useful",
-        "note": "In book: 水泳"
+        "note": ""
       },
       {
         "front": "運転",
@@ -6345,7 +6961,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N4",
         "priority": "core",
-        "note": "運転する = to drive"
+        "note": ""
       },
       {
         "front": "ラーメン",
@@ -6354,7 +6970,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "useful",
-        "note": "Everyday food word"
+        "note": ""
       },
       {
         "front": "耳",
@@ -6363,7 +6979,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "In book: 耳"
+        "note": ""
       },
       {
         "front": "口",
@@ -6372,7 +6988,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "In book: 口"
+        "note": ""
       },
       {
         "front": "飲み物",
@@ -6381,7 +6997,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "In book: 飲み物"
+        "note": ""
       },
       {
         "front": "上手",
@@ -6390,7 +7006,12 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "na-adj",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Avoid calling yourself 上手 (use modest tone)"
+        "note": "Avoid using about yourself",
+        "example": {
+          "jp": "日本語が上手ですね。",
+          "reading": "にほんごがじょうずですね。",
+          "en": "Your Japanese is really good! (takes が)"
+        }
       },
       {
         "front": "下手",
@@ -6399,7 +7020,12 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "na-adj",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Also 苦手 (にがて) is softer"
+        "note": "",
+        "example": {
+          "jp": "私は歌が下手です。",
+          "reading": "わたしはうたがへたです。",
+          "en": "I'm bad at singing. (takes が)"
+        }
       },
       {
         "front": "調べる",
@@ -6408,7 +7034,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "verb-ichidan",
         "jlpt": "N4",
         "priority": "core",
-        "note": "In book: 調べる"
+        "note": ""
       },
       {
         "front": "聞こえる",
@@ -6417,7 +7043,12 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "verb-ichidan",
         "jlpt": "N4",
         "priority": "core",
-        "note": "Involuntary hearing (takes が)"
+        "note": "Involuntary hearing (takes が)",
+        "example": {
+          "jp": "外から音楽が聞こえます。",
+          "reading": "そとからおんがくがきこえます。",
+          "en": "I can hear music from outside. (takes が)"
+        }
       },
       {
         "front": "見える",
@@ -6426,7 +7057,12 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "verb-ichidan",
         "jlpt": "N4",
         "priority": "core",
-        "note": "Involuntary sight (takes が)"
+        "note": "Involuntary sight (takes が)",
+        "example": {
+          "jp": "ここから山が見えます。",
+          "reading": "ここからやまがみえます。",
+          "en": "You can see the mountain from here. (takes が)"
+        }
       },
       {
         "front": "だいたい",
@@ -6435,7 +7071,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "adv",
         "jlpt": "N4",
         "priority": "core",
-        "note": "Very common adverb"
+        "note": ""
       }
     ]
   },
@@ -6456,7 +7092,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "In book: 家族"
+        "note": ""
       },
       {
         "front": "背",
@@ -6465,7 +7101,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Usually せが高い/低い (せ is more standard than せい)"
+        "note": ""
       },
       {
         "front": "独身",
@@ -6474,7 +7110,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N4",
         "priority": "useful",
-        "note": "In book: どくしん"
+        "note": ""
       },
       {
         "front": "恋人",
@@ -6483,7 +7119,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N4",
         "priority": "useful",
-        "note": "Modern speech often uses 彼氏/彼女"
+        "note": ""
       },
       {
         "front": "妻",
@@ -6492,7 +7128,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N4",
         "priority": "core",
-        "note": "In book: つま"
+        "note": "My own wife (others': 奥さん)"
       },
       {
         "front": "夫",
@@ -6501,7 +7137,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N4",
         "priority": "core",
-        "note": "In book: おっと"
+        "note": "My own husband (others': ご主人)"
       },
       {
         "front": "ご主人",
@@ -6510,7 +7146,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N4",
         "priority": "useful",
-        "note": "Note: increasingly neutral 旦那さん/夫 used too"
+        "note": "Someone else's husband (own: 夫)"
       },
       {
         "front": "暇",
@@ -6519,7 +7155,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "na-adj/noun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Opposite: 忙しい"
+        "note": ""
       },
       {
         "front": "おなか",
@@ -6528,7 +7164,12 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "おなかがすく = get hungry"
+        "note": "",
+        "example": {
+          "jp": "おなかがすきました。",
+          "reading": "おなかがすきました。",
+          "en": "I'm hungry."
+        }
       },
       {
         "front": "のど",
@@ -6537,7 +7178,12 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N4",
         "priority": "core",
-        "note": "のどが渇く = get thirsty"
+        "note": "",
+        "example": {
+          "jp": "のどが渇きました。",
+          "reading": "のどがかわきました。",
+          "en": "I'm thirsty."
+        }
       },
       {
         "front": "熱",
@@ -6546,7 +7192,12 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N4",
         "priority": "core",
-        "note": "熱がある = have a fever"
+        "note": "",
+        "example": {
+          "jp": "少し熱があるようです。",
+          "reading": "すこしねつがあるようです。",
+          "en": "It seems I have a slight fever."
+        }
       },
       {
         "front": "顔色",
@@ -6555,7 +7206,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N4",
         "priority": "useful",
-        "note": "In book: 顔色"
+        "note": ""
       },
       {
         "front": "首",
@@ -6564,7 +7215,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N4",
         "priority": "useful",
-        "note": "Also means fired (クビ)"
+        "note": ""
       },
       {
         "front": "鼻",
@@ -6573,7 +7224,12 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Watch pitch vs 花 (flower)"
+        "note": "Pitch differs from 花 (flower)",
+        "example": {
+          "jp": "鼻が痛いです。",
+          "reading": "はながいたいです。",
+          "en": "My nose hurts. (pitch differs from 花)"
+        }
       },
       {
         "front": "髪",
@@ -6582,7 +7238,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N4",
         "priority": "core",
-        "note": "Also 髪の毛"
+        "note": ""
       },
       {
         "front": "体重",
@@ -6591,7 +7247,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N4",
         "priority": "useful",
-        "note": "In book: 体重"
+        "note": ""
       },
       {
         "front": "氷",
@@ -6600,7 +7256,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N4",
         "priority": "useful",
-        "note": "In book: 氷"
+        "note": ""
       },
       {
         "front": "形",
@@ -6609,7 +7265,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N4",
         "priority": "core",
-        "note": "In book: 形"
+        "note": ""
       },
       {
         "front": "痛い",
@@ -6618,7 +7274,12 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "i-adj",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Essential medical word"
+        "note": "",
+        "example": {
+          "jp": "頭が痛いです。",
+          "reading": "あたまがいたいです。",
+          "en": "I have a headache."
+        }
       },
       {
         "front": "かわいい",
@@ -6627,7 +7288,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "i-adj",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Everywhere in modern Japanese"
+        "note": ""
       },
       {
         "front": "探す",
@@ -6636,7 +7297,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "verb-godan",
         "jlpt": "N4",
         "priority": "core",
-        "note": "In book: さがす"
+        "note": ""
       },
       {
         "front": "渇く",
@@ -6645,7 +7306,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "verb-godan",
         "jlpt": "N4",
         "priority": "core",
-        "note": "のどが渇く"
+        "note": ""
       },
       {
         "front": "すく",
@@ -6654,7 +7315,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "verb-godan",
         "jlpt": "N4",
         "priority": "core",
-        "note": "おなかがすく"
+        "note": ""
       },
       {
         "front": "計る",
@@ -6663,7 +7324,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "verb-godan",
         "jlpt": "N4",
         "priority": "useful",
-        "note": "Temperature/weight"
+        "note": ""
       },
       {
         "front": "お大事に",
@@ -6672,7 +7333,12 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "expression",
         "jlpt": "N4",
         "priority": "core",
-        "note": "Said to someone sick/injured"
+        "note": "",
+        "example": {
+          "jp": "風邪ですか。お大事に。",
+          "reading": "かぜですか。おだいじに。",
+          "en": "A cold? Please take care / get well soon."
+        }
       }
     ]
   },
@@ -6693,7 +7359,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N4",
         "priority": "core",
-        "note": "In book: 発音"
+        "note": ""
       },
       {
         "front": "文法",
@@ -6702,7 +7368,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N4",
         "priority": "core",
-        "note": "In book: 文法"
+        "note": ""
       },
       {
         "front": "数",
@@ -6711,7 +7377,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N4",
         "priority": "core",
-        "note": "In book: 数"
+        "note": ""
       },
       {
         "front": "豚肉",
@@ -6720,7 +7386,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "In book: ぶた肉"
+        "note": ""
       },
       {
         "front": "牛肉",
@@ -6729,7 +7395,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "In book: 牛肉"
+        "note": ""
       },
       {
         "front": "人口",
@@ -6738,7 +7404,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N4",
         "priority": "useful",
-        "note": "In book: 人口"
+        "note": ""
       },
       {
         "front": "左側",
@@ -6747,7 +7413,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N4",
         "priority": "useful",
-        "note": "In book: 左側"
+        "note": ""
       },
       {
         "front": "右側",
@@ -6756,7 +7422,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N4",
         "priority": "useful",
-        "note": "In book: 右側"
+        "note": ""
       },
       {
         "front": "村",
@@ -6765,7 +7431,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "useful",
-        "note": "In book: 村"
+        "note": ""
       },
       {
         "front": "動物",
@@ -6774,7 +7440,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "In book: 動物"
+        "note": ""
       },
       {
         "front": "値段",
@@ -6783,7 +7449,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N4",
         "priority": "core",
-        "note": "In book: ねだん"
+        "note": ""
       },
       {
         "front": "土地",
@@ -6792,7 +7458,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N3",
         "priority": "useful",
-        "note": "In book: 土地"
+        "note": ""
       },
       {
         "front": "てんぷら",
@@ -6801,7 +7467,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "useful",
-        "note": "Famous Japanese dish"
+        "note": ""
       },
       {
         "front": "サッカー",
@@ -6810,7 +7476,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "useful",
-        "note": "Loanword"
+        "note": ""
       },
       {
         "front": "強い",
@@ -6819,7 +7485,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "i-adj",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Opposite: 弱い"
+        "note": ""
       },
       {
         "front": "盛ん",
@@ -6828,7 +7494,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "na-adj",
         "jlpt": "N4",
         "priority": "useful",
-        "note": "In book: さかん(な)"
+        "note": ""
       },
       {
         "front": "増える",
@@ -6837,7 +7503,12 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "verb-ichidan",
         "jlpt": "N4",
         "priority": "core",
-        "note": "Opposite: 減る"
+        "note": "",
+        "example": {
+          "jp": "日本に来る外国人が増えています。",
+          "reading": "にほんにくるがいこくじんがふえています。",
+          "en": "The number of foreigners coming to Japan is increasing."
+        }
       },
       {
         "front": "最近",
@@ -6846,7 +7517,12 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "adv/noun",
         "jlpt": "N4",
         "priority": "core",
-        "note": "Very high frequency"
+        "note": "",
+        "example": {
+          "jp": "最近、とても忙しいです。",
+          "reading": "さいきん、とてもいそがしいです。",
+          "en": "I've been very busy lately."
+        }
       },
       {
         "front": "一度",
@@ -6855,7 +7531,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "adv",
         "jlpt": "N4",
         "priority": "core",
-        "note": "In book: 一度"
+        "note": ""
       },
       {
         "front": "ずいぶん",
@@ -6864,7 +7540,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "adv",
         "jlpt": "N4",
         "priority": "useful",
-        "note": "In book: ずいぶん"
+        "note": ""
       }
     ]
   },
@@ -6885,7 +7561,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N4",
         "priority": "useful",
-        "note": "In book: 美術館"
+        "note": ""
       },
       {
         "front": "道",
@@ -6894,7 +7570,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "In book: 道"
+        "note": ""
       },
       {
         "front": "角",
@@ -6903,7 +7579,12 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "角を曲がる = turn at the corner"
+        "note": "",
+        "example": {
+          "jp": "次の角を右に曲がってください。",
+          "reading": "つぎのかどをみぎにまがってください。",
+          "en": "Please turn right at the next corner."
+        }
       },
       {
         "front": "橋",
@@ -6912,7 +7593,12 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Watch pitch vs 箸 (chopsticks)"
+        "note": "Pitch differs from 箸 (chopsticks)",
+        "example": {
+          "jp": "あの橋を渡ってください。",
+          "reading": "あのはしをわたってください。",
+          "en": "Please cross that bridge."
+        }
       },
       {
         "front": "注意",
@@ -6921,7 +7607,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N4",
         "priority": "core",
-        "note": "注意する = be careful"
+        "note": ""
       },
       {
         "front": "階段",
@@ -6930,7 +7616,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "In book: かいだん"
+        "note": ""
       },
       {
         "front": "入り口",
@@ -6939,7 +7625,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Opposite: 出口"
+        "note": ""
       },
       {
         "front": "線路",
@@ -6948,7 +7634,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N4",
         "priority": "useful",
-        "note": "In book: 線路"
+        "note": ""
       },
       {
         "front": "坂",
@@ -6957,7 +7643,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N4",
         "priority": "useful",
-        "note": "In book: さか"
+        "note": ""
       },
       {
         "front": "規則",
@@ -6966,7 +7652,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N4",
         "priority": "core",
-        "note": "In book: きそく"
+        "note": ""
       },
       {
         "front": "ボタン",
@@ -6975,7 +7661,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Loanword"
+        "note": ""
       },
       {
         "front": "まっすぐ",
@@ -6984,7 +7670,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "na-adj/adv",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Essential direction word"
+        "note": ""
       },
       {
         "front": "撮る",
@@ -6993,7 +7679,12 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "verb-godan",
         "jlpt": "N5",
         "priority": "core",
-        "note": "写真を撮る"
+        "note": "",
+        "example": {
+          "jp": "ここで写真を撮ってもいいですか。",
+          "reading": "ここでしゃしんをとってもいいですか。",
+          "en": "May I take a photo here?"
+        }
       },
       {
         "front": "通る",
@@ -7002,7 +7693,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "verb-godan",
         "jlpt": "N4",
         "priority": "core",
-        "note": "In book: 通る"
+        "note": ""
       },
       {
         "front": "曲がる",
@@ -7011,7 +7702,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "verb-godan",
         "jlpt": "N5",
         "priority": "core",
-        "note": "右に曲がる = turn right"
+        "note": ""
       },
       {
         "front": "渡る",
@@ -7020,7 +7711,12 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "verb-godan",
         "jlpt": "N5",
         "priority": "core",
-        "note": "橋を渡る"
+        "note": "",
+        "example": {
+          "jp": "橋を渡ってまっすぐ行ってください。",
+          "reading": "はしをわたってまっすぐいってください。",
+          "en": "Cross the bridge and go straight."
+        }
       },
       {
         "front": "込む",
@@ -7029,7 +7725,12 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "verb-godan",
         "jlpt": "N4",
         "priority": "core",
-        "note": "電車が込んでいる (also written 混む)"
+        "note": "",
+        "example": {
+          "jp": "朝の電車はいつも込んでいます。",
+          "reading": "あさのでんしゃはいつもこんでいます。",
+          "en": "Morning trains are always crowded."
+        }
       },
       {
         "front": "上がる",
@@ -7038,7 +7739,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "verb-godan",
         "jlpt": "N4",
         "priority": "core",
-        "note": "In book: 上がる"
+        "note": ""
       },
       {
         "front": "登る",
@@ -7047,7 +7748,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "verb-godan",
         "jlpt": "N5",
         "priority": "core",
-        "note": "山に登る"
+        "note": ""
       },
       {
         "front": "守る",
@@ -7056,7 +7757,12 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "verb-godan",
         "jlpt": "N4",
         "priority": "core",
-        "note": "規則を守る"
+        "note": "",
+        "example": {
+          "jp": "交通の規則を守りましょう。",
+          "reading": "こうつうのきそくをまもりましょう。",
+          "en": "Let's obey the traffic rules."
+        }
       },
       {
         "front": "押す",
@@ -7065,7 +7771,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "verb-godan",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Opposite: 引く"
+        "note": ""
       },
       {
         "front": "過ぎる",
@@ -7074,7 +7780,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "verb-ichidan",
         "jlpt": "N4",
         "priority": "core",
-        "note": "In book: すぎる"
+        "note": ""
       },
       {
         "front": "ぜひ",
@@ -7083,7 +7789,12 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "adv",
         "jlpt": "N4",
         "priority": "core",
-        "note": "Very common natural adverb"
+        "note": "",
+        "example": {
+          "jp": "ぜひまた遊びに来てください。",
+          "reading": "ぜひまたあそびにきてください。",
+          "en": "Please definitely come visit again."
+        }
       },
       {
         "front": "なかなか",
@@ -7092,7 +7803,12 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "adv",
         "jlpt": "N4",
         "priority": "core",
-        "note": "In book: なかなか"
+        "note": "Often with negative ('not easily')",
+        "example": {
+          "jp": "漢字がなかなか覚えられません。",
+          "reading": "かんじがなかなかおぼえられません。",
+          "en": "I just can't seem to memorize kanji. (+ neg.)"
+        }
       },
       {
         "front": "そろそろ",
@@ -7101,7 +7817,12 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "adv",
         "jlpt": "N4",
         "priority": "core",
-        "note": "そろそろ行きます"
+        "note": "",
+        "example": {
+          "jp": "そろそろ帰る時間です。",
+          "reading": "そろそろかえるじかんです。",
+          "en": "It's about time to head home."
+        }
       },
       {
         "front": "じゃあ",
@@ -7110,7 +7831,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "expression",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Polite: それでは"
+        "note": ""
       }
     ]
   },
@@ -7131,7 +7852,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N4",
         "priority": "core",
-        "note": "In book: 用事"
+        "note": ""
       },
       {
         "front": "朝寝坊",
@@ -7140,7 +7861,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N4",
         "priority": "useful",
-        "note": "In book: 朝ねぼう"
+        "note": ""
       },
       {
         "front": "目覚まし時計",
@@ -7149,7 +7870,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N4",
         "priority": "useful",
-        "note": "In book: めざましどけい"
+        "note": ""
       },
       {
         "front": "邪魔",
@@ -7158,7 +7879,12 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "na-adj/noun",
         "jlpt": "N4",
         "priority": "core",
-        "note": "お邪魔します = pardon the intrusion"
+        "note": "",
+        "example": {
+          "jp": "お邪魔します。",
+          "reading": "おじゃまします。",
+          "en": "Pardon the intrusion. (entering someone's home)"
+        }
       },
       {
         "front": "席",
@@ -7167,7 +7893,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N4",
         "priority": "core",
-        "note": "In book: 席"
+        "note": ""
       },
       {
         "front": "寮",
@@ -7176,7 +7902,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N4",
         "priority": "useful",
-        "note": "In book: りょう"
+        "note": ""
       },
       {
         "front": "気持ち",
@@ -7185,7 +7911,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N4",
         "priority": "core",
-        "note": "In book: 気持ち"
+        "note": ""
       },
       {
         "front": "気",
@@ -7194,7 +7920,12 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N4",
         "priority": "core",
-        "note": "気をつける = be careful"
+        "note": "",
+        "example": {
+          "jp": "車の運転に気をつけてください。",
+          "reading": "くるまのうんてんにきをつけてください。",
+          "en": "Please be careful when driving."
+        }
       },
       {
         "front": "事故",
@@ -7203,7 +7934,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N4",
         "priority": "core",
-        "note": "交通事故 = traffic accident"
+        "note": ""
       },
       {
         "front": "地下鉄",
@@ -7212,7 +7943,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "In book: 地下鉄"
+        "note": ""
       },
       {
         "front": "どうして",
@@ -7221,7 +7952,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "adv",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Casual equivalent: なんで"
+        "note": ""
       },
       {
         "front": "急ぐ",
@@ -7230,7 +7961,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "verb-godan",
         "jlpt": "N5",
         "priority": "core",
-        "note": "急いでください"
+        "note": ""
       },
       {
         "front": "集まる",
@@ -7239,7 +7970,12 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "verb-godan",
         "jlpt": "N4",
         "priority": "core",
-        "note": "Pair: 集める (transitive)"
+        "note": "",
+        "example": {
+          "jp": "九時に駅前で集まります。",
+          "reading": "くじにえきまえであつまります。",
+          "en": "We'll gather in front of the station at nine. (intr.)"
+        }
       },
       {
         "front": "滑る",
@@ -7248,7 +7984,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "verb-godan",
         "jlpt": "N4",
         "priority": "useful",
-        "note": "In book: すべる"
+        "note": ""
       },
       {
         "front": "足りる",
@@ -7257,7 +7993,12 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "verb-ichidan",
         "jlpt": "N4",
         "priority": "core",
-        "note": "In book: たりる"
+        "note": "",
+        "example": {
+          "jp": "時間が足りませんでした。",
+          "reading": "じかんがたりませんでした。",
+          "en": "There wasn't enough time."
+        }
       },
       {
         "front": "遅れる",
@@ -7266,7 +8007,12 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "verb-ichidan",
         "jlpt": "N4",
         "priority": "core",
-        "note": "電車に遅れる"
+        "note": "",
+        "example": {
+          "jp": "電車が遅れて、授業に遅れました。",
+          "reading": "でんしゃがおくれて、じゅぎょうにおくれました。",
+          "en": "The train was delayed, so I was late to class."
+        }
       },
       {
         "front": "すぐ",
@@ -7275,7 +8021,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "adv",
         "jlpt": "N5",
         "priority": "core",
-        "note": "In book: すぐ"
+        "note": ""
       },
       {
         "front": "急に",
@@ -7284,7 +8030,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "adv",
         "jlpt": "N4",
         "priority": "core",
-        "note": "In book: 急に"
+        "note": ""
       },
       {
         "front": "一生懸命",
@@ -7293,7 +8039,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "adv/na-adj",
         "jlpt": "N4",
         "priority": "core",
-        "note": "In book: いっしょうけんめい(に)"
+        "note": ""
       },
       {
         "front": "さあ",
@@ -7302,7 +8048,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "expression",
         "jlpt": "N5",
         "priority": "useful",
-        "note": "In book: さあ"
+        "note": ""
       }
     ]
   },
@@ -7323,7 +8069,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N4",
         "priority": "core",
-        "note": "入院する = be hospitalized"
+        "note": ""
       },
       {
         "front": "退院",
@@ -7332,7 +8078,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N4",
         "priority": "useful",
-        "note": "Opposite: 入院"
+        "note": ""
       },
       {
         "front": "お見舞い",
@@ -7341,7 +8087,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N4",
         "priority": "useful",
-        "note": "Cultural custom in Japan"
+        "note": ""
       },
       {
         "front": "具合",
@@ -7350,7 +8096,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N4",
         "priority": "core",
-        "note": "具合が悪い = feel sick"
+        "note": ""
       },
       {
         "front": "普通",
@@ -7359,7 +8105,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "na-adj/noun",
         "jlpt": "N4",
         "priority": "core",
-        "note": "Very high frequency"
+        "note": ""
       },
       {
         "front": "間違い",
@@ -7368,7 +8114,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N4",
         "priority": "core",
-        "note": "Verb: 間違える"
+        "note": ""
       },
       {
         "front": "今度",
@@ -7377,7 +8123,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun/adv",
         "jlpt": "N4",
         "priority": "core",
-        "note": "In book: 今度"
+        "note": ""
       },
       {
         "front": "ドア",
@@ -7386,7 +8132,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Loanword"
+        "note": ""
       },
       {
         "front": "去年",
@@ -7395,7 +8141,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun/adv",
         "jlpt": "N5",
         "priority": "core",
-        "note": "In book: 去年"
+        "note": ""
       },
       {
         "front": "来年",
@@ -7404,7 +8150,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun/adv",
         "jlpt": "N5",
         "priority": "core",
-        "note": "In book: 来年"
+        "note": ""
       },
       {
         "front": "出口",
@@ -7413,7 +8159,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Opposite: 入り口"
+        "note": ""
       },
       {
         "front": "入学式",
@@ -7422,7 +8168,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N4",
         "priority": "useful",
-        "note": "Key April event in Japan"
+        "note": ""
       },
       {
         "front": "卒業式",
@@ -7431,7 +8177,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N4",
         "priority": "useful",
-        "note": "Key March event in Japan"
+        "note": ""
       },
       {
         "front": "こんな",
@@ -7440,7 +8186,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "adnominal",
         "jlpt": "N4",
         "priority": "core",
-        "note": "In book: こんな"
+        "note": ""
       },
       {
         "front": "そんな",
@@ -7449,7 +8195,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "adnominal",
         "jlpt": "N4",
         "priority": "core",
-        "note": "In book: そんな"
+        "note": ""
       },
       {
         "front": "あんな",
@@ -7458,7 +8204,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "adnominal",
         "jlpt": "N4",
         "priority": "core",
-        "note": "In book: あんな"
+        "note": ""
       },
       {
         "front": "やせる",
@@ -7467,7 +8213,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "verb-ichidan",
         "jlpt": "N4",
         "priority": "core",
-        "note": "Opposite: 太る"
+        "note": ""
       },
       {
         "front": "眠れる",
@@ -7476,7 +8222,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "verb-ichidan",
         "jlpt": "N4",
         "priority": "useful",
-        "note": "Potential of 眠る"
+        "note": ""
       },
       {
         "front": "住む",
@@ -7485,7 +8231,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "verb-godan",
         "jlpt": "N5",
         "priority": "core",
-        "note": "東京に住んでいる"
+        "note": ""
       },
       {
         "front": "逃げる",
@@ -7494,7 +8240,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "verb-ichidan",
         "jlpt": "N4",
         "priority": "core",
-        "note": "In book: にげる"
+        "note": ""
       },
       {
         "front": "だいぶ",
@@ -7503,7 +8249,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "adv",
         "jlpt": "N4",
         "priority": "useful",
-        "note": "In book: だいぶ"
+        "note": ""
       },
       {
         "front": "確か",
@@ -7512,7 +8258,12 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "adv/na-adj",
         "jlpt": "N4",
         "priority": "core",
-        "note": "In book: たしか"
+        "note": "",
+        "example": {
+          "jp": "確か、彼は大阪出身です。",
+          "reading": "たしか、かれはおおさかしゅっしんです。",
+          "en": "If I recall correctly, he's from Osaka."
+        }
       },
       {
         "front": "後で",
@@ -7521,7 +8272,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "adv",
         "jlpt": "N5",
         "priority": "core",
-        "note": "In book: あとで"
+        "note": ""
       },
       {
         "front": "お邪魔します",
@@ -7530,7 +8281,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "expression",
         "jlpt": "N4",
         "priority": "core",
-        "note": "Essential Japanese etiquette"
+        "note": ""
       },
       {
         "front": "いかがですか",
@@ -7539,7 +8290,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "expression",
         "jlpt": "N4",
         "priority": "core",
-        "note": "Polite form of どうですか"
+        "note": ""
       },
       {
         "front": "〜階",
@@ -7569,7 +8320,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N4",
         "priority": "useful",
-        "note": "In book: 結婚式"
+        "note": ""
       },
       {
         "front": "贈り物",
@@ -7578,7 +8329,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N4",
         "priority": "useful",
-        "note": "Also プレゼント"
+        "note": ""
       },
       {
         "front": "記念",
@@ -7587,7 +8338,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N4",
         "priority": "useful",
-        "note": "記念写真 = souvenir photo"
+        "note": ""
       },
       {
         "front": "ため",
@@ -7596,7 +8347,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N4",
         "priority": "core",
-        "note": "〜のために"
+        "note": ""
       },
       {
         "front": "腕時計",
@@ -7605,7 +8356,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N4",
         "priority": "useful",
-        "note": "In book: うでどけい"
+        "note": ""
       },
       {
         "front": "案内",
@@ -7614,7 +8365,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N4",
         "priority": "core",
-        "note": "案内する"
+        "note": ""
       },
       {
         "front": "招待",
@@ -7623,7 +8374,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N4",
         "priority": "useful",
-        "note": "招待する"
+        "note": ""
       },
       {
         "front": "紹介",
@@ -7632,7 +8383,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N4",
         "priority": "core",
-        "note": "紹介する"
+        "note": ""
       },
       {
         "front": "あげる",
@@ -7641,7 +8392,12 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "verb-ichidan",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Giving/receiving triad"
+        "note": "",
+        "example": {
+          "jp": "友だちに誕生日プレゼントをあげました。",
+          "reading": "ともだちにたんじょうびプレゼントをあげました。",
+          "en": "I gave my friend a birthday present."
+        }
       },
       {
         "front": "くれる",
@@ -7650,7 +8406,12 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "verb-ichidan",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Giving/receiving triad"
+        "note": "",
+        "example": {
+          "jp": "母が私に時計をくれました。",
+          "reading": "ははがわたしにとけいをくれました。",
+          "en": "My mother gave me a watch."
+        }
       },
       {
         "front": "くださる",
@@ -7659,7 +8420,12 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "verb-godan",
         "jlpt": "N4",
         "priority": "core",
-        "note": "Honorific of くれる"
+        "note": "Honorific (give to me)",
+        "example": {
+          "jp": "先生が辞書をくださいました。",
+          "reading": "せんせいがじしょをくださいました。",
+          "en": "The teacher kindly gave me a dictionary. (hon.)"
+        }
       },
       {
         "front": "いただく",
@@ -7668,7 +8434,12 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "verb-godan",
         "jlpt": "N4",
         "priority": "core",
-        "note": "Humble of もらう"
+        "note": "Humble (receive)",
+        "example": {
+          "jp": "部長にお土産をいただきました。",
+          "reading": "ぶちょうにおみやげをいただきました。",
+          "en": "I received a souvenir from the manager. (humble)"
+        }
       },
       {
         "front": "送る",
@@ -7677,7 +8448,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "verb-godan",
         "jlpt": "N4",
         "priority": "core",
-        "note": "In book: 送る"
+        "note": ""
       },
       {
         "front": "助かる",
@@ -7686,7 +8457,12 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "verb-godan",
         "jlpt": "N4",
         "priority": "core",
-        "note": "助かります = that really helps!"
+        "note": "",
+        "example": {
+          "jp": "手伝ってくれて、本当に助かります。",
+          "reading": "てつだってくれて、ほんとうにたすかります。",
+          "en": "Thanks for helping—that really saves me!"
+        }
       },
       {
         "front": "助ける",
@@ -7695,7 +8471,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "verb-ichidan",
         "jlpt": "N4",
         "priority": "core",
-        "note": "Pair: 助かる"
+        "note": ""
       },
       {
         "front": "連れて行く",
@@ -7704,7 +8480,12 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "verb-godan",
         "jlpt": "N4",
         "priority": "core",
-        "note": "vs 持っていく (for things)"
+        "note": "Take a person (items: 持っていく)",
+        "example": {
+          "jp": "駅まで友だちを連れて行きます。",
+          "reading": "えきまでともだちをつれていきます。",
+          "en": "I'll take my friend to the station. (people)"
+        }
       },
       {
         "front": "困る",
@@ -7713,7 +8494,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "verb-godan",
         "jlpt": "N4",
         "priority": "core",
-        "note": "In book: こまる"
+        "note": ""
       },
       {
         "front": "いろいろ",
@@ -7722,7 +8503,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "adv/na-adj",
         "jlpt": "N5",
         "priority": "core",
-        "note": "In book: いろいろ"
+        "note": ""
       }
     ]
   },
@@ -7743,7 +8524,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N3",
         "priority": "useful",
-        "note": "In book: ゆうしょう"
+        "note": ""
       },
       {
         "front": "休憩",
@@ -7752,7 +8533,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N4",
         "priority": "core",
-        "note": "休憩する = take a break"
+        "note": ""
       },
       {
         "front": "説明",
@@ -7761,7 +8542,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N4",
         "priority": "core",
-        "note": "説明する = explain"
+        "note": ""
       },
       {
         "front": "実際",
@@ -7770,7 +8551,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun/adv",
         "jlpt": "N3",
         "priority": "useful",
-        "note": "In book: じっさい"
+        "note": ""
       },
       {
         "front": "意味",
@@ -7779,7 +8560,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N4",
         "priority": "core",
-        "note": "In book: 意味"
+        "note": ""
       },
       {
         "front": "意見",
@@ -7788,7 +8569,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N4",
         "priority": "core",
-        "note": "In book: 意見"
+        "note": ""
       },
       {
         "front": "レポート",
@@ -7797,7 +8578,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N4",
         "priority": "useful",
-        "note": "Loanword"
+        "note": ""
       },
       {
         "front": "床",
@@ -7806,7 +8587,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N4",
         "priority": "useful",
-        "note": "In book: ゆか"
+        "note": ""
       },
       {
         "front": "最初",
@@ -7815,7 +8596,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N4",
         "priority": "core",
-        "note": "Opposite: 最後"
+        "note": ""
       },
       {
         "front": "厳しい",
@@ -7824,7 +8605,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "i-adj",
         "jlpt": "N4",
         "priority": "core",
-        "note": "In book: きびしい"
+        "note": ""
       },
       {
         "front": "つらい",
@@ -7833,7 +8614,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "i-adj",
         "jlpt": "N3",
         "priority": "core",
-        "note": "In book: つらい"
+        "note": ""
       },
       {
         "front": "簡単",
@@ -7842,7 +8623,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "na-adj",
         "jlpt": "N4",
         "priority": "core",
-        "note": "Opposite: 難しい"
+        "note": ""
       },
       {
         "front": "座る",
@@ -7851,7 +8632,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "verb-godan",
         "jlpt": "N5",
         "priority": "core",
-        "note": "In book: すわる"
+        "note": ""
       },
       {
         "front": "動かす",
@@ -7860,7 +8641,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "verb-godan",
         "jlpt": "N4",
         "priority": "core",
-        "note": "Pair: 動く (intransitive)"
+        "note": ""
       },
       {
         "front": "繰り返す",
@@ -7869,7 +8650,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "verb-godan",
         "jlpt": "N3",
         "priority": "useful",
-        "note": "In book: くりかえす"
+        "note": ""
       },
       {
         "front": "慣れる",
@@ -7878,7 +8659,12 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "verb-ichidan",
         "jlpt": "N4",
         "priority": "core",
-        "note": "Takes に: 生活に慣れる"
+        "note": "Takes に",
+        "example": {
+          "jp": "日本の生活にだんだん慣れました。",
+          "reading": "にほんのせいかつにだんだんなれました。",
+          "en": "I gradually got used to life in Japan. (takes に)"
+        }
       },
       {
         "front": "選ぶ",
@@ -7887,7 +8673,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "verb-godan",
         "jlpt": "N4",
         "priority": "core",
-        "note": "In book: 選ぶ"
+        "note": ""
       },
       {
         "front": "閉じる",
@@ -7896,7 +8682,12 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "verb-ichidan",
         "jlpt": "N4",
         "priority": "useful",
-        "note": "vs 閉める (door/window)"
+        "note": "Books / eyes (doors / windows: 閉める)",
+        "example": {
+          "jp": "本を閉じてください。",
+          "reading": "ほんをとじてください。",
+          "en": "Please close your book. (books/eyes)"
+        }
       },
       {
         "front": "怒る",
@@ -7905,7 +8696,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "verb-godan",
         "jlpt": "N4",
         "priority": "core",
-        "note": "In book: おこる"
+        "note": ""
       },
       {
         "front": "びっくりする",
@@ -7914,7 +8705,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "verb-suru",
         "jlpt": "N4",
         "priority": "core",
-        "note": "Everyday spoken equivalent of 驚く"
+        "note": ""
       },
       {
         "front": "次に",
@@ -7923,7 +8714,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "adv",
         "jlpt": "N4",
         "priority": "core",
-        "note": "In book: 次に"
+        "note": ""
       },
       {
         "front": "たいてい",
@@ -7932,7 +8723,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "adv",
         "jlpt": "N4",
         "priority": "core",
-        "note": "In book: たいてい"
+        "note": ""
       },
       {
         "front": "たまに",
@@ -7941,7 +8732,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "adv",
         "jlpt": "N4",
         "priority": "core",
-        "note": "In book: たまに"
+        "note": ""
       },
       {
         "front": "だんだん",
@@ -7950,7 +8741,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "adv",
         "jlpt": "N4",
         "priority": "core",
-        "note": "In book: だんだん"
+        "note": ""
       },
       {
         "front": "決して",
@@ -7959,7 +8750,12 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "adv",
         "jlpt": "N3",
         "priority": "useful",
-        "note": "In book: けっして"
+        "note": "Always with negative",
+        "example": {
+          "jp": "決して忘れることはありません。",
+          "reading": "けっしてわすれることはありません。",
+          "en": "I will never forget it. (+ neg.)"
+        }
       },
       {
         "front": "おめでとうございます",
@@ -7968,7 +8764,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "expression",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Casual: おめでとう"
+        "note": ""
       }
     ]
   },
@@ -7989,7 +8785,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "In book: さいふ"
+        "note": ""
       },
       {
         "front": "駅員",
@@ -7998,7 +8794,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N4",
         "priority": "useful",
-        "note": "In book: 駅員"
+        "note": ""
       },
       {
         "front": "警察",
@@ -8007,7 +8803,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N4",
         "priority": "core",
-        "note": "In book: けいさつ"
+        "note": ""
       },
       {
         "front": "連絡",
@@ -8016,7 +8812,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N4",
         "priority": "core",
-        "note": "連絡する = get in touch"
+        "note": ""
       },
       {
         "front": "途中",
@@ -8025,7 +8821,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N4",
         "priority": "core",
-        "note": "In book: とちゅう"
+        "note": ""
       },
       {
         "front": "泥棒",
@@ -8034,7 +8830,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N4",
         "priority": "useful",
-        "note": "In book: どろぼう"
+        "note": ""
       },
       {
         "front": "尊敬",
@@ -8043,7 +8839,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N3",
         "priority": "useful",
-        "note": "尊敬する = respect"
+        "note": ""
       },
       {
         "front": "番組",
@@ -8052,7 +8848,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N4",
         "priority": "core",
-        "note": "In book: 番組"
+        "note": ""
       },
       {
         "front": "世界",
@@ -8061,7 +8857,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N4",
         "priority": "core",
-        "note": "In book: 世界"
+        "note": ""
       },
       {
         "front": "利用",
@@ -8070,7 +8866,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N4",
         "priority": "core",
-        "note": "利用する = make use of"
+        "note": ""
       },
       {
         "front": "心",
@@ -8079,7 +8875,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N4",
         "priority": "core",
-        "note": "In book: 心"
+        "note": ""
       },
       {
         "front": "毎月",
@@ -8088,7 +8884,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun/adv",
         "jlpt": "N5",
         "priority": "core",
-        "note": "In book: 毎月"
+        "note": ""
       },
       {
         "front": "機械",
@@ -8097,7 +8893,12 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N4",
         "priority": "useful",
-        "note": "In book: 機械"
+        "note": "Homophone: 機会 (opportunity)",
+        "example": {
+          "jp": "この機械の使い方が分かりません。",
+          "reading": "このきかいのつかいかたがわかりません。",
+          "en": "I don't know how to use this machine."
+        }
       },
       {
         "front": "若い",
@@ -8106,7 +8907,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "i-adj",
         "jlpt": "N5",
         "priority": "core",
-        "note": "In book: わかい"
+        "note": ""
       },
       {
         "front": "ない",
@@ -8115,7 +8916,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "i-adj",
         "jlpt": "N5",
         "priority": "core",
-        "note": "切符がない"
+        "note": ""
       },
       {
         "front": "気の毒",
@@ -8124,7 +8925,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "na-adj",
         "jlpt": "N3",
         "priority": "useful",
-        "note": "お気の毒に"
+        "note": ""
       },
       {
         "front": "しかる",
@@ -8133,7 +8934,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "verb-godan",
         "jlpt": "N4",
         "priority": "useful",
-        "note": "In book: しかる"
+        "note": ""
       },
       {
         "front": "壊す",
@@ -8142,7 +8943,12 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "verb-godan",
         "jlpt": "N4",
         "priority": "core",
-        "note": "Pair: 壊れる (intransitive)"
+        "note": "",
+        "example": {
+          "jp": "うっかり時計を壊してしまいました。",
+          "reading": "うっかりとけいをこわしてしまいました。",
+          "en": "I accidentally broke my watch. (tr.)"
+        }
       },
       {
         "front": "ほめる",
@@ -8151,7 +8957,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "verb-ichidan",
         "jlpt": "N4",
         "priority": "core",
-        "note": "In book: ほめる"
+        "note": ""
       },
       {
         "front": "踏む",
@@ -8160,7 +8966,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "verb-godan",
         "jlpt": "N4",
         "priority": "useful",
-        "note": "In book: ふむ"
+        "note": ""
       },
       {
         "front": "捕まえる",
@@ -8169,7 +8975,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "verb-ichidan",
         "jlpt": "N4",
         "priority": "useful",
-        "note": "In book: つかまえる"
+        "note": ""
       },
       {
         "front": "いじめる",
@@ -8178,7 +8984,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "verb-ichidan",
         "jlpt": "N4",
         "priority": "useful",
-        "note": "In book: いじめる"
+        "note": ""
       },
       {
         "front": "愛する",
@@ -8187,7 +8993,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "verb-suru",
         "jlpt": "N3",
         "priority": "useful",
-        "note": "In book: あいす"
+        "note": ""
       },
       {
         "front": "行う",
@@ -8196,7 +9002,12 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "verb-godan",
         "jlpt": "N3",
         "priority": "core",
-        "note": "Formal equivalent of する"
+        "note": "",
+        "example": {
+          "jp": "明日、会議を行います。",
+          "reading": "あした、かいぎをおこないます。",
+          "en": "We will hold a meeting tomorrow."
+        }
       },
       {
         "front": "やっと",
@@ -8205,7 +9016,12 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "adv",
         "jlpt": "N4",
         "priority": "core",
-        "note": "In book: やっと"
+        "note": "",
+        "example": {
+          "jp": "やっと駅に着きました。",
+          "reading": "やっとえきにつきました。",
+          "en": "We finally arrived at the station."
+        }
       },
       {
         "front": "ところが",
@@ -8214,7 +9030,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "conj",
         "jlpt": "N3",
         "priority": "useful",
-        "note": "In book: ところが"
+        "note": ""
       }
     ]
   },
@@ -8235,7 +9051,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N4",
         "priority": "core",
-        "note": "In book: けしき"
+        "note": ""
       },
       {
         "front": "海岸",
@@ -8244,7 +9060,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N4",
         "priority": "useful",
-        "note": "In book: 海岸"
+        "note": ""
       },
       {
         "front": "夏休み",
@@ -8253,7 +9069,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "In book: 夏休み"
+        "note": ""
       },
       {
         "front": "機会",
@@ -8262,7 +9078,12 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N4",
         "priority": "core",
-        "note": "Watch homophone 機械 (machine)"
+        "note": "Homophone: 機械 (machine)",
+        "example": {
+          "jp": "また話す機会があれば嬉しいです。",
+          "reading": "またはなすきかいがあればうれしいです。",
+          "en": "I'd be glad if we have a chance to talk again."
+        }
       },
       {
         "front": "費用",
@@ -8271,7 +9092,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N3",
         "priority": "useful",
-        "note": "In book: 費用"
+        "note": ""
       },
       {
         "front": "旅館",
@@ -8280,7 +9101,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N4",
         "priority": "useful",
-        "note": "In book: 旅館"
+        "note": ""
       },
       {
         "front": "交通費",
@@ -8289,7 +9110,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N4",
         "priority": "useful",
-        "note": "In book: 交通費"
+        "note": ""
       },
       {
         "front": "お土産",
@@ -8298,7 +9119,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N4",
         "priority": "core",
-        "note": "In book: (お)みやげ"
+        "note": ""
       },
       {
         "front": "予約",
@@ -8307,7 +9128,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N4",
         "priority": "core",
-        "note": "予約する = make a reservation"
+        "note": ""
       },
       {
         "front": "例",
@@ -8316,7 +9137,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N4",
         "priority": "core",
-        "note": "例えば = for example"
+        "note": ""
       },
       {
         "front": "お金持ち",
@@ -8325,7 +9146,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N4",
         "priority": "useful",
-        "note": "In book: (お)金持ち"
+        "note": ""
       },
       {
         "front": "駅前",
@@ -8334,7 +9155,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N4",
         "priority": "core",
-        "note": "Very common location word"
+        "note": ""
       },
       {
         "front": "女性",
@@ -8343,7 +9164,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N4",
         "priority": "core",
-        "note": "Polite/neutral term"
+        "note": ""
       },
       {
         "front": "男性",
@@ -8352,7 +9173,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N4",
         "priority": "core",
-        "note": "Polite/neutral term"
+        "note": ""
       },
       {
         "front": "お客",
@@ -8361,7 +9182,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N4",
         "priority": "core",
-        "note": "Polite: お客様"
+        "note": ""
       },
       {
         "front": "無理",
@@ -8370,7 +9191,12 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "na-adj",
         "jlpt": "N4",
         "priority": "core",
-        "note": "無理をしないで = don't overdo it"
+        "note": "",
+        "example": {
+          "jp": "無理をしないでくださいね。",
+          "reading": "むりをしないでくださいね。",
+          "en": "Please don't overdo it."
+        }
       },
       {
         "front": "要る",
@@ -8379,7 +9205,12 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "verb-godan",
         "jlpt": "N4",
         "priority": "core",
-        "note": "Godan -ru verb! (not ichidan)"
+        "note": "Godan -ru verb (takes が)",
+        "example": {
+          "jp": "この旅行には十万円要ります。",
+          "reading": "このりょこうにはじゅうまんえんいります。",
+          "en": "This trip requires 100,000 yen. (godan -ru, takes が)"
+        }
       },
       {
         "front": "過ごす",
@@ -8388,7 +9219,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "verb-godan",
         "jlpt": "N4",
         "priority": "core",
-        "note": "In book: すごす"
+        "note": ""
       },
       {
         "front": "太る",
@@ -8397,7 +9228,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "verb-godan",
         "jlpt": "N4",
         "priority": "core",
-        "note": "Opposite: やせる"
+        "note": ""
       },
       {
         "front": "育つ",
@@ -8406,7 +9237,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "verb-godan",
         "jlpt": "N4",
         "priority": "useful",
-        "note": "In book: 育つ"
+        "note": ""
       },
       {
         "front": "伝える",
@@ -8415,7 +9246,12 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "verb-ichidan",
         "jlpt": "N4",
         "priority": "core",
-        "note": "In book: 伝える"
+        "note": "",
+        "example": {
+          "jp": "先生によろしく伝えてください。",
+          "reading": "せんせいによろしくつたえてください。",
+          "en": "Please give my regards to the teacher."
+        }
       },
       {
         "front": "着く",
@@ -8424,7 +9260,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "verb-godan",
         "jlpt": "N4",
         "priority": "core",
-        "note": "駅に着く"
+        "note": ""
       },
       {
         "front": "踊る",
@@ -8433,7 +9269,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "verb-godan",
         "jlpt": "N4",
         "priority": "useful",
-        "note": "In book: おどる"
+        "note": ""
       },
       {
         "front": "間違える",
@@ -8442,7 +9278,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "verb-ichidan",
         "jlpt": "N4",
         "priority": "core",
-        "note": "In book: まちがえる"
+        "note": ""
       },
       {
         "front": "もし",
@@ -8451,7 +9287,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "adv",
         "jlpt": "N4",
         "priority": "core",
-        "note": "Pairs with たら/ば"
+        "note": ""
       },
       {
         "front": "〜以下",
@@ -8460,7 +9296,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "suffix",
         "jlpt": "N4",
         "priority": "core",
-        "note": "Inclusive boundary"
+        "note": ""
       },
       {
         "front": "〜以上",
@@ -8469,7 +9305,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "suffix",
         "jlpt": "N4",
         "priority": "core",
-        "note": "Inclusive boundary"
+        "note": ""
       }
     ]
   },
@@ -8490,7 +9326,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N4",
         "priority": "core",
-        "note": "In book: （お）願い"
+        "note": ""
       },
       {
         "front": "エレベーター",
@@ -8499,7 +9335,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Loanword"
+        "note": ""
       },
       {
         "front": "ロビー",
@@ -8508,7 +9344,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N4",
         "priority": "useful",
-        "note": "Loanword"
+        "note": ""
       },
       {
         "front": "久しぶり",
@@ -8517,7 +9353,12 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun/na-adj",
         "jlpt": "N4",
         "priority": "core",
-        "note": "久しぶりですね = long time no see"
+        "note": "",
+        "example": {
+          "jp": "お久しぶりですね。元気でしたか。",
+          "reading": "おひさしぶりですね。げんきでしたか。",
+          "en": "Long time no see! Have you been well?"
+        }
       },
       {
         "front": "昨年",
@@ -8526,7 +9367,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N3",
         "priority": "useful",
-        "note": "Spoken casual: 去年"
+        "note": ""
       },
       {
         "front": "ご存じ",
@@ -8535,7 +9376,12 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N4",
         "priority": "core",
-        "note": "ご存じですか = do you know?"
+        "note": "Honorific (know)",
+        "example": {
+          "jp": "このお店をご存じですか。",
+          "reading": "このおみせをごぞんじですか。",
+          "en": "Do you know this shop? (honorific)"
+        }
       },
       {
         "front": "楽",
@@ -8544,7 +9390,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "na-adj",
         "jlpt": "N4",
         "priority": "core",
-        "note": "In book: 楽（な）"
+        "note": ""
       },
       {
         "front": "いらっしゃる",
@@ -8553,7 +9399,12 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "verb-godan",
         "jlpt": "N4",
         "priority": "core",
-        "note": "Core keigo verb"
+        "note": "Honorific (be / go / come)",
+        "example": {
+          "jp": "田中先生はいらっしゃいますか。",
+          "reading": "たなかせんせいはいらっしゃいますか。",
+          "en": "Is Professor Tanaka here? (honorific)"
+        }
       },
       {
         "front": "おっしゃる",
@@ -8562,7 +9413,12 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "verb-godan",
         "jlpt": "N4",
         "priority": "core",
-        "note": "Core keigo verb"
+        "note": "Honorific (say)",
+        "example": {
+          "jp": "先生はそうおっしゃいました。",
+          "reading": "せんせいはそうおっしゃいました。",
+          "en": "The teacher said so. (honorific)"
+        }
       },
       {
         "front": "召し上がる",
@@ -8571,7 +9427,12 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "verb-godan",
         "jlpt": "N4",
         "priority": "core",
-        "note": "Core keigo verb"
+        "note": "Honorific (eat / drink)",
+        "example": {
+          "jp": "どうぞ、ゆっくり召し上がってください。",
+          "reading": "どうぞ、ゆっくりめしあがってください。",
+          "en": "Please enjoy your meal. (honorific)"
+        }
       },
       {
         "front": "なさる",
@@ -8580,7 +9441,12 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "verb-godan",
         "jlpt": "N4",
         "priority": "core",
-        "note": "Core keigo verb"
+        "note": "Honorific (do)",
+        "example": {
+          "jp": "明日、どうなさいますか。",
+          "reading": "あした、どうなさいますか。",
+          "en": "What will you do tomorrow? (honorific)"
+        }
       },
       {
         "front": "ご覧になる",
@@ -8589,7 +9455,12 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "verb-godan",
         "jlpt": "N4",
         "priority": "core",
-        "note": "Core keigo verb"
+        "note": "Honorific (see / look)",
+        "example": {
+          "jp": "もうこの映画をご覧になりましたか。",
+          "reading": "もうこのえいがをごらんになりましたか。",
+          "en": "Have you seen this movie already? (honorific)"
+        }
       },
       {
         "front": "まいる",
@@ -8598,7 +9469,12 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "verb-godan",
         "jlpt": "N4",
         "priority": "core",
-        "note": "Core humble verb"
+        "note": "Humble (go / come)",
+        "example": {
+          "jp": "すぐそちらへまいります。",
+          "reading": "すぐそちらへまいります。",
+          "en": "I will head over right away. (humble)"
+        }
       },
       {
         "front": "いたす",
@@ -8607,7 +9483,12 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "verb-godan",
         "jlpt": "N4",
         "priority": "core",
-        "note": "Core humble verb"
+        "note": "Humble (do)",
+        "example": {
+          "jp": "私が説明いたします。",
+          "reading": "わたしがせつめいいたします。",
+          "en": "I will explain it. (humble)"
+        }
       },
       {
         "front": "申す",
@@ -8616,7 +9497,12 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "verb-godan",
         "jlpt": "N4",
         "priority": "core",
-        "note": "〜と申します"
+        "note": "Humble (say / be named)",
+        "example": {
+          "jp": "田中と申します。",
+          "reading": "たなかともうします。",
+          "en": "My name is Tanaka. (humble)"
+        }
       },
       {
         "front": "おる",
@@ -8625,7 +9511,12 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "verb-godan",
         "jlpt": "N4",
         "priority": "core",
-        "note": "〜しております"
+        "note": "Humble (be)",
+        "example": {
+          "jp": "今、駅におります。",
+          "reading": "いま、えきにおります。",
+          "en": "I am at the station now. (humble)"
+        }
       },
       {
         "front": "亡くなる",
@@ -8643,7 +9534,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "verb-godan",
         "jlpt": "N4",
         "priority": "useful",
-        "note": "In book: 見送る"
+        "note": ""
       },
       {
         "front": "先ほど",
@@ -8652,7 +9543,12 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "adv",
         "jlpt": "N4",
         "priority": "core",
-        "note": "Casual: さっき"
+        "note": "Polite form of さっき",
+        "example": {
+          "jp": "先ほど、メールを送りました。",
+          "reading": "さきほど、メールをおくりました。",
+          "en": "I sent the email a short while ago. (polite)"
+        }
       },
       {
         "front": "いらっしゃいませ",
@@ -8661,7 +9557,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "expression",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Heard everywhere in Japan"
+        "note": ""
       },
       {
         "front": "〜様",
@@ -8670,7 +9566,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "suffix",
         "jlpt": "N4",
         "priority": "core",
-        "note": "Customers, letters, formal speech"
+        "note": ""
       }
     ]
   },
@@ -8691,7 +9587,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "pronoun",
         "jlpt": "N4",
         "priority": "useful",
-        "note": "Used mainly by men or seniors"
+        "note": "Mainly used by men or seniors to peers/juniors"
       },
       {
         "front": "ぼく",
@@ -8700,7 +9596,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "pronoun",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Common masculine pronoun"
+        "note": "Casual male 'I'"
       },
       {
         "front": "出発",
@@ -8709,7 +9605,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N4",
         "priority": "core",
-        "note": "出発する = depart"
+        "note": ""
       },
       {
         "front": "空港",
@@ -8718,7 +9614,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N4",
         "priority": "core",
-        "note": "In book: 空港"
+        "note": ""
       },
       {
         "front": "港",
@@ -8727,7 +9623,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N4",
         "priority": "useful",
-        "note": "In book: 港"
+        "note": ""
       },
       {
         "front": "用意",
@@ -8736,7 +9632,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N4",
         "priority": "core",
-        "note": "用意する = prepare"
+        "note": ""
       },
       {
         "front": "世話",
@@ -8745,7 +9641,12 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N4",
         "priority": "useful",
-        "note": "お世話になりました = thank you for your help"
+        "note": "",
+        "example": {
+          "jp": "いつもお世話になっております。",
+          "reading": "いつもおせわになっております。",
+          "en": "Thank you for your continued support."
+        }
       },
       {
         "front": "お勘定",
@@ -8754,7 +9655,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N4",
         "priority": "useful",
-        "note": "Also お会計 (おかいけい) is very common today"
+        "note": "お会計 (おかいけい) is also very common today"
       },
       {
         "front": "周り",
@@ -8763,7 +9664,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N4",
         "priority": "core",
-        "note": "In book: まわり"
+        "note": ""
       },
       {
         "front": "間",
@@ -8772,7 +9673,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N4",
         "priority": "core",
-        "note": "In book: 間"
+        "note": ""
       },
       {
         "front": "ジュース",
@@ -8781,7 +9682,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "useful",
-        "note": "Loanword"
+        "note": ""
       },
       {
         "front": "アイスクリーム",
@@ -8790,7 +9691,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "noun",
         "jlpt": "N5",
         "priority": "useful",
-        "note": "Often shortened to アイス"
+        "note": ""
       },
       {
         "front": "払う",
@@ -8799,7 +9700,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "verb-godan",
         "jlpt": "N4",
         "priority": "core",
-        "note": "お金を払う"
+        "note": ""
       },
       {
         "front": "本当に",
@@ -8808,7 +9709,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "adv",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Spoken casual: ほんとに"
+        "note": ""
       },
       {
         "front": "わざわざ",
@@ -8817,7 +9718,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "adv",
         "jlpt": "N3",
         "priority": "useful",
-        "note": "Very natural in polite thanks"
+        "note": ""
       },
       {
         "front": "うん",
@@ -8826,7 +9727,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "expression",
         "jlpt": "N5",
         "priority": "core",
-        "note": "Casual はい"
+        "note": ""
       },
       {
         "front": "かしこまりました",
@@ -8835,7 +9736,12 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "expression",
         "jlpt": "N3",
         "priority": "core",
-        "note": "Heard constantly from staff in Japan"
+        "note": "",
+        "example": {
+          "jp": "かしこまりました。すぐにお持ちします。",
+          "reading": "かしこまりました。すぐにおもちします。",
+          "en": "Certainly. I'll bring it right away."
+        }
       },
       {
         "front": "お待たせいたしました",
@@ -8844,7 +9750,12 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "expression",
         "jlpt": "N4",
         "priority": "core",
-        "note": "Heard constantly in service/work"
+        "note": "",
+        "example": {
+          "jp": "お待たせいたしました。どうぞこちらへ。",
+          "reading": "おまたせいたしました。どうぞこちらへ。",
+          "en": "Thank you for waiting. Right this way."
+        }
       },
       {
         "front": "お元気で",
@@ -8853,7 +9764,7 @@ export const NIHONGO_SHOHO_LESSONS = [
         "pos": "expression",
         "jlpt": "N4",
         "priority": "useful",
-        "note": "Said when parting for a long time"
+        "note": ""
       }
     ]
   }

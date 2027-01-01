@@ -50,6 +50,7 @@ import { parseAnkiText, normalizeAnkiDeck, expandClozeCards, cleanHtmlTags } fro
 import { sortCardsLogically } from "../js/explorer-actions.js";
 import { INTRO_STEPS } from "../js/intro.js";
 import { JLPT_N5_KANJI_DECK, STARTER_FOLDER, STARTER_DECK } from "../js/presets.js";
+import { KANJI_CURRICULUM } from "../js/kanji-data.js";
 import {
   wilsonScoreInterval,
   calculateLeechSeverity,
@@ -789,28 +790,44 @@ await runTest("JLPT_N5_KANJI_DECK contains exactly 104 canonical N5 kanji charac
   assert.equal(STARTER_DECK, "JLPT N5 Kanji");
 });
 
-await runTest("Every JLPT N5 Kanji card has valid front, back, and description without front spoilers", () => {
-  const frontSet = new Set();
+await runTest("Every JLPT N5 Kanji card uses structured N5 anchor-word schema without front spoilers", () => {
+  const kanjiSet = new Set();
 
   for (const card of JLPT_N5_KANJI_DECK) {
-    // 1. Front must be a single kanji character (length 1)
-    assert.ok(card.front && card.front.length === 1, `Card front should be a single character: ${card.front}`);
-    
-    // 2. Fronts must be distinct (no duplicate kanji)
-    assert.ok(!frontSet.has(card.front), `Duplicate kanji detected: ${card.front}`);
-    frontSet.add(card.front);
+    // 1. Kanji must be a single character
+    assert.ok(card.kanji && card.kanji.length === 1, `Card kanji should be a single character: ${card.kanji}`);
 
-    // 3. Sub must be undefined/empty so it doesn't display pronunciation on front
-    assert.ok(!card.sub, `Card front must not have sub spoiler: ${card.front}`);
+    // 2. Kanji characters must be distinct (no duplicates)
+    assert.ok(!kanjiSet.has(card.kanji), `Duplicate kanji detected: ${card.kanji}`);
+    kanjiSet.add(card.kanji);
 
-    // 4. Back must contain On/Kun readings and meaning
-    assert.ok(card.back && card.back.includes("Kun:") && card.back.includes("On:"), `Card back missing readings: ${card.front}`);
+    // 3. Meaning must be present and non-empty
+    assert.ok(card.meaning && typeof card.meaning === "string", `Card missing meaning: ${card.kanji}`);
 
-    // 5. Description must contain Radical, Mnemonic, and Examples
-    assert.ok(card.description && card.description.includes("Radical:"), `Card description missing Radical: ${card.front}`);
-    assert.ok(card.description && card.description.includes("Mnemonic:"), `Card description missing Mnemonic: ${card.front}`);
-    assert.ok(card.description && card.description.includes("Examples:"), `Card description missing Examples: ${card.front}`);
+    // 4. Words must contain 2-3 clean N5 anchor words without irregular jukujikun or slash readings
+    assert.ok(Array.isArray(card.words) && card.words.length >= 2 && card.words.length <= 3, `Expected 2-3 anchor words on ${card.kanji}`);
+    for (const w of card.words) {
+      assert.ok(w.word && w.reading && w.meaning, `Incomplete anchor word on ${card.kanji}`);
+      assert.ok(!w.reading.includes("/"), `Anchor word reading should not have slashes on ${card.kanji}: ${w.reading}`);
+      assert.notEqual(w.word, "今日", `Irregular 今日 should not be on single-kanji card ${card.kanji}`);
+      assert.notEqual(w.word, "明日", `Irregular 明日 should not be on single-kanji card ${card.kanji}`);
+    }
+
+    // 5. Metadata and collapsed allReadings must be structured cleanly
+    assert.ok(card.radical && Number.isInteger(card.strokes) && card.strokes > 0, `Card missing radical/strokes: ${card.kanji}`);
+    assert.ok(card.mnemonic && card.mnemonic.length > 5, `Card missing mnemonic: ${card.kanji}`);
+    assert.ok(card.allReadings && Array.isArray(card.allReadings.on) && Array.isArray(card.allReadings.kun), `Card missing allReadings arrays: ${card.kanji}`);
   }
+
+  // Spot-check key prompt cards
+  const sei = JLPT_N5_KANJI_DECK.find(c => c.kanji === "生");
+  assert.deepEqual(sei.words.map(w => w.word), ["先生", "学生", "生まれる"]);
+  const nichi = JLPT_N5_KANJI_DECK.find(c => c.kanji === "日");
+  assert.deepEqual(nichi.words.map(w => w.word), ["日本", "毎日", "日曜日"]);
+  const shita = JLPT_N5_KANJI_DECK.find(c => c.kanji === "下");
+  assert.deepEqual(shita.words.map(w => w.word), ["下", "下さい", "地下鉄"]);
+  const iku = JLPT_N5_KANJI_DECK.find(c => c.kanji === "行");
+  assert.deepEqual(iku.words.map(w => w.word), ["行く", "銀行", "旅行"]);
 });
 
 console.log("\n=== 11. DATA-SCIENCE COGNITIVE ANALYTICS & RETENTION TESTS ===");
@@ -1246,11 +1263,12 @@ await runTest("Review 2-mode layout and segmented deck tabs exist in index.html"
   assert.ok(htmlContent.includes('id="hero-due-large-num"'), "Hero due large number must exist");
   assert.ok(htmlContent.includes('id="hero-due-status-title"'), "Hero due status title must exist");
 
-  // Verify Decks segmented tabs
+  // Verify Decks segmented tabs (redundant header Add card button consolidated into sidebar/mobile + Add Cards)
   assert.ok(htmlContent.includes('id="decks-tab-bar"'), "Decks tab bar must exist");
   assert.ok(htmlContent.includes('data-deck-tab="tab-collections"'), "Collections tab button must exist");
   assert.ok(htmlContent.includes('data-deck-tab="tab-browser"'), "Card browser tab button must exist");
-  assert.ok(htmlContent.includes('data-deck-tab="tab-add"'), "Quick add tab button must exist");
+  assert.ok(!htmlContent.includes('data-deck-tab="tab-add"'), "Redundant header Add card tab button should stay removed");
+  assert.ok(htmlContent.includes('data-open-add'), "Primary Add Cards trigger must exist");
 
   // Verify Tab panels
   assert.ok(htmlContent.includes('id="tab-collections"'), "tab-collections panel must exist");
@@ -1326,6 +1344,86 @@ await runTest("Deck Practice Mode buttons exist in Explorer, Hero, and Context M
 
   // Browser Bulk Toolbar Practice button
   assert.ok(htmlContent.includes('id="btn-bulk-practice"'), "Card browser bulk toolbar must include Practice button");
+});
+
+console.log("\n=== 15. AUDIT FIXES & PEDAGOGY REGRESSION TESTS ===");
+
+await runTest("analyzeDecks excludes practice_buffer logs and reports real avgStability/avgDifficulty", () => {
+  const now = Date.now();
+  const cards = [
+    { id: "c1", deck: "Test", fsrs_stats: { state: 2, repetitions: 3, stability: 12, difficulty: 4.5, lapses: 0 } },
+    { id: "c2", deck: "Test", fsrs_stats: { state: 0, repetitions: 0, stability: 0, difficulty: 5.0, lapses: 0 } }
+  ];
+  const logs = [
+    { card_id: "c1", deck: "Test", grade: 3, mode: "scheduled", timestamp: now - 1000 },
+    { card_id: "c2", deck: "Test", grade: 3, mode: "practice_buffer", timestamp: now - 500 }
+  ];
+  const res = analyzeDecks(cards, logs, { now });
+  assert.equal(res.summary.totalReviews, 1, "practice_buffer log must be excluded from totalReviews");
+  assert.equal(res.summary.reviewedCardCount, 1);
+  assert.equal(res.summary.avgStability, 12);
+  assert.equal(res.summary.avgDifficulty, 4.5);
+
+  const empty = analyzeDecks([cards[1]], [logs[1]], { now });
+  assert.equal(empty.summary.totalReviews, 0, "Dry-run practice logs must not create phantom recall");
+  assert.equal(empty.summary.avgStability, 0);
+  assert.equal(empty.summary.avgDifficulty, null);
+});
+
+await runTest("analyzeCardFriction excludes practice_buffer logs from card telemetry", () => {
+  const now = Date.now();
+  const cards = [
+    { id: "f1", deck: "Test", front: "A", fsrs_stats: { state: 0, repetitions: 0, stability: 0, difficulty: 5.0, lapses: 0 } }
+  ];
+  const logs = Array.from({ length: 5 }, (_, i) => ({
+    card_id: "f1",
+    grade: 1,
+    duration_ms: 15000,
+    mode: "practice_buffer",
+    timestamp: now - i * 1000
+  }));
+  const res = analyzeCardFriction(cards, logs);
+  assert.equal(res.length, 0, "practice_buffer failures must not trigger slow_dwell/leech friction");
+});
+
+await runTest("Kanji Lab flags irregular jukujikun vocab readings explicitly", () => {
+  const irregularIds = ["vocab-一人", "vocab-十日", "vocab-明日", "vocab-大人"];
+  for (const id of irregularIds) {
+    const entry = KANJI_CURRICULUM.find(item => item.id === id);
+    assert.ok(entry, `Missing vocab entry ${id}`);
+    assert.equal(entry.irregular, true, `${id} should be flagged irregular: true`);
+  }
+});
+
+await runTest("Analytics UI, Study Card, Today, Roadmap, and Kanji Lab audit markers are in place", () => {
+  const analyticsUi = fs.readFileSync(path.join(__dirname, "../js/analytics-ui.js"), "utf8");
+  const html = fs.readFileSync(path.join(__dirname, "../index.html"), "utf8");
+  const roadmap = fs.readFileSync(path.join(__dirname, "../js/roadmap.js"), "utf8");
+  const study = fs.readFileSync(path.join(__dirname, "../js/study.js"), "utf8");
+  const css = fs.readFileSync(path.join(__dirname, "../css/minimal.css"), "utf8");
+
+  assert.ok(analyticsUi.includes("Over-reviewing"), "Over-retention badge must say Over-reviewing");
+  assert.ok(!analyticsUi.includes("📈 Ahead"), "Over-retention badge must not say Ahead");
+  assert.ok(analyticsUi.includes("Average stability (S) · D "), "Memory Strength must show Stability (S) and Difficulty (D)");
+  assert.ok(analyticsUi.includes("Showing top 5 of "), "Tricky cards list must explain when >5 items exist");
+
+  assert.ok(html.includes('id="today-kanji-counts"'), "Today must surface compact Kanji Lab summary");
+  assert.ok(html.includes('id="segmented-new-cap"'), "Settings must include Daily New Cards cap");
+  assert.ok(html.includes('id="card-back-prompt"'), "Answer face must pin front prompt");
+  assert.ok(!html.includes("More rating options"), "Hard and Easy must not be hidden under More rating options");
+  assert.ok(!html.includes("extra-ratings"), "Extra ratings disclosure must be removed");
+  assert.ok(html.includes('data-grade="2"') && html.includes('data-grade="4"'), "All four FSRS rating buttons must be directly rendered");
+
+  assert.ok(roadmap.includes("Core N5") && roadmap.includes("Core N4") && roadmap.includes("Core N3"), "Roadmap must label Core N5/N4/N3");
+  assert.ok(roadmap.includes("Send to SRS"), "Roadmap must include Send to SRS button");
+
+  assert.ok(study.includes("renderKanjiAnchorWordsHTML"), "Study view must render structured N5 anchor words");
+  assert.ok(study.includes("Show dictionary readings"), "Study view must collapse dictionary readings inside details toggle");
+  assert.ok(study.includes('lang="ja"'), "Study view must wrap kanji in lang=\"ja\" for Japanese glyph shaping");
+  assert.ok(study.includes("getSpeechTextForCard"), "Study view must route bare kanji TTS to anchor word/reading");
+  assert.ok(html.includes('id="card-front-tag"'), "Front card pill must update dynamically with source deck");
+  assert.ok(html.includes('id="kanji-grading-rule"'), "Grading bar must show concise N5 kanji pass/fail rule");
+  assert.ok(css.includes("height: auto;\n    min-height: 280px;"), "Mobile card container must not clamp height");
 });
 
 console.log(`\nResults: ${testsPassed} passed / ${testsRun} total`);

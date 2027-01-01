@@ -11,6 +11,7 @@ export async function gradeReview(card, grade, {
   const before = structuredClone(card);
   const updated = recordFSRS ? calculateFSRS5(before, grade, now, retention) : before;
   if (recordFSRS) {
+    delete updated.suspended;
     updated.last_modified = Math.max(now, Number(before.last_modified || 0) + 1);
     updated.updated_at = updated.last_modified;
   }

@@ -131,7 +131,7 @@ await test('minimal navigation has core pillars and Today has no administration 
 
 await test('native deck selection updates the daily session without opening a modal', async () => {
   await seed();
-  await db.saveCard({ ...original('other'), deck: 'Other deck' });
+  await db.saveCard({ ...original('other'), deck: 'Other deck', fsrs_stats: { state: 2, repetitions: 1, stability: 1, next_review: Date.now() - 1000 } });
   await cards.loadCardsFromDB();
   const select = document.getElementById('today-deck-select');
   select.value = 'deck:Other deck';
@@ -145,6 +145,9 @@ await test('native deck selection updates the daily session without opening a mo
 
 await test('core loop defaults to ten cards, reveals with one button and completes without a stuck lock', async () => {
   await seed(12);
+  const dueStats = { state: 2, repetitions: 1, stability: 1, next_review: Date.now() - 1000 };
+  await db.saveCards((await db.getCards()).map(card => ({ ...card, fsrs_stats: dueStats })));
+  await cards.loadCardsFromDB();
   localStorage.removeItem('app-review-cap');
   document.getElementById('btn-start-review').click();
   assert.equal(state.studySessionCards.length, 10);
@@ -152,8 +155,12 @@ await test('core loop defaults to ten cards, reveals with one button and complet
   await sleep(15);
   assert.equal(state.isFlipped, true);
   assert.equal(document.querySelector('.card-back').getAttribute('aria-hidden'), 'false');
-  assert.equal(document.querySelector('.simple-grade-actions').querySelectorAll('button').length, 2);
+  assert.equal(document.querySelector('.simple-grade-actions').querySelectorAll('button').length, 4);
+  assert.equal(document.querySelector('.simple-grade-actions [data-grade="1"] .grade-label').textContent, 'Again');
+  assert.equal(document.querySelector('.simple-grade-actions [data-grade="2"] .grade-label').textContent, 'Hard');
   assert.equal(document.querySelector('.simple-grade-actions [data-grade="3"] .grade-label').textContent, 'Got it');
+  assert.equal(document.querySelector('.simple-grade-actions [data-grade="4"] .grade-label').textContent, 'Easy');
+  assert.equal(document.querySelector('.extra-ratings'), null);
   for (let i = 0; i < 10; i++) { await study.submitCardGrade(3); await sleep(200); }
   assert.equal(study.isStudyBusy(), false);
   assert.equal(document.getElementById('modal-title').textContent, 'Nicely done.');
@@ -162,9 +169,12 @@ await test('core loop defaults to ten cards, reveals with one button and complet
   assert.ok(document.getElementById('subview-dashboard').classList.contains('active'));
 });
 
-await test('deck rows open review directly, and practice is one click after catching up', async () => {
+await test('deck rows open mode chooser, and practice is one click after catching up', async () => {
   await seed();
   document.querySelector('.deck-study').click();
+  await sleep(20);
+  assert.ok(document.getElementById('koto-deck-mode-modal'), 'Expected Practice vs Review mode chooser');
+  document.getElementById('btn-dmm-practice').click();
   await sleep(20);
   assert.ok(document.getElementById('subview-study').classList.contains('active'));
   study.exitStudySession();
@@ -226,7 +236,18 @@ await test('organization has its own tab and leaves the default deck screen focu
 
 await test('Add card opens a focused form with a clear way back to decks', async () => {
   ui.switchView('view-decks');
-  document.querySelector('#view-decks .view-header [data-open-add]').click();
+  // Consolidated sidebar + Add Cards opens the quick-add modal
+  document.querySelector('#btn-sidebar-add-cards').click();
+  await sleep(30);
+  const addModal = document.getElementById('add-cards-modal');
+  assert.ok(!addModal.classList.contains('hidden'));
+  assert.ok(addModal.contains(document.activeElement), 'Focus must move inside Add Cards modal');
+  assert.ok(document.getElementById('modal-quick-front'), 'Modal quick-front input must exist');
+  document.getElementById('btn-close-add-modal').click();
+  assert.ok(addModal.classList.contains('hidden'));
+
+  // Inline empty-state [data-open-add] opens focused #tab-add with a clear way back
+  document.querySelector('#dashboard-empty-state [data-open-add], [data-view="view-decks"][data-open-add]').click();
   await sleep(30);
   assert.ok(document.getElementById('tab-add').classList.contains('active'));
   assert.equal(document.activeElement.id, 'quick-front');

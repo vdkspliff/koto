@@ -6,15 +6,19 @@ test.beforeEach(async ({ page }) => {
   await page.goto('/');
   await expect(page.locator('#stat-total-count')).not.toHaveText('0');
 });
-async function seed(page, count = 2) {
-  await page.evaluate(async count => {
+async function seed(page, count = 2, { due = false } = {}) {
+  await page.evaluate(async ({ count, due }) => {
     const entry = document.querySelector('script[src$="app.js"]').src;
     const db = await import(new URL('./db.js', entry).href);
     const { loadCardsFromDB } = await import(new URL('./js/cards.js', entry).href);
     await db.clearDatabase();
-    await db.saveCards(Array.from({ length: count }, (_, index) => ({ id: `e2e-${index}`, front: `Question ${index}`, back: 'Answer', deck: 'Tests', last_modified: 100 })));
+    const dueStats = { state: 2, repetitions: 1, stability: 1, next_review: Date.now() - 1000 };
+    await db.saveCards(Array.from({ length: count }, (_, index) => ({
+      id: `e2e-${index}`, front: `Question ${index}`, back: 'Answer', deck: 'Tests', last_modified: 100,
+      ...(due ? { fsrs_stats: dueStats } : {})
+    })));
     await loadCardsFromDB();
-  }, count);
+  }, { count, due });
 }
 async function stored(page) {
   return page.evaluate(async () => {
@@ -45,7 +49,7 @@ test('navigation and quick add work without page errors or horizontal overflow',
 });
 
 test('grading and undo through real controls preserve persisted state', async ({ page }) => {
-  await seed(page);
+  await seed(page, 2, { due: true });
   await page.locator('#btn-start-review').click();
   await expect(page.locator('#subview-study')).toHaveClass(/active/);
   await page.locator('#btn-reveal-answer').click();
@@ -54,7 +58,7 @@ test('grading and undo through real controls preserve persisted state', async ({
   await expect(page.locator('#flashcard')).not.toHaveClass(/flipped/);
   await page.locator('#btn-undo-study').click();
   await expect.poll(async () => (await stored(page)).logs.length).toBe(0);
-  expect((await stored(page)).cards.every(card => !card.fsrs_stats)).toBe(true);
+  expect((await stored(page)).cards.every(card => card.fsrs_stats?.repetitions === 1)).toBe(true);
 });
 
 test('backup export contains review history and modal focus stays contained', async ({ page }) => {
@@ -79,7 +83,7 @@ test('backup export contains review history and modal focus stays contained', as
 });
 
 test('installed release starts offline with its persisted cards', async ({ page, context }) => {
-  await seed(page);
+  await seed(page, 2, { due: true });
   await page.evaluate(async () => {
     await navigator.serviceWorker.ready;
     if (!navigator.serviceWorker.controller) await new Promise(resolve => navigator.serviceWorker.addEventListener('controllerchange', resolve, { once: true }));
@@ -114,6 +118,8 @@ test('deck search preserves direct study and gives a useful empty result', async
   await page.getByLabel('Find a deck').fill('Tests');
   await expect(page.locator('.simple-deck-row')).toHaveCount(1);
   await page.locator('.deck-study').click();
+  await expect(page.locator('#koto-deck-mode-modal')).toBeVisible();
+  await page.locator('#btn-dmm-practice').click();
   await expect(page.locator('#subview-study')).toHaveClass(/active/);
 });
 
@@ -123,7 +129,7 @@ test('focused add flow and organization have distinct destinations', async ({ pa
   await expect(page.locator('#win-explorer')).toBeVisible();
   await page.getByRole('tab', { name: 'Decks', exact: true }).click();
   await expect(page.locator('#win-explorer')).toBeHidden();
-  await page.locator('#view-decks .view-header [data-open-add]').click();
+  await page.locator('[data-deck-tab="tab-add"]').click();
   await expect(page.locator('#quick-front')).toBeFocused();
   await expect(page.locator('#decks-tab-bar')).toBeHidden();
   await page.locator('[data-return-decks]').click();

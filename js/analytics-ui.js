@@ -246,7 +246,7 @@ export async function renderAnalyticsView(forceRefresh = false) {
       limit: 25
     });
 
-    const ergonomics = analyzeErgonomics(reviewLogs);
+    const ergonomics = analyzeErgonomics(reviewLogs.filter(l => l && l.mode !== "practice_buffer"));
     const calibration = calculateModelCalibration(reviewLogs);
 
     const prescriptions = generatePrescriptions({
@@ -377,24 +377,28 @@ function renderKPICards(summary, targetRetention, leechCount = 0) {
         calStatusEl.textContent = "🎯 On Track";
         calStatusEl.className = "kpi-badge success";
       } else if (delta < -0.04) {
-        calStatusEl.textContent = "⚠️ Catching Up";
+        calStatusEl.textContent = "⚠️ Below Target";
         calStatusEl.className = "kpi-badge danger";
       } else {
-        calStatusEl.textContent = "📈 Ahead";
+        calStatusEl.textContent = "Over-reviewing";
         calStatusEl.className = "kpi-badge warning";
+        calStatusEl.title = "Recall is well above target — intervals are conservative";
       }
     }
   }
 
-  // 3. Memory Strength (humanized from Stability Gain)
+  // 3. Memory Strength (distinct Stability S vs Difficulty D)
   if (stabEl && stabSubEl) {
-    if (summary.totalReviews === 0) {
+    if (!summary.reviewedCardCount && summary.totalReviews === 0) {
       stabEl.textContent = "0.0 days";
-      stabSubEl.textContent = "0.0 days average interval";
+      stabSubEl.textContent = "Average stability (S) · D —";
     } else {
-      const days = summary.avgStability ? summary.avgStability.toFixed(1) : summary.stabilityVelocity.toFixed(1);
+      const days = (summary.avgStability ?? 0).toFixed(1);
+      const diffLabel = summary.avgDifficulty !== null && summary.avgDifficulty !== undefined
+        ? summary.avgDifficulty.toFixed(1)
+        : "—";
       stabEl.textContent = `${days} days`;
-      stabSubEl.textContent = `Average memory interval • ${summary.efficiencyGrade || 'Healthy'}`;
+      stabSubEl.textContent = `Average stability (S) · D ${diffLabel}`;
     }
   }
 
@@ -426,6 +430,8 @@ export function renderStudyForecast(cards = []) {
   const now = new Date();
   const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
   const ONE_DAY_MS = 24 * 60 * 60 * 1000;
+  const rawNewCap = parseInt(localStorage.getItem("app-new-cap") ?? "15", 10);
+  const dailyNewCap = Number.isFinite(rawNewCap) && rawNewCap >= 0 ? rawNewCap : 15;
 
   const dayBuckets = [0, 0, 0, 0, 0, 0, 0];
   const dayNames = [];
@@ -437,11 +443,10 @@ export function renderStudyForecast(cards = []) {
   }
 
   let total7d = 0;
+  let newCardTotal = 0;
   for (const card of validCards) {
     if (!card.fsrs_stats || card.fsrs_stats.state === 0) {
-      // New card
-      dayBuckets[0]++;
-      total7d++;
+      newCardTotal++;
     } else if (card.fsrs_stats?.next_review) {
       const nextTime = card.fsrs_stats.next_review;
       if (nextTime <= startOfToday + ONE_DAY_MS) {
@@ -453,6 +458,22 @@ export function renderStudyForecast(cards = []) {
           dayBuckets[diffDays]++;
           total7d++;
         }
+      }
+    }
+  }
+
+  // Spread unseen new cards across the 7-day window using the daily new-card cap
+  if (newCardTotal > 0) {
+    if (dailyNewCap === 0) {
+      dayBuckets[0] += newCardTotal;
+      total7d += newCardTotal;
+    } else {
+      let remaining = newCardTotal;
+      for (let i = 0; i < 7 && remaining > 0; i++) {
+        const add = Math.min(remaining, dailyNewCap);
+        dayBuckets[i] += add;
+        total7d += add;
+        remaining -= add;
       }
     }
   }
@@ -486,25 +507,30 @@ export function renderTrickyCardsList(frictions = []) {
   const container = document.getElementById("insights-tricky-list");
   if (!container) return;
 
-  const leeches = (frictions || []).filter(f => f.type === "leech" || (f.card?.fsrs_stats?.lapses || 0) >= 2);
-  if (!leeches.length) {
+  const items = Array.isArray(frictions) ? frictions : [];
+  if (!items.length) {
     container.innerHTML = `
       <div class="simple-list-empty" style="padding: 20px;">
-        <p style="margin: 0; color: var(--text-secondary);">All clear! No tricky cards detected in your recent reviews.</p>
+        <p style="margin: 0; color: var(--text-secondary);">All clear! No tricky cards detected in your reviews.</p>
       </div>
     `;
     return;
   }
 
   container.replaceChildren();
-  for (const item of leeches.slice(0, 5)) {
-    const card = item.card;
+  for (const item of items.slice(0, 5)) {
+    const cardId = item.id || item.card?.id || item.card?._id;
+    const front = item.front ?? item.card?.front ?? "";
+    const deck = item.deck ?? item.card?.deck ?? "Default";
+    const lapses = item.lapses ?? item.card?.fsrs_stats?.lapses ?? 0;
+    const realCard = item.card || cardState.allCards.find(c => !c.deleted && (c.id || c._id) === cardId);
+
     const row = document.createElement("div");
     row.className = "tricky-card-item";
     row.innerHTML = `
       <div>
-        <div class="tricky-card-front">${escapeHTML(card.front)}</div>
-        <div class="tricky-card-meta">${escapeHTML(card.deck || 'Default')} · ${card.fsrs_stats?.lapses || 0} lapses</div>
+        <div class="tricky-card-front">${escapeHTML(front)}</div>
+        <div class="tricky-card-meta">${escapeHTML(deck)} · ${lapses} ${lapses === 1 ? 'lapse' : 'lapses'}</div>
       </div>
       <button type="button" class="btn btn-secondary btn-sm btn-practice-tricky">
         Practice
@@ -512,12 +538,20 @@ export function renderTrickyCardsList(frictions = []) {
     `;
 
     row.querySelector(".btn-practice-tricky")?.addEventListener("click", async () => {
+      if (!realCard) return;
       const { startStudySession } = await import("./study.js");
       switchView("view-review");
-      startStudySession(true, [card], "Tricky Card Practice", false);
+      startStudySession(true, [realCard], "Tricky Card Practice", false);
     });
 
     container.appendChild(row);
+  }
+  if (items.length > 5) {
+    const more = document.createElement("div");
+    more.className = "tricky-card-more";
+    more.style.cssText = "padding: 8px 4px 2px; font-size: 12px; color: var(--text-secondary);";
+    more.textContent = `Showing top 5 of ${items.length} tricky cards — open Decks → Leech Radar to review all.`;
+    container.appendChild(more);
   }
 }
 

@@ -732,3 +732,38 @@ export async function seedStarterOnce(cards) {
     };
   });
 }
+
+/**
+ * Seeds a curated collection once per database (idempotent across tabs and upgrades).
+ * Existing cards with matching IDs are never overwritten.
+ */
+export async function seedCollectionOnce(markerId, cards) {
+  if (!markerId || typeof markerId !== 'string') throw new Error('Invalid seed marker.');
+  validateCards(cards);
+  if (!cards.length) return 0;
+
+  return writeTransaction([STORE_CARDS, STORE_METADATA], (tx, done) => {
+    const metadata = tx.objectStore(STORE_METADATA);
+    const marker = metadata.get(markerId);
+    marker.onsuccess = () => {
+      if (marker.result) {
+        done(0);
+        return;
+      }
+      const store = tx.objectStore(STORE_CARDS);
+      const existingReq = store.getAllKeys();
+      existingReq.onsuccess = () => {
+        const existingIds = new Set(existingReq.result || []);
+        let inserted = 0;
+        for (const card of cards) {
+          if (!existingIds.has(card.id)) {
+            store.put(structuredClone(card));
+            inserted += 1;
+          }
+        }
+        metadata.put({ id: markerId, completed_at: Date.now() });
+        done(inserted);
+      };
+    };
+  });
+}

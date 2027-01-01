@@ -7,6 +7,7 @@ export { PRACTICE_CONFIG, createPracticeSession, pickNextPracticeCard, processPr
 import { gradeReview, undoReview } from "./services/reviews.js";
 import { loadCardsFromDB } from "./cards.js";
 import { recordDailyReview, filterCards, invalidateStatsCache } from "./dashboard.js";
+import { getDailyNewCap, getIntroducedNewTodayCount, recordNewCardIntroducedToday } from "./minimal-ui.js";
 
 let onSyncRequest = () => {};
 export function onSyncNeeded(cb) { onSyncRequest = cb; }
@@ -117,9 +118,17 @@ export function startStudySession(force = false, customCards = null, sessionTitl
 
   const cap = parseInt(localStorage.getItem("app-review-cap") ?? "10", 10);
   if (cap > 0 && pool.length > cap) {
-    const originalCount = pool.length;
     pool = pool.slice(0, cap);
     showToast(`A ${cap}-card session. You can always do more later.`, "info");
+  }
+  // When starting a daily/new session with FSRS on and no due reviews, honor the daily new-card cap
+  if (recordFSRS !== false && !customCards && (cardState.dueCards?.length || 0) === 0) {
+    const dailyNewCap = getDailyNewCap();
+    if (dailyNewCap > 0) {
+      const rem = Math.max(0, dailyNewCap - getIntroducedNewTodayCount());
+      const newOnly = pool.filter(c => !c.fsrs_stats || c.fsrs_stats.state === 0);
+      if (newOnly.length > 0 && rem > 0) pool = newOnly.slice(0, rem);
+    }
   }
 
   const isFSRSEnabled = (recordFSRS !== null) ? recordFSRS : true;
@@ -347,6 +356,39 @@ export function renderCurrentStudyCard() {
   }
 
   const isShoho = String(card.id || "").startsWith("preset-ns-") || card.folder === "Nihongo Shoho";
+  const plainFront = String(card.front || card.kanji || "").replace(/<[^>]+>/g, "").trim();
+  const isSingleKanji = /^[\u4e00-\u9fff]{1,2}$/.test(plainFront) && !isShoho;
+  const kanjiData = (!isShoho && isSingleKanji) ? extractKanjiCardData(card) : null;
+  const isKanjiCard = Boolean(kanjiData);
+  const sourceDeck = card.deck || studyState.studySessionInfo?.name || "Default";
+
+  // Show the card's actual source deck rather than the generic "All decks" filter
+  if (dom.studyDeckBadge) {
+    dom.studyDeckBadge.textContent = currentSessionIsForce ? `${sourceDeck} (Practice)` : sourceDeck;
+    dom.studyDeckBadge.title = card.folder ? `${card.folder} / ${sourceDeck}` : sourceDeck;
+  }
+
+  // Replace generic QUESTION pill with the actual source deck name so mixed reviews stay clear
+  const frontTagEl = document.getElementById("card-front-tag");
+  if (frontTagEl) {
+    frontTagEl.textContent = sourceDeck;
+    frontTagEl.title = card.folder ? `${card.folder} / ${sourceDeck}` : sourceDeck;
+  }
+  const backTagEl = document.getElementById("card-back-tag");
+  if (backTagEl) {
+    backTagEl.textContent = isKanjiCard ? sourceDeck : "ANSWER";
+  }
+
+  // Show fast pass/fail rule hint for N5 kanji reviews
+  const gradingRuleEl = document.getElementById("kanji-grading-rule");
+  if (gradingRuleEl) gradingRuleEl.classList.toggle("hidden", !isKanjiCard);
+
+  // Update TTS tooltip for single-kanji cards so it clearly reflects anchor-word playback
+  const ttsBtn = document.getElementById("btn-tts-speak") || dom.btnTtsSpeak;
+  if (ttsBtn) {
+    ttsBtn.title = isKanjiCard ? "Play anchor word audio (R)" : "Pronounce with Speech Audio (R)";
+  }
+
   let displayBack = card.back || "";
   let displayDesc = card.description || "";
 
@@ -356,9 +398,8 @@ export function renderCurrentStudyCard() {
     if (readMatch) {
       const meaning = readMatch[1].trim();
       const reading = readMatch[2].replace(/<[^>]+>/g, "").trim();
-      const frontText = String(card.front || "").replace(/<[^>]+>/g, "").trim();
-      const hasKanji = frontText && reading && frontText !== reading && /[\u4e00-\u9fff]/.test(frontText);
-      displayBack = `${meaning}<br>${hasKanji ? `<ruby>${frontText}<rt>${reading}</rt></ruby>` : reading}`;
+      const hasKanji = plainFront && reading && plainFront !== reading && /[\u4e00-\u9fff]/.test(plainFront);
+      displayBack = `${meaning}<br>${hasKanji ? `<ruby>${plainFront}<rt>${reading}</rt></ruby>` : reading}`;
     }
     // Strip Priority / JLPT / POS / Source boilerplate, keep only useful Note text
     const noteMatch = displayDesc.match(/(?:<strong>\s*)?Note:\s*(?:<\/strong>\s*)?([^<]+)$/i);
@@ -366,10 +407,36 @@ export function renderCurrentStudyCard() {
       const rawNote = noteMatch ? noteMatch[1].trim() : "";
       displayDesc = rawNote && !/^In book:/i.test(rawNote) ? rawNote : "";
     }
+  } else if (isKanjiCard) {
+    displayBack = renderKanjiAnchorWordsHTML(kanjiData);
+    displayDesc = renderKanjiMetaAndReadingsHTML(kanjiData);
   }
 
-  if (dom.cardFrontContent) dom.cardFrontContent.innerHTML = renderCardContent(card.front, false);
-  if (dom.cardBackContent) dom.cardBackContent.innerHTML = renderCardContent(displayBack, true);
+  if (dom.cardFrontContent) {
+    dom.cardFrontContent.innerHTML = isSingleKanji
+      ? `<span lang="ja">${sanitizeHTML(plainFront)}</span>`
+      : renderCardContent(card.front, false);
+    dom.cardFrontContent.classList.toggle("is-kanji-hero", isSingleKanji);
+  }
+  const backPromptEl = document.getElementById("card-back-prompt");
+  const backPromptDivider = document.getElementById("card-back-prompt-divider");
+  if (backPromptEl && backPromptDivider) {
+    if (isKanjiCard) {
+      backPromptEl.innerHTML = `<span class="kanji-pinned-char" lang="ja">${sanitizeHTML(kanjiData.kanji)}</span><span class="kanji-pinned-meaning">${sanitizeHTML(kanjiData.meaning)}</span>`;
+      backPromptEl.classList.add("is-kanji-pinned-row");
+      backPromptEl.classList.remove("is-kanji-hero");
+    } else {
+      backPromptEl.innerHTML = renderCardContent(card.front, false);
+      backPromptEl.classList.remove("is-kanji-pinned-row");
+      backPromptEl.classList.toggle("is-kanji-hero", isSingleKanji);
+    }
+    backPromptEl.classList.remove("hidden");
+    backPromptDivider.classList.remove("hidden");
+  }
+  if (dom.cardBackContent) {
+    dom.cardBackContent.innerHTML = isKanjiCard ? displayBack : renderCardContent(displayBack, true);
+    dom.cardBackContent.classList.toggle("is-kanji-back", isKanjiCard);
+  }
 
   if (dom.cardFrontSub && dom.cardBackSub) {
     if (card.sub) {
@@ -387,7 +454,7 @@ export function renderCurrentStudyCard() {
 
   if (dom.cardBackDescription && dom.cardBackDivider) {
     if (displayDesc) {
-      dom.cardBackDescription.innerHTML = sanitizeHTML(displayDesc);
+      dom.cardBackDescription.innerHTML = isKanjiCard ? displayDesc : sanitizeHTML(displayDesc);
       dom.cardBackDescription.classList.remove("hidden");
       dom.cardBackDivider.classList.remove("hidden");
     } else {
@@ -497,8 +564,10 @@ export async function submitCardGrade(grade) {
 
   const updated = receipt.updated;
   if (!isPracticeOnly) {
+    const wasNewCard = !cardBefore.fsrs_stats || cardBefore.fsrs_stats.state === 0;
     const allIdx = cardState.allCards.findIndex(c => c.id === card.id);
     if (allIdx !== -1) cardState.allCards[allIdx] = updated;
+    if (wasNewCard) recordNewCardIntroducedToday();
     invalidateStatsCache();
     if (practiceSession) {
       const wsIdx = practiceSession.workingSet.findIndex(c => c.id === card.id);
@@ -519,15 +588,16 @@ export async function submitCardGrade(grade) {
     if (justGraduated) {
       // Graduate card into the Today/Review queue (unsuspend + schedule with FSRS Good)
       const gradSource = cardState.allCards.find(c => c.id === card.id) || card;
+      const wasNew = !gradSource.fsrs_stats || gradSource.fsrs_stats.state === 0;
       try {
-        const gradReceipt = await gradeReview({
-          card: { ...gradSource, suspended: false },
-          rating: Rating.Good,
-          now: Date.now(),
-          retention: getTargetRetention()
-        });
+        const gradReceipt = await gradeReview(
+          { ...gradSource, suspended: false },
+          Rating.Good,
+          { now: Date.now(), retention: getTargetRetention() }
+        );
         const gIdx = cardState.allCards.findIndex(c => c.id === card.id);
         if (gIdx !== -1) cardState.allCards[gIdx] = gradReceipt.updated;
+        if (wasNew) recordNewCardIntroducedToday();
         invalidateStatsCache();
         await recordDailyReview();
         onSyncRequest();
@@ -845,6 +915,111 @@ export function renderCardContent(text, isBack = false) {
   return html;
 }
 
+export function extractKanjiCardData(card) {
+  if (!card) return null;
+  // 1. Native structured N5 schema
+  if (Array.isArray(card.words) && card.words.length > 0) {
+    return {
+      kanji: String(card.kanji || card.front || "").replace(/<[^>]+>/g, "").trim(),
+      meaning: String(card.meaning || card.back || "").replace(/<[^>]+>/g, "").trim(),
+      words: card.words.filter(w => w && w.word).slice(0, 3),
+      radical: String(card.radical || "").trim(),
+      strokes: Number(card.strokes) || 0,
+      mnemonic: String(card.mnemonic || "").trim(),
+      allReadings: {
+        on: Array.isArray(card.allReadings?.on) ? card.allReadings.on : [],
+        kun: Array.isArray(card.allReadings?.kun) ? card.allReadings.kun : []
+      }
+    };
+  }
+
+  // 2. Fallback parser for legacy Kun:/On: kanji cards
+  const rawBack = String(card.back || "");
+  if (!/Kun:|On:/i.test(rawBack)) return null;
+  const rawDesc = String(card.description || "");
+  const parts = rawBack.split(/<br\s*\/?>/i).map(p => p.trim()).filter(Boolean);
+  const meaning = (parts[0] || "").replace(/<[^>]+>/g, "").trim();
+  const kunM = rawBack.match(/Kun:\s*(?:<\/strong>\s*)?(.*?)(?:<br|$)/i);
+  const onM = rawBack.match(/On:\s*(?:<\/strong>\s*)?(.*?)(?:<br|$)/i);
+  const cleanList = s => (s || "").replace(/<[^>]+>/g, "").split(",").map(x => x.trim().replace(/・/g, ".")).filter(x => x && !/^\(none\)$/i.test(x));
+  const radM = rawDesc.match(/Radical:\s*(?:<\/strong>\s*)?([^•]+?)\s*•\s*(\d+)\s*strokes?/i);
+  const mneM = rawDesc.match(/Mnemonic:\s*(?:<\/strong>\s*)?(.*?)(?:<br|$)/i);
+  const exSection = rawDesc.split(/Examples:(?:<\/strong>)?/i)[1] || "";
+  const words = [...exSection.matchAll(/•\s*([^\s(（]+)\s*[（(]([^）)]+)[）)]\s*[—–-]\s*([^<]+)/g)]
+    .slice(0, 3)
+    .map(m => ({ word: m[1].trim(), reading: m[2].trim().split("/")[0].trim(), meaning: m[3].trim() }));
+
+  return {
+    kanji: String(card.front || "").replace(/<[^>]+>/g, "").trim(),
+    meaning,
+    words,
+    radical: radM ? radM[1].trim() : "",
+    strokes: radM ? Number(radM[2]) : 0,
+    mnemonic: mneM ? mneM[1].trim() : "",
+    allReadings: {
+      on: cleanList(onM?.[1]),
+      kun: cleanList(kunM?.[1])
+    }
+  };
+}
+
+function renderKanjiAnchorWordsHTML(data) {
+  if (!data?.words?.length) return "";
+  const rows = data.words.map(w => `
+    <button type="button" class="kanji-word-row" data-speak-word="${sanitizeHTML(w.word)}" title="Listen to ${sanitizeHTML(w.word)}">
+      <span class="kanji-word-jp" lang="ja">${sanitizeHTML(w.word)}</span>
+      <span class="kanji-word-reading" lang="ja">${sanitizeHTML(w.reading)}</span>
+      <span class="kanji-word-meaning">${sanitizeHTML(w.meaning)}</span>
+    </button>
+  `).join("");
+  return `<div class="kanji-words-grid" role="list" aria-label="N5 anchor words">${rows}</div>`;
+}
+
+function renderKanjiMetaAndReadingsHTML(data) {
+  if (!data) return "";
+  const metaParts = [];
+  if (data.radical || data.strokes) {
+    const strokeText = data.strokes ? `${data.strokes} ${data.strokes === 1 ? "stroke" : "strokes"}` : "";
+    const radLine = [data.radical, strokeText].filter(Boolean).join(" • ");
+    metaParts.push(`<div class="kanji-meta-line">${sanitizeHTML(radLine)}</div>`);
+  }
+  if (data.mnemonic) {
+    metaParts.push(`<div class="kanji-meta-mnemonic">${sanitizeHTML(data.mnemonic)}</div>`);
+  }
+  const onList = data.allReadings?.on || [];
+  const kunList = data.allReadings?.kun || [];
+  if (onList.length || kunList.length) {
+    const rows = [];
+    if (onList.length) {
+      rows.push(`<div class="kanji-dict-row"><span class="kanji-read-pill">ON</span><span class="kanji-dict-vals" lang="ja">${sanitizeHTML(onList.join(" · "))}</span></div>`);
+    }
+    if (kunList.length) {
+      rows.push(`<div class="kanji-dict-row"><span class="kanji-read-pill">KUN</span><span class="kanji-dict-vals" lang="ja">${sanitizeHTML(kunList.join(" · "))}</span></div>`);
+    }
+    metaParts.push(`
+      <details class="kanji-readings-details">
+        <summary>Show dictionary readings</summary>
+        <div class="kanji-readings-body">${rows.join("")}</div>
+      </details>
+    `);
+  }
+  return metaParts.join("");
+}
+
+export function getSpeechTextForCard(card, flipped) {
+  if (!card) return "";
+  const isShoho = String(card.id || "").startsWith("preset-ns-") || card.folder === "Nihongo Shoho";
+  const plainFront = String(card.front || card.kanji || "").replace(/<[^>]+>/g, "").trim();
+  const isBareKanji = /^[\u4e00-\u9fff]{1,2}$/.test(plainFront) && !isShoho;
+  if (isBareKanji) {
+    const data = extractKanjiCardData(card);
+    if (data?.words?.length) return data.words[0].word;
+    if (data?.allReadings?.kun?.length) return data.allReadings.kun[0].replace(/\./g, "");
+    if (data?.allReadings?.on?.length) return data.allReadings.on[0];
+  }
+  return flipped ? card.back : card.front;
+}
+
 export function speakCardText(text, card = null) {
   if (!("speechSynthesis" in window)) { showToast("Speech not supported", "info"); return; }
   window.speechSynthesis.cancel();
@@ -949,7 +1124,13 @@ export function initKeyboardShortcuts() {
 
     if (e.code === "Space" || e.code === "Enter" || e.key === " ") {
       e.preventDefault();
-      flipCard();
+      if (!studyState.isFlipped) {
+        flipCard();
+      } else if (e.code === "Space") {
+        submitCardGrade(3); // Anki-style: Space flips, Space again = Got it
+      } else {
+        flipCard();
+      }
       return;
     }
 
@@ -970,7 +1151,7 @@ export function initKeyboardShortcuts() {
 
     if (e.key === "r" || e.key === "R" || e.code === "KeyR") {
       const card = studyState.studySessionCards[studyState.currentCardIndex];
-      if (card) speakCardText(studyState.isFlipped ? card.back : card.front, card);
+      if (card) speakCardText(getSpeechTextForCard(card, studyState.isFlipped), card);
     } else if (e.code === "Escape" || e.key === "Escape") {
       exitStudySession();
     }
@@ -1025,7 +1206,14 @@ export function initStudyEventListeners() {
 
   if (dom.flashcard) {
     dom.flashcard.addEventListener("click", e => {
-      if (e.target.closest(".btn-grade") || gestureState.isSwipeActive) return;
+      const wordBtn = e.target.closest("[data-speak-word]");
+      if (wordBtn) {
+        e.stopPropagation();
+        const card = studyState.studySessionCards[studyState.currentCardIndex];
+        speakCardText(wordBtn.getAttribute("data-speak-word"), card || { lang: "ja-JP" });
+        return;
+      }
+      if (e.target.closest(".kanji-readings-details, summary, .btn-grade") || gestureState.isSwipeActive) return;
       flipCard();
     });
   }
@@ -1052,7 +1240,7 @@ export function initStudyEventListeners() {
     dom.btnTtsSpeak.addEventListener("click", e => {
       e.stopPropagation();
       const card = studyState.studySessionCards[studyState.currentCardIndex];
-      if (card) speakCardText(studyState.isFlipped ? card.back : card.front, card);
+      if (card) speakCardText(getSpeechTextForCard(card, studyState.isFlipped), card);
     });
   }
 }

@@ -4,10 +4,29 @@ import { isCardDue, isCardNew, createDefaultFSRSStats } from '../fsrs.js';
 import { switchView, showToast } from './ui.js';
 import { initSettingsTabs, initSectionTabs } from './tabs.js';
 import { calculateStreak } from './dashboard.js';
+import { getKanjiLabCounts } from './kanji-lab.js';
 import * as db from '../db.js';
 
 const DECK_PAGE_SIZE = 40;
 let deckLimit = DECK_PAGE_SIZE;
+let shohoExpanded = false;
+
+export function getDailyNewCap() {
+  const raw = parseInt(localStorage.getItem('app-new-cap') ?? '15', 10);
+  return Number.isFinite(raw) && raw >= 0 ? raw : 15;
+}
+
+export function getIntroducedNewTodayCount() {
+  const key = `app-new-introduced-${new Date().toISOString().slice(0, 10)}`;
+  const raw = parseInt(localStorage.getItem(key) || '0', 10);
+  return Number.isFinite(raw) && raw > 0 ? raw : 0;
+}
+
+export function recordNewCardIntroducedToday() {
+  const key = `app-new-introduced-${new Date().toISOString().slice(0, 10)}`;
+  const next = getIntroducedNewTodayCount() + 1;
+  try { localStorage.setItem(key, String(next)); } catch {}
+}
 
 /**
  * Converts a selection key ("all", "folder:X", "deck:F / D", "deck:D")
@@ -65,45 +84,68 @@ export function updateMinimalHome() {
 
   const dueCards = scopedCards.filter(card => isCardDue(card) && !isCardNew(card));
   const newCards = scopedCards.filter(card => isCardNew(card));
-  const due = dueCards.length;
-  const newCount = newCards.length;
-  const reviewCount = Math.max(0, due - newCount);
+  const reviewCount = dueCards.length;
+  const newTotal = newCards.length;
+  const dailyNewCap = getDailyNewCap();
+  const remainingNewCap = dailyNewCap === 0 ? newTotal : Math.max(0, dailyNewCap - getIntroducedNewTodayCount());
+  const newToday = Math.min(newTotal, remainingNewCap);
+  const readyToday = reviewCount;
 
-  // 1. Focal Metric (Number + Status Title)
+  // 1. Focal Metric (Due reviews vs. calm daily new-card cue)
   const numEl = document.getElementById('hero-due-large-num');
   if (numEl) {
-    numEl.textContent = String(due);
-    numEl.classList.toggle('is-complete', due === 0);
+    numEl.textContent = String(readyToday);
+    numEl.classList.toggle('is-complete', readyToday === 0);
   }
 
   const labelEl = document.getElementById('hero-due-status-title');
   if (labelEl) {
-    labelEl.textContent = due === 0 ? "You're all caught up" : (due === 1 ? 'card ready' : 'cards ready');
+    labelEl.textContent = readyToday === 0
+      ? (newToday > 0 ? 'reviews done' : "You're all caught up")
+      : (readyToday === 1 ? 'review due' : 'reviews due');
   }
 
-  // 2. Breakdown Line (e.g. 80 new · 7 review · ~13 min)
-  const estMinutes = Math.max(1, Math.round(due * 0.15));
+  // 2. Breakdown Line — split Due Reviews vs. Capped Daily New
+  const estMinutes = Math.max(1, Math.round((readyToday + newToday) * 0.15));
   const breakdownEl = document.getElementById('today-breakdown-line');
   if (breakdownEl) {
-    breakdownEl.textContent = due === 0
-      ? 'All scheduled reviews completed for today'
-      : `${newCount} new · ${reviewCount} review · ~${estMinutes} min`;
+    if (readyToday === 0 && newToday === 0) {
+      breakdownEl.textContent = newTotal > 0
+        ? `Daily new limit reached (${newTotal} queued in Library)`
+        : 'All scheduled reviews completed for today';
+    } else {
+      const capNote = dailyNewCap > 0 && newTotal > newToday ? ` (of ${newTotal})` : '';
+      breakdownEl.textContent = `${reviewCount} due review · ${newToday} new today${capNote} · ~${estMinutes} min`;
+    }
+  }
+
+  // Update Kanji Lab compact daily summary row on Today
+  const kanjiCountsEl = document.getElementById('today-kanji-counts');
+  if (kanjiCountsEl) {
+    try {
+      const kc = getKanjiLabCounts();
+      kanjiCountsEl.textContent = `${kc.lessons} ${kc.lessons === 1 ? 'lesson' : 'lessons'} · ${kc.reviews} ${kc.reviews === 1 ? 'review' : 'reviews'}`;
+    } catch {
+      kanjiCountsEl.textContent = 'Radical-gated kanji track';
+    }
   }
 
   // 3. Primary Start Button
   const startBtn = document.getElementById('btn-start-review');
   if (startBtn) {
-    startBtn.classList.toggle('hidden', due === 0);
+    startBtn.classList.toggle('hidden', readyToday === 0);
   }
 
   // 4. Secondary Action (Practice)
   const practiceBtn = document.getElementById('btn-force-review');
   if (practiceBtn) {
-    const slot = document.getElementById(due ? 'practice-secondary-slot' : 'today-primary-actions');
+    const slot = document.getElementById(readyToday ? 'practice-secondary-slot' : 'today-primary-actions');
     if (slot && practiceBtn.parentElement !== slot) slot.append(practiceBtn);
-    practiceBtn.classList.toggle('btn-primary', due === 0);
-    practiceBtn.classList.toggle('btn-text-quiet', due > 0);
-    practiceBtn.textContent = due === 0 ? 'Practice a little now' : 'Practice all cards without affecting schedule';
+    practiceBtn.classList.toggle('btn-primary', readyToday === 0);
+    practiceBtn.classList.toggle('btn-text-quiet', readyToday > 0);
+    practiceBtn.textContent = readyToday === 0
+      ? (newToday > 0 ? `Learn ${newToday} new cards` : 'Practice a little now')
+      : 'Practice without affecting schedule';
   }
 
   // 5. Deck Switcher Pill Label
@@ -201,12 +243,12 @@ function openDeckModeModal(group, due, newCount) {
   overlay.setAttribute('role', 'dialog');
   overlay.setAttribute('aria-modal', 'true');
   overlay.innerHTML = `
-    <div class="modal-card" style="max-width:400px;">
+    <div class="modal-content" style="max-width:400px;">
       <div class="modal-head" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
         <h3 style="margin:0;font-size:18px;">${escapeHTML(group.deck)}</h3>
-        <button type="button" class="icon-btn" id="btn-dmm-close" aria-label="Close">×</button>
+        <button type="button" class="btn-icon-overflow" id="btn-dmm-close" aria-label="Close">×</button>
       </div>
-      <p style="margin:0 0 16px;font-size:13.5px;color:var(--text-2, #656560);">Choose how you want to study this deck:</p>
+      <p style="margin:0 0 16px;font-size:13.5px;color:var(--text-secondary);">Choose how you want to study this deck:</p>
       <div style="display:flex;flex-direction:column;gap:10px;">
         <button type="button" class="btn btn-primary" id="btn-dmm-practice" style="justify-content:space-between;width:100%;padding:12px 14px;display:flex;align-items:center;">
           <span><strong>Practice</strong> <small style="opacity:0.85;">· 3 in a row → Review</small></span>
@@ -275,7 +317,7 @@ export function renderSimpleDecks() {
 
   let totalDueInLibrary = 0;
 
-  for (const group of decks.slice(0, deckLimit)) {
+  const createDeckCardEl = (group) => {
     const due = group.cards.filter(c => isCardDue(c) && !isCardNew(c));
     const newCount = group.cards.filter(c => isCardNew(c)).length;
     totalDueInLibrary += due.length;
@@ -293,6 +335,7 @@ export function renderSimpleDecks() {
     const pctLearning = Math.round((learningCount / total) * 100);
     const pctNew = Math.max(0, 100 - pctMastered - pctLearning);
     const selectionKey = `deck:${group.folder ? `${group.folder} / ` : ''}${group.deck}`;
+    const isStandaloneKanji = /JLPT N5 Kanji/i.test(group.deck);
 
     const cardEl = document.createElement('article');
     cardEl.className = 'simple-deck-row';
@@ -300,7 +343,7 @@ export function renderSimpleDecks() {
       <div class="deck-card-top">
         <div class="deck-card-info">
           <button type="button" class="deck-open">
-            <strong>${escapeHTML(group.deck)}</strong>
+            <strong>${escapeHTML(group.deck)}${isStandaloneKanji ? ' <span class="deck-origin-pill" title="Standalone card deck — separate from the radical-gated Kanji Lab track">Standalone · Non-gated</span>' : ''}</strong>
             <span>${group.folder ? escapeHTML(group.folder) + ' · ' : ''}${group.cards.length} ${group.cards.length === 1 ? 'card' : 'cards'}</span>
           </button>
         </div>
@@ -328,7 +371,7 @@ export function renderSimpleDecks() {
       </div>
 
       <div class="deck-card-bottom">
-        <span class="deck-due deck-due-pill ${due.length ? 'terracotta' : 'sage'}">${due.length ? `${due.length} review` : (newCount ? `${newCount} to practice` : 'Up to date')}</span>
+        <span class="deck-due deck-due-pill ${due.length ? 'terracotta' : 'sage'}">${due.length ? `${due.length} review` : (newCount ? `${newCount} new` : 'Up to date')}</span>
         <button type="button" class="btn ${due.length ? 'btn-primary' : 'btn-secondary'} deck-study">
           Open
           <span class="sr-only"> ${escapeHTML(group.deck)}</span>
@@ -379,7 +422,63 @@ export function renderSimpleDecks() {
       promptDeleteDeck(group.folder, group.deck, group.cards.length);
     });
 
-    list.append(cardEl);
+    return cardEl;
+  };
+
+  // Group Nihongo Shoho textbook lessons into one collapsible folder (auto-expanded while searching)
+  const shohoDecks = [];
+  const otherDecks = [];
+  for (const group of decks) {
+    if (group.folder === 'Nihongo Shoho') shohoDecks.push(group);
+    else otherDecks.push(group);
+  }
+  shohoDecks.sort((a, b) => a.deck.localeCompare(b.deck, undefined, { numeric: true }));
+
+  for (const group of otherDecks.slice(0, deckLimit)) {
+    list.append(createDeckCardEl(group));
+  }
+
+  if (shohoDecks.length > 0) {
+    const shohoCards = shohoDecks.flatMap(g => g.cards);
+    const shohoDue = shohoCards.filter(c => isCardDue(c) && !isCardNew(c)).length;
+    const shohoMastered = shohoCards.filter(c => classifyCardMastery(c) === 'mastered').length;
+    const shohoLearning = shohoCards.filter(c => classifyCardMastery(c) === 'learning').length;
+    const shohoTotal = shohoCards.length || 1;
+    const activeLesson = shohoDecks.find(g => g.cards.some(c => isCardDue(c) && !isCardNew(c))) || shohoDecks[0];
+    const isOpen = shohoExpanded || Boolean(query);
+
+    const folderWrap = document.createElement('section');
+    folderWrap.className = `library-folder-group ${isOpen ? 'is-open' : ''}`;
+    folderWrap.innerHTML = `
+      <button type="button" class="library-folder-toggle" aria-expanded="${isOpen}">
+        <span class="library-folder-left">
+          <span class="library-folder-icon" aria-hidden="true">📘</span>
+          <span>
+            <strong>Nihongo Shoho</strong>
+            <small>${shohoDecks.length} lessons · ${shohoCards.length} cards · Active: ${escapeHTML(activeLesson.deck)}</small>
+          </span>
+        </span>
+        <span class="library-folder-right">
+          <span class="deck-due deck-due-pill ${shohoDue ? 'terracotta' : 'sage'}">${shohoDue ? `${shohoDue} review` : 'Textbook'}</span>
+          <span class="library-folder-chevron" aria-hidden="true">${isOpen ? '▾' : '▸'}</span>
+        </span>
+      </button>
+      <div class="mastery-bar-container library-folder-bar">
+        <div class="mastery-segment mastered" style="width:${Math.round((shohoMastered / shohoTotal) * 100)}%;"></div>
+        <div class="mastery-segment learning" style="width:${Math.round((shohoLearning / shohoTotal) * 100)}%;"></div>
+        <div class="mastery-segment new" style="width:${Math.max(0, 100 - Math.round((shohoMastered / shohoTotal) * 100) - Math.round((shohoLearning / shohoTotal) * 100))}%;"></div>
+      </div>
+      <div class="library-folder-grid ${isOpen ? '' : 'hidden'}"></div>
+    `;
+    const grid = folderWrap.querySelector('.library-folder-grid');
+    for (const g of shohoDecks) {
+      grid.append(createDeckCardEl(g));
+    }
+    folderWrap.querySelector('.library-folder-toggle')?.addEventListener('click', () => {
+      shohoExpanded = !shohoExpanded;
+      renderSimpleDecks();
+    });
+    list.append(folderWrap);
   }
 
   const totalDueEl = document.getElementById('library-total-due-count');
@@ -471,6 +570,34 @@ function initPreferencesSegmentedControls() {
 
   capSelect?.addEventListener('change', () => syncCapButtons(capSelect.value));
 
+  // Daily New Card Cap segmented buttons
+  const newCapSelect = document.getElementById('settings-new-cap');
+  const newCapButtons = [...document.querySelectorAll('#segmented-new-cap .segmented-btn')];
+  const savedNewCap = localStorage.getItem('app-new-cap') ?? '15';
+  if (newCapSelect) newCapSelect.value = savedNewCap;
+
+  const syncNewCapButtons = value => {
+    newCapButtons.forEach(btn => btn.classList.toggle('active', btn.getAttribute('data-new-cap') === value));
+  };
+  syncNewCapButtons(savedNewCap);
+
+  newCapButtons.forEach(btn => {
+    btn.addEventListener('click', () => {
+      const val = btn.getAttribute('data-new-cap');
+      if (val === null) return;
+      localStorage.setItem('app-new-cap', val);
+      if (newCapSelect) newCapSelect.value = val;
+      syncNewCapButtons(val);
+      updateMinimalHome();
+      showToast(val === '0' ? 'Daily new cards: Unlimited' : `Daily new cards: ${val}/day`, 'info');
+    });
+  });
+
+  // Compact Kanji Lab summary row on Today
+  document.getElementById('btn-today-kanji-summary')?.addEventListener('click', () => {
+    switchView('view-kanji');
+  });
+
   const sizeButtons = [...document.querySelectorAll('#segmented-font-size .segmented-btn')];
   const savedSize = localStorage.getItem('app-card-size') || 'comfortable';
   document.documentElement.setAttribute('data-card-size', savedSize);
@@ -556,6 +683,11 @@ export function initMinimalUI() {
   // Keyboard shortcuts: Space starts review on Today, Cmd/Ctrl+K or / focuses deck search, Esc closes add modal
   window.addEventListener('keydown', e => {
     if (e.key === 'Escape') {
+      const modeModal = document.getElementById('koto-deck-mode-modal');
+      if (modeModal) {
+        modeModal.remove();
+        return;
+      }
       const addModal = document.getElementById('add-cards-modal');
       if (addModal && !addModal.classList.contains('hidden')) {
         closeAddCardModal();

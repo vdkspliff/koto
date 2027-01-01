@@ -221,6 +221,7 @@ export const KANJI_CURRICULUM = [
     meanings: ['one person', 'alone', 'one'],
     reading: 'ひとり',
     acceptedReadings: ['ひとり'],
+    irregular: true,
     partOfSpeech: 'noun',
     mnemonic: 'One + Person uses a special native counter reading: ひとり (alone / one person).',
     sentence: { jp: '一人で勉強します。', en: 'I study alone.' }
@@ -235,6 +236,7 @@ export const KANJI_CURRICULUM = [
     meanings: ['ten days', 'tenth day', '10th day', '10 days'],
     reading: 'とおか',
     acceptedReadings: ['とおか'],
+    irregular: true,
     partOfSpeech: 'noun',
     mnemonic: 'Ten (とお) + Day (か) gives とおか — ten days or the 10th of the month.',
     sentence: { jp: '十日後に会います。', en: 'We meet in ten days.' }
@@ -263,6 +265,7 @@ export const KANJI_CURRICULUM = [
     meanings: ['tomorrow'],
     reading: 'あした',
     acceptedReadings: ['あした', 'あす', 'みょうにち'],
+    irregular: true,
     partOfSpeech: 'noun',
     mnemonic: 'The next Bright Day rising over the horizon is Tomorrow (あした).',
     sentence: { jp: '明日、会いましょう。', en: 'Let’s meet tomorrow.' }
@@ -493,6 +496,7 @@ export const KANJI_CURRICULUM = [
     meanings: ['adult', 'grownup', 'grown up'],
     reading: 'おとな',
     acceptedReadings: ['おとな'],
+    irregular: true,
     partOfSpeech: 'noun',
     mnemonic: 'A Big (大) + Person (人) is a full-grown Adult (special reading: おとな).',
     sentence: { jp: '彼はもう大人です。', en: 'He is already an adult.' }
