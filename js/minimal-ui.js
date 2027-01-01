@@ -8,8 +8,54 @@ import { getKanjiLabCounts } from './kanji-lab.js';
 import * as db from '../db.js';
 
 const DECK_PAGE_SIZE = 40;
+const PRACTICE_PROGRESS_KEY = 'koto-practice-progress-v1';
 let deckLimit = DECK_PAGE_SIZE;
 let shohoExpanded = false;
+
+export function getPracticeProgressMap() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(PRACTICE_PROGRESS_KEY) || '{}');
+    return raw && typeof raw === 'object' ? raw : {};
+  } catch {
+    return {};
+  }
+}
+
+export function setCardPracticeStreak(cardId, streak) {
+  if (!cardId) return;
+  const map = getPracticeProgressMap();
+  const clamped = Math.max(0, Math.min(3, Math.round(Number(streak) || 0)));
+  if (clamped === 0) delete map[cardId];
+  else map[cardId] = clamped;
+  try { localStorage.setItem(PRACTICE_PROGRESS_KEY, JSON.stringify(map)); } catch {}
+}
+
+function computeDeckPracticeStats(cards, progressMap) {
+  const total = cards.length || 1;
+  let points = 0;
+  let doneCount = 0;
+  let startedCount = 0;
+  for (const c of cards) {
+    if (!isCardNew(c)) {
+      points += 3;
+      doneCount++;
+      continue;
+    }
+    const streak = Math.max(0, Math.min(3, Number(progressMap[c.id]) || 0));
+    if (streak >= 3) {
+      points += 3;
+      doneCount++;
+    } else if (streak > 0) {
+      points += streak;
+      startedCount++;
+    }
+  }
+  return {
+    pct: Math.round((points / (total * 3)) * 100),
+    doneCount,
+    startedCount
+  };
+}
 
 export function getDailyNewCap() {
   const raw = parseInt(localStorage.getItem('app-new-cap') ?? '15', 10);
@@ -316,6 +362,7 @@ export function renderSimpleDecks() {
   if (status) status.textContent = decks.length > DECK_PAGE_SIZE ? `Showing ${Math.min(deckLimit, decks.length)} of ${decks.length} decks` : '';
 
   let totalDueInLibrary = 0;
+  const practiceProgressMap = getPracticeProgressMap();
 
   const createDeckCardEl = (group) => {
     const due = group.cards.filter(c => isCardDue(c) && !isCardNew(c));
@@ -334,6 +381,8 @@ export function renderSimpleDecks() {
     const pctMastered = Math.round((masteredCount / total) * 100);
     const pctLearning = Math.round((learningCount / total) * 100);
     const pctNew = Math.max(0, 100 - pctMastered - pctLearning);
+    const reviewCount = masteredCount + learningCount;
+    const practiceStats = computeDeckPracticeStats(group.cards, practiceProgressMap);
     const selectionKey = `deck:${group.folder ? `${group.folder} / ` : ''}${group.deck}`;
     const isStandaloneKanji = /JLPT N5 Kanji/i.test(group.deck);
 
@@ -364,10 +413,23 @@ export function renderSimpleDecks() {
         </div>
       </div>
 
-      <div class="mastery-bar-container" title="${pctMastered}% Mastered, ${pctLearning}% Learning, ${pctNew}% New">
-        <div class="mastery-segment mastered" style="width: ${pctMastered}%;"></div>
-        <div class="mastery-segment learning" style="width: ${pctLearning}%;"></div>
-        <div class="mastery-segment new" style="width: ${pctNew}%;"></div>
+      <div class="deck-progress-stack">
+        <div class="deck-progress-row" title="Practice mode: ${practiceStats.doneCount} graduated, ${practiceStats.startedCount} in progress (${practiceStats.pct}%)">
+          <span class="deck-progress-label">Practice</span>
+          <div class="practice-bar-container">
+            <div class="practice-segment" style="width: ${practiceStats.pct}%;"></div>
+          </div>
+          <span class="deck-progress-value">${practiceStats.doneCount}/${group.cards.length}</span>
+        </div>
+        <div class="deck-progress-row" title="Memorize: ${pctMastered}% Mastered, ${pctLearning}% Learning, ${pctNew}% New">
+          <span class="deck-progress-label">Memorize</span>
+          <div class="mastery-bar-container">
+            <div class="mastery-segment mastered" style="width: ${pctMastered}%;"></div>
+            <div class="mastery-segment learning" style="width: ${pctLearning}%;"></div>
+            <div class="mastery-segment new" style="width: ${pctNew}%;"></div>
+          </div>
+          <span class="deck-progress-value">${reviewCount}/${group.cards.length}</span>
+        </div>
       </div>
 
       <div class="deck-card-bottom">
@@ -444,6 +506,8 @@ export function renderSimpleDecks() {
     const shohoMastered = shohoCards.filter(c => classifyCardMastery(c) === 'mastered').length;
     const shohoLearning = shohoCards.filter(c => classifyCardMastery(c) === 'learning').length;
     const shohoTotal = shohoCards.length || 1;
+    const shohoPractice = computeDeckPracticeStats(shohoCards, practiceProgressMap);
+    const shohoReviewed = shohoMastered + shohoLearning;
     const activeLesson = shohoDecks.find(g => g.cards.some(c => isCardDue(c) && !isCardNew(c))) || shohoDecks[0];
     const isOpen = shohoExpanded || Boolean(query);
 
@@ -463,10 +527,23 @@ export function renderSimpleDecks() {
           <span class="library-folder-chevron" aria-hidden="true">${isOpen ? '▾' : '▸'}</span>
         </span>
       </button>
-      <div class="mastery-bar-container library-folder-bar">
-        <div class="mastery-segment mastered" style="width:${Math.round((shohoMastered / shohoTotal) * 100)}%;"></div>
-        <div class="mastery-segment learning" style="width:${Math.round((shohoLearning / shohoTotal) * 100)}%;"></div>
-        <div class="mastery-segment new" style="width:${Math.max(0, 100 - Math.round((shohoMastered / shohoTotal) * 100) - Math.round((shohoLearning / shohoTotal) * 100))}%;"></div>
+      <div class="deck-progress-stack library-folder-bar">
+        <div class="deck-progress-row" title="Practice mode: ${shohoPractice.doneCount} graduated, ${shohoPractice.startedCount} in progress (${shohoPractice.pct}%)">
+          <span class="deck-progress-label">Practice</span>
+          <div class="practice-bar-container">
+            <div class="practice-segment" style="width:${shohoPractice.pct}%;"></div>
+          </div>
+          <span class="deck-progress-value">${shohoPractice.doneCount}/${shohoCards.length}</span>
+        </div>
+        <div class="deck-progress-row" title="Memorize: ${Math.round((shohoMastered / shohoTotal) * 100)}% Mastered, ${Math.round((shohoLearning / shohoTotal) * 100)}% Learning">
+          <span class="deck-progress-label">Memorize</span>
+          <div class="mastery-bar-container">
+            <div class="mastery-segment mastered" style="width:${Math.round((shohoMastered / shohoTotal) * 100)}%;"></div>
+            <div class="mastery-segment learning" style="width:${Math.round((shohoLearning / shohoTotal) * 100)}%;"></div>
+            <div class="mastery-segment new" style="width:${Math.max(0, 100 - Math.round((shohoMastered / shohoTotal) * 100) - Math.round((shohoLearning / shohoTotal) * 100))}%;"></div>
+          </div>
+          <span class="deck-progress-value">${shohoReviewed}/${shohoCards.length}</span>
+        </div>
       </div>
       <div class="library-folder-grid ${isOpen ? '' : 'hidden'}"></div>
     `;

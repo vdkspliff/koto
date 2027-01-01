@@ -54,11 +54,11 @@
         {
           "front": "先生",
           "reading": "せんせい",
-          "meaning": "teacher, instructor; doctor",
+          "meaning": "Teacher / doctor / master (respectful title)",
           "pos": "noun",
           "jlpt": "N5",
           "priority": "core",
-          "note": ""
+          "note": "Respectful title for teachers, doctors, lawyers, and politicians. Never use 先生 for yourself — use 教師 (きょうし) or 医者 (いしゃ) instead."
         },
         {
           "front": "学生",
@@ -167,20 +167,20 @@
         {
           "front": "私",
           "reading": "わたし",
-          "meaning": "I, me",
+          "meaning": "I, me (neutral polite)",
           "pos": "pronoun",
           "jlpt": "N5",
           "priority": "core",
-          "note": "Neutral polite 'I'"
+          "note": "Standard polite self-reference for any gender. Often omitted completely when context already makes 'I' clear."
         },
         {
           "front": "あなた",
           "reading": "あなた",
-          "meaning": "you",
+          "meaning": "You (avoid when name is known)",
           "pos": "pronoun",
           "jlpt": "N5",
           "priority": "useful",
-          "note": "Avoid overuse — use name + さん when known",
+          "note": "Can sound distant or blunt directly to someone. Prefer Name + さん or a title/role (like 先生) whenever known.",
           "example": {
             "jp": "あなたの名前は何ですか。",
             "reading": "あなたのなまえはなんですか。",
@@ -244,47 +244,57 @@
         {
           "front": "はい",
           "reading": "はい",
-          "meaning": "yes",
+          "meaning": "Yes / I'm listening / understood",
           "pos": "expression",
           "jlpt": "N5",
           "priority": "core",
-          "note": ""
+          "note": "Often signals 'I hear you' or 'got it' (backchanneling) rather than strong agreement — don't always interpret はい as an emphatic 'yes, I agree'."
         },
         {
           "front": "いいえ",
           "reading": "いいえ",
-          "meaning": "no",
+          "meaning": "No / not at all / don't mention it",
           "pos": "expression",
           "jlpt": "N5",
           "priority": "core",
-          "note": ""
+          "note": "Beyond 'no', also used to humbly deflect compliments or thanks. For refusals, Japanese usually softens with ちょっと… or いえ、結構です instead of a flat いいえ."
         },
         {
           "front": "こんにちは",
           "reading": "こんにちは",
-          "meaning": "hello, good afternoon",
+          "meaning": "Hello / good afternoon (daytime)",
           "pos": "expression",
           "jlpt": "N5",
           "priority": "core",
-          "note": "Written with は, pronounced wa"
+          "note": "Written with は, pronounced wa. Used during daytime with acquaintances, strangers, or colleagues — rarely with close family or friends. Not used early morning or after dusk."
         },
         {
           "front": "はじめまして",
           "reading": "はじめまして",
-          "meaning": "nice to meet you",
+          "meaning": "How do you do (first meeting only)",
           "pos": "expression",
           "jlpt": "N5",
           "priority": "core",
-          "note": ""
+          "note": "Lit. 'for the first time'. Only used at the very start of your first-ever meeting with someone — never with someone you have met before, and never at the end of a conversation. Pair with your name, then close with よろしくお願いします.",
+          "example": {
+            "jp": "はじめまして、たなかです。",
+            "reading": "はじめまして、たなかです。",
+            "en": "How do you do (first time meeting), I'm Tanaka."
+          }
         },
         {
           "front": "どうぞよろしく",
           "reading": "どうぞよろしく",
-          "meaning": "pleased to meet you",
+          "meaning": "Please look favorably on me (I'm counting on you)",
           "pos": "expression",
           "jlpt": "N5",
           "priority": "core",
-          "note": ""
+          "note": "Often mistranslated as 'pleased to meet you', but that is too narrow. Used whenever starting a relationship, asking a favor, or counting on someone (not only first meetings). Full polite form: どうぞよろしくお願いします. どうぞよろしく alone is softer/more casual.",
+          "example": {
+            "jp": "これからどうぞよろしくお願いします。",
+            "reading": "これからどうぞよろしくおねがいします。",
+            "en": "I look forward to your support from here on."
+          }
         },
         {
           "front": "〜人（国籍）",
@@ -298,11 +308,11 @@
         {
           "front": "〜さん",
           "reading": "〜さん",
-          "meaning": "Mr./Ms. polite name suffix",
+          "meaning": "Mr. / Ms. (polite name suffix)",
           "pos": "suffix",
           "jlpt": "N5",
           "priority": "core",
-          "note": ""
+          "note": "Gender-neutral polite suffix for someone else's name. Never attach 〜さん to your own name or to family/in-group members when speaking to outsiders."
         },
         {
           "front": "〜語",
@@ -597,7 +607,7 @@
           "pos": "pronoun",
           "jlpt": "N5",
           "priority": "core",
-          "note": ""
+          "note": "Kosoado set: speaker's zone (near me). Stand-alone pronoun — use この + noun before a noun."
         },
         {
           "front": "それ",
@@ -606,7 +616,7 @@
           "pos": "pronoun",
           "jlpt": "N5",
           "priority": "core",
-          "note": ""
+          "note": "Kosoado set: listener's zone (near you), or something just mentioned. Stand-alone — use その + noun before a noun."
         },
         {
           "front": "あれ",
@@ -615,7 +625,7 @@
           "pos": "pronoun",
           "jlpt": "N5",
           "priority": "core",
-          "note": ""
+          "note": "Kosoado set: away from both speaker and listener, or a shared memory. Stand-alone — use あの + noun before a noun."
         },
         {
           "front": "どれ",
@@ -1208,7 +1218,7 @@
           "pos": "pronoun",
           "jlpt": "N5",
           "priority": "core",
-          "note": ""
+          "note": "Polite counterpart to どこ/どれ. Used for direction, choosing between two items, or politely asking someone's name/country/company."
         },
         {
           "front": "こちら",
@@ -1217,7 +1227,7 @@
           "pos": "pronoun",
           "jlpt": "N5",
           "priority": "core",
-          "note": ""
+          "note": "Polite counterpart to ここ/これ. Used for direction, polite choices, and introducing people ('this is Mr. Tanaka')."
         },
         {
           "front": "そちら",
@@ -1226,7 +1236,7 @@
           "pos": "pronoun",
           "jlpt": "N5",
           "priority": "core",
-          "note": ""
+          "note": "Polite counterpart to そこ/それ. Used for listener's direction, company, or the other party on the phone."
         },
         {
           "front": "あちら",
@@ -1984,11 +1994,11 @@
         {
           "front": "ください",
           "reading": "ください",
-          "meaning": "please give me",
+          "meaning": "Please give me / polite request",
           "pos": "expression",
           "jlpt": "N5",
           "priority": "core",
-          "note": ""
+          "note": "Lit. 'lower to me' (honorific). Use with を to request items (水をください) or with 〜て for actions. More direct than お願いします for ordering/buying."
         },
         {
           "front": "全部",
@@ -2002,11 +2012,11 @@
         {
           "front": "ありがとうございます",
           "reading": "ありがとうございます",
-          "meaning": "thank you very much",
+          "meaning": "Thank you very much (present/ongoing)",
           "pos": "expression",
           "jlpt": "N5",
           "priority": "core",
-          "note": ""
+          "note": "Present tense for something happening now or general thanks; switch to past ありがとうございました once a favor, meal, or service has finished."
         },
         {
           "front": "それでは",
@@ -5229,11 +5239,11 @@
         {
           "front": "ちょっと",
           "reading": "ちょっと",
-          "meaning": "a little; excuse me",
+          "meaning": "A little / one moment / (soft refusal)",
           "pos": "adv",
           "jlpt": "N5",
           "priority": "core",
-          "note": "",
+          "note": "Literally 'a little', but often used to (1) get attention, (2) ask for a moment, or (3) gently decline (今日はちょっと…) without saying a blunt いいえ.",
           "example": {
             "jp": "ちょっと待ってください。",
             "reading": "ちょっとまってください。",
@@ -5252,29 +5262,29 @@
         {
           "front": "すみません",
           "reading": "すみません",
-          "meaning": "excuse me, I'm sorry",
+          "meaning": "Excuse me / I'm sorry / thank you (for trouble)",
           "pos": "expression",
           "jlpt": "N5",
           "priority": "core",
-          "note": ""
+          "note": "Multi-purpose social softener: (1) getting attention, (2) light apology, or (3) thanking someone for going out of their way. Lighter than ごめんなさい for personal faults; use 申し訳ありません for serious apologies."
         },
         {
           "front": "お願いします",
           "reading": "おねがいします",
-          "meaning": "please",
+          "meaning": "Please (polite request / entrusting)",
           "pos": "expression",
           "jlpt": "N5",
           "priority": "core",
-          "note": ""
+          "note": "Lit. 'I humbly make a request'. Softer and more polite than ください when asking a favor, service, or entrusting something to someone."
         },
         {
           "front": "失礼します",
           "reading": "しつれいします",
-          "meaning": "excuse me (entering/leaving)",
+          "meaning": "Excuse me (entering, leaving, interrupting)",
           "pos": "expression",
           "jlpt": "N5",
           "priority": "core",
-          "note": "",
+          "note": "Lit. 'I commit a rudeness'. Used when entering/leaving a room or office, hanging up a call, or interrupting politely. Use past 失礼しました afterward.",
           "example": {
             "jp": "お先に失礼します。",
             "reading": "おさきにしつれいします。",
@@ -5492,20 +5502,20 @@
         {
           "front": "おはようございます",
           "reading": "おはようございます",
-          "meaning": "good morning (polite)",
+          "meaning": "Good morning (polite; start of shift)",
           "pos": "expression",
           "jlpt": "N5",
           "priority": "core",
-          "note": ""
+          "note": "Casual form おはよう is only for close friends/family. In some workplaces it is used as the first greeting of the day even in the afternoon."
         },
         {
           "front": "こんばんは",
           "reading": "こんばんは",
-          "meaning": "good evening",
+          "meaning": "Good evening (after dark)",
           "pos": "expression",
           "jlpt": "N5",
           "priority": "core",
-          "note": "Written with は, pronounced wa"
+          "note": "Written with は, pronounced wa. Used after sunset with acquaintances or strangers — rarely with close family or friends at home."
         },
         {
           "front": "おやすみなさい",
@@ -5519,65 +5529,65 @@
         {
           "front": "さようなら",
           "reading": "さようなら",
-          "meaning": "goodbye",
+          "meaning": "Farewell / goodbye (long or formal parting)",
           "pos": "expression",
           "jlpt": "N5",
           "priority": "useful",
-          "note": ""
+          "note": "Heavier than casual 'bye' — implies a long, formal, or permanent parting (or teacher-to-student dismissal). For everyday partings, use じゃあね, またね, or 失礼します."
         },
         {
           "front": "どういたしまして",
           "reading": "どういたしまして",
-          "meaning": "you're welcome",
+          "meaning": "You're welcome (formal/textbook)",
           "pos": "expression",
           "jlpt": "N5",
           "priority": "useful",
-          "note": ""
+          "note": "Correct but can sound stiff in casual speech. Natives more often say いえいえ ('no, not at all'), こちらこそ ('likewise'), or とんでもないです."
         },
         {
           "front": "ごめんなさい",
           "reading": "ごめんなさい",
-          "meaning": "I'm sorry (casual-polite)",
+          "meaning": "I'm sorry (personal apology)",
           "pos": "expression",
           "jlpt": "N5",
           "priority": "core",
-          "note": ""
+          "note": "Warmer and more personal than すみません, used with friends/family for a real mistake. Too casual for bosses, clients, or strangers (use すみません / 申し訳ありません)."
         },
         {
           "front": "いただきます",
           "reading": "いただきます",
-          "meaning": "thank you for the meal (before)",
+          "meaning": "Before eating/drinking (gratitude phrase)",
           "pos": "expression",
           "jlpt": "N5",
           "priority": "core",
-          "note": ""
+          "note": "Lit. 'I humbly receive'. Expresses gratitude for the meal and everyone who prepared it. Said before eating/drinking."
         },
         {
           "front": "ごちそうさま",
           "reading": "ごちそうさま",
-          "meaning": "thank you for the meal (after)",
+          "meaning": "After eating/drinking (gratitude phrase)",
           "pos": "expression",
           "jlpt": "N5",
           "priority": "core",
-          "note": ""
+          "note": "Lit. 'it was a feast'. Expresses gratitude after finishing a meal. Add でした (ごちそうさまでした) to be polite to hosts or staff."
         },
         {
           "front": "行ってまいります",
           "reading": "いってまいります",
-          "meaning": "I'm heading out (polite)",
+          "meaning": "I'm heading out (polite, leaving home/office)",
           "pos": "expression",
           "jlpt": "N5",
           "priority": "core",
-          "note": ""
+          "note": "Humble polite form of 行ってきます. Signals you are leaving home/work and will return. Casual/family version: 行ってきます (reply: 行ってらっしゃい)."
         },
         {
           "front": "ただいま",
           "reading": "ただいま",
-          "meaning": "I'm home",
+          "meaning": "I'm back (returning home/office)",
           "pos": "expression",
           "jlpt": "N5",
           "priority": "core",
-          "note": ""
+          "note": "Short for ただいま戻りました ('I have just returned'). Said when arriving back at your own home or base (reply: おかえり / おかえりなさい)."
         }
       ],
       "skipped": [
@@ -7014,7 +7024,7 @@
           "pos": "pronoun",
           "jlpt": "N5",
           "priority": "core",
-          "note": ""
+          "note": "Ambiguous: means either 'he' or 'boyfriend' depending on context. Avoid using for someone present or a superior — use name + さん instead."
         },
         {
           "front": "彼女",
@@ -7023,7 +7033,7 @@
           "pos": "pronoun",
           "jlpt": "N5",
           "priority": "core",
-          "note": ""
+          "note": "Ambiguous: means either 'she' or 'girlfriend' depending on context. Avoid using for someone present — use name + さん instead."
         },
         {
           "front": "船",
@@ -7896,11 +7906,11 @@
         {
           "front": "お大事に",
           "reading": "おだいじに",
-          "meaning": "get well soon, take care",
+          "meaning": "Get well soon / take care (illness or injury)",
           "pos": "expression",
           "jlpt": "N4",
           "priority": "core",
-          "note": "",
+          "note": "Specifically for someone who is sick or injured — not a general 'take care' farewell. Add してください for extra politeness.",
           "example": {
             "jp": "風邪ですか。お大事に。",
             "reading": "かぜですか。おだいじに。",
@@ -8911,11 +8921,11 @@
         {
           "front": "お邪魔します",
           "reading": "おじゃまします",
-          "meaning": "pardon me (entering a home)",
+          "meaning": "Pardon the intrusion (entering someone's space)",
           "pos": "expression",
           "jlpt": "N4",
           "priority": "core",
-          "note": ""
+          "note": "Lit. 'I am about to disturb you'. Said when entering someone else's home, room, or office. Say お邪魔しました when leaving."
         },
         {
           "front": "いかがですか",
@@ -9430,11 +9440,11 @@
         {
           "front": "おめでとうございます",
           "reading": "おめでとうございます",
-          "meaning": "congratulations (polite)",
+          "meaning": "Congratulations (major milestone/holiday)",
           "pos": "expression",
           "jlpt": "N5",
           "priority": "core",
-          "note": ""
+          "note": "For major events (birthday, wedding, graduation, New Year, promotion) — not casual 'nice job'. Drop ございます with close friends (おめでとう)."
         }
       ],
       "skipped": [
@@ -10267,11 +10277,11 @@
         {
           "front": "いらっしゃいませ",
           "reading": "いらっしゃいませ",
-          "meaning": "welcome (to a shop/restaurant)",
+          "meaning": "Welcome (staff to customer)",
           "pos": "expression",
           "jlpt": "N5",
           "priority": "core",
-          "note": ""
+          "note": "Used exclusively by shop/restaurant staff greeting customers — customers don't say it back (just nod). For friends visiting home, use いらっしゃい or ようこそ."
         },
         {
           "front": "〜様",
@@ -10469,11 +10479,11 @@
         {
           "front": "かしこまりました",
           "reading": "かしこまりました",
-          "meaning": "certainly, understood (keigo)",
+          "meaning": "Certainly, right away (formal keigo)",
           "pos": "expression",
           "jlpt": "N3",
           "priority": "core",
-          "note": "",
+          "note": "Humble keigo used by staff or juniors confirming a customer's/superior's request. Too stiff with friends or equals (use わかりました).",
           "example": {
             "jp": "かしこまりました。すぐにお持ちします。",
             "reading": "かしこまりました。すぐにおもちします。",
@@ -10497,11 +10507,11 @@
         {
           "front": "お元気で",
           "reading": "おげんきで",
-          "meaning": "take care, stay well (farewell)",
+          "meaning": "Stay well / take care (long farewell)",
           "pos": "expression",
           "jlpt": "N4",
           "priority": "useful",
-          "note": ""
+          "note": "Warm farewell when parting for a long time or permanently (moving away, graduating). Don't use if you'll see them again soon."
         }
       ],
       "skipped": [

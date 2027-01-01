@@ -1049,19 +1049,18 @@ body.simple-ui .card-content {
   word-break: break-word;
 }
 
+.card-back-prompt.is-shoho-prompt {
+  font-size: clamp(28px, 4.4vw, 42px);
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: 0.01em;
+}
+
 .shoho-answer-meaning {
   font-size: clamp(22px, 3.2vw, 32px);
   font-weight: 700;
   line-height: 1.3;
   letter-spacing: -0.02em;
-  color: var(--text-primary);
-}
-
-.shoho-answer-jp {
-  margin-top: 24px;
-  font-size: clamp(26px, 3.8vw, 38px);
-  font-weight: 600;
-  line-height: 1.5;
   color: var(--text-primary);
 }
 
@@ -1134,7 +1133,7 @@ body.simple-ui .study-controls {
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 10px;
   width: 100%;
-  max-width: 560px;
+  max-width: 680px;
   margin: 0 auto;
 }
 
@@ -1181,6 +1180,7 @@ body.simple-ui .btn-grade .grade-interval {
   font-weight: 600;
   color: inherit;
   opacity: 0.85;
+  white-space: nowrap;
 }
 
 body.simple-ui .btn-grade.grade-again,
@@ -1421,14 +1421,56 @@ body.simple-ui .btn-deck-tab.active {
   color: var(--text-tertiary);
 }
 
+.deck-progress-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 14px 0 16px;
+}
+
+.deck-progress-row {
+  display: grid;
+  grid-template-columns: 58px 1fr auto;
+  align-items: center;
+  gap: 8px;
+}
+
+.deck-progress-label {
+  font-size: 11px;
+  font-weight: 550;
+  color: var(--text-tertiary);
+  letter-spacing: 0.01em;
+}
+
+.deck-progress-value {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+  min-width: 34px;
+  text-align: right;
+}
+
+.practice-bar-container,
 .mastery-bar-container {
   display: flex;
   width: 100%;
-  height: 4px;
+  height: 5px;
   background: var(--elevated-surface-secondary);
   border-radius: 999px;
   overflow: hidden;
-  margin: 14px 0 16px;
+  margin: 0;
+}
+
+.practice-segment {
+  height: 100%;
+  background: #D97706;
+  border-radius: 999px;
+  transition: width 0.3s ease;
+}
+
+html[data-theme="dark"] .practice-segment {
+  background: #FBBF24;
 }
 
 .mastery-segment {
@@ -4257,7 +4299,7 @@ body.simple-ui .card-content.is-kanji-back {
 
 .card-prompt-divider {
   width: 64px;
-  margin: 14px auto 16px;
+  margin: 16px auto 18px;
 }
 
 .kanji-back-meaning {

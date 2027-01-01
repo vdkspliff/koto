@@ -79,6 +79,14 @@ export function initSettingsForm() {
     });
   }
 
+  const autoplayCheckbox = document.getElementById("settings-autoplay-audio");
+  if (autoplayCheckbox) {
+    autoplayCheckbox.checked = localStorage.getItem("app-autoplay-audio") === "true";
+    autoplayCheckbox.addEventListener("change", () => {
+      localStorage.setItem("app-autoplay-audio", String(autoplayCheckbox.checked));
+    });
+  }
+
   // FSRS-5 Target Retention Slider
   if (dom.settingsTargetRetention) {
     const currentRate = Math.round(getTargetRetention() * 100);

@@ -394,11 +394,14 @@ export async function checkAndSeedStarterDecks() {
     const latest = shohoById.get(card.id);
     const shouldPause = !card.suspended && !card.fsrs_stats?.repetitions && !card.fsrs_stats?.last_review;
     const needsDescSync = latest && (card.description || "") !== (latest.description || "");
-    if (shouldPause || needsDescSync) {
+    const needsBackSync = latest && (card.back || "") !== (latest.back || "");
+    if (shouldPause || needsDescSync || needsBackSync) {
       toUpdate.push({
         ...card,
         ...(shouldPause ? { suspended: true } : {}),
-        ...(needsDescSync ? { description: latest.description, last_modified: now } : {})
+        ...(needsDescSync ? { description: latest.description } : {}),
+        ...(needsBackSync ? { back: latest.back } : {}),
+        ...((needsDescSync || needsBackSync) ? { last_modified: now } : {})
       });
     }
   }
