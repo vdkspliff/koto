@@ -1,4 +1,4 @@
-self.APP_RELEASE = "dev-f60c6244188c245c";
+self.APP_RELEASE = "dev-b0bf209ce7eccb40";
 self.APP_ASSETS = [
   "./",
   "./index.html",

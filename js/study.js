@@ -391,21 +391,36 @@ export function renderCurrentStudyCard() {
 
   let displayBack = card.back || "";
   let displayDesc = card.description || "";
+  let isShohoStructured = false;
 
   if (isShoho) {
-    // Strip legacy "Reading:" header and render clean kanji + furigana
+    // Strip legacy "Reading:" header or split new "<meaning><br><jp>" into well-spaced blocks
     const readMatch = displayBack.match(/^(.*?)<br\s*\/?>\s*(?:<strong>\s*)?Reading:\s*(?:<\/strong>\s*)?(.*)$/i);
-    if (readMatch) {
-      const meaning = readMatch[1].trim();
-      const reading = readMatch[2].replace(/<[^>]+>/g, "").trim();
+    const splitMatch = !readMatch ? displayBack.match(/^(.*?)<br\s*\/?>\s*([\s\S]+)$/i) : null;
+    if (readMatch || splitMatch) {
+      const meaning = (readMatch ? readMatch[1] : splitMatch[1]).replace(/<[^>]+>/g, "").trim();
+      const rawTail = (readMatch ? readMatch[2] : splitMatch[2]).trim();
+      const rtMatch = rawTail.match(/<rt[^>]*>([\s\S]*?)<\/rt>/i);
+      const reading = rtMatch
+        ? rtMatch[1].replace(/<[^>]+>/g, "").trim()
+        : rawTail.replace(/<[^>]+>/g, "").trim();
       const hasKanji = plainFront && reading && plainFront !== reading && /[\u4e00-\u9fff]/.test(plainFront);
-      displayBack = `${meaning}<br>${hasKanji ? `<ruby>${plainFront}<rt>${reading}</rt></ruby>` : reading}`;
+      const showJp = Boolean(reading) && (hasKanji || reading !== plainFront);
+      const jpHtml = hasKanji
+        ? `<ruby lang="ja">${sanitizeHTML(plainFront)}<rt>${sanitizeHTML(reading)}</rt></ruby>`
+        : `<span lang="ja">${sanitizeHTML(reading)}</span>`;
+      displayBack = showJp
+        ? `<div class="shoho-answer-meaning">${sanitizeHTML(meaning)}</div><div class="shoho-answer-jp">${jpHtml}</div>`
+        : `<div class="shoho-answer-meaning">${sanitizeHTML(meaning)}</div>`;
+      isShohoStructured = true;
     }
-    // Strip Priority / JLPT / POS / Source boilerplate, keep only useful Note text
+    // Strip Priority / JLPT / POS / Source boilerplate and filler notes
     const noteMatch = displayDesc.match(/(?:<strong>\s*)?Note:\s*(?:<\/strong>\s*)?([^<]+)$/i);
     if (/Priority:|Source:/i.test(displayDesc)) {
       const rawNote = noteMatch ? noteMatch[1].trim() : "";
-      displayDesc = rawNote && !/^In book:/i.test(rawNote) ? rawNote : "";
+      displayDesc = rawNote && !/^(In book:|Common country name$)/i.test(rawNote) ? rawNote : "";
+    } else if (/^Common country name$/i.test(displayDesc.trim())) {
+      displayDesc = "";
     }
   } else if (isKanjiCard) {
     displayBack = renderKanjiAnchorWordsHTML(kanjiData);
@@ -434,7 +449,7 @@ export function renderCurrentStudyCard() {
     backPromptDivider.classList.remove("hidden");
   }
   if (dom.cardBackContent) {
-    dom.cardBackContent.innerHTML = isKanjiCard ? displayBack : renderCardContent(displayBack, true);
+    dom.cardBackContent.innerHTML = (isKanjiCard || isShohoStructured) ? displayBack : renderCardContent(displayBack, true);
     dom.cardBackContent.classList.toggle("is-kanji-back", isKanjiCard);
   }
 

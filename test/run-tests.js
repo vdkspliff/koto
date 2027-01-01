@@ -1423,6 +1423,9 @@ await runTest("Analytics UI, Study Card, Today, Roadmap, and Kanji Lab audit mar
   assert.ok(study.includes("getSpeechTextForCard"), "Study view must route bare kanji TTS to anchor word/reading");
   assert.ok(html.includes('id="card-front-tag"'), "Front card pill must update dynamically with source deck");
   assert.ok(html.includes('id="kanji-grading-rule"'), "Grading bar must show concise N5 kanji pass/fail rule");
+  assert.ok(study.includes("shoho-answer-jp") && css.includes(".shoho-answer-jp"), "Nihongo Shoho answer must separate meaning and furigana with spacing");
+  const shohoData = fs.readFileSync(path.join(__dirname, "../js/nihongo-shoho-data.js"), "utf8");
+  assert.ok(!shohoData.includes("Common country name"), "Filler 'Common country name' cue must stay removed");
   assert.ok(css.includes("height: auto;\n    min-height: 280px;"), "Mobile card container must not clamp height");
 });
 

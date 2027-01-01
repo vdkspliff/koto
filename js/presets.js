@@ -398,7 +398,7 @@ export async function checkAndSeedStarterDecks() {
       toUpdate.push({
         ...card,
         ...(shouldPause ? { suspended: true } : {}),
-        ...(needsDescSync ? { description: latest.description } : {})
+        ...(needsDescSync ? { description: latest.description, last_modified: now } : {})
       });
     }
   }

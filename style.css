@@ -20,13 +20,14 @@
 ruby {
   ruby-position: over;
   ruby-align: center;
-  line-height: 1.9;
 }
 rt {
-  font-size: 0.46em;
+  font-size: 0.44em;
   font-weight: 500;
-  color: var(--text-2, #656560);
-  letter-spacing: 0.04em;
+  line-height: 1.4;
+  color: var(--text-secondary, #656560);
+  letter-spacing: 0.06em;
+  padding-bottom: 3px;
   user-select: none;
 }
 .card-back-content strong,
