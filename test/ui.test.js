@@ -171,7 +171,7 @@ await test('core loop defaults to ten cards, reveals with one button and complet
 
 await test('deck rows open mode chooser, and practice is one click after catching up', async () => {
   await seed();
-  document.querySelector('.deck-study').click();
+  document.querySelector('.simple-deck-row').click();
   await sleep(20);
   assert.ok(document.getElementById('koto-deck-mode-modal'), 'Expected Practice vs Review mode chooser');
   document.getElementById('btn-dmm-practice').click();
@@ -288,6 +288,178 @@ await test('Import exposes one method at a time and paste has an explicit previe
   assert.equal(document.getElementById('import-starter-panel').hidden, false);
   assert.ok(document.getElementById('import-preview-section').closest('.import-container'));
   assert.equal(document.querySelector('.app-nav .active').getAttribute('data-view'), 'view-decks');
+});
+
+await test('Library fixes: disabled Study due (0), dynamic Active lesson, practice/new reconciliation, compact list', async () => {
+  study.exitStudySession();
+  ui.switchView('view-decks');
+  await db.clearDatabase();
+  const deckSearch = document.getElementById('simple-deck-search');
+  if (deckSearch) deckSearch.value = '';
+  localStorage.removeItem('koto-practice-progress-v1');
+  localStorage.removeItem('koto-last-studied-deck-v1');
+
+  const shohoCards = [
+    ...Array.from({ length: 3 }, (_, i) => ({ ...original(`l1-${i}`), folder: 'Nihongo Shoho', deck: 'Lesson 01 · Introductions & Basics', suspended: true })),
+    ...Array.from({ length: 5 }, (_, i) => ({ ...original(`l3-${i}`), folder: 'Nihongo Shoho', deck: 'Lesson 03 · Locations, Rooms & Existence', suspended: true }))
+  ];
+  await db.saveCards(shohoCards);
+  // Simulate 2 cards started in Practice mode inside Lesson 03
+  minimal.setCardPracticeStreak('l3-0', 2);
+  minimal.setCardPracticeStreak('l3-1', 3);
+  await cards.loadCardsFromDB();
+  minimal.renderSimpleDecks();
+
+  const studyAllBtn = document.getElementById('btn-library-study-all');
+  assert.equal(studyAllBtn.textContent, 'Study due (0)', 'Study button must have no extra spaces around 0');
+  assert.equal(studyAllBtn.disabled, true, 'Study due button must be disabled when 0 reviews are due');
+  assert.ok(studyAllBtn.classList.contains('btn-secondary'), 'Study due button must be muted when 0 due');
+
+  const banner = document.querySelector('.continue-studying-card');
+  assert.ok(banner, 'Continue studying banner must render for active lesson');
+  assert.ok(banner.textContent.includes('Locations, Rooms & Existence'), 'Banner must show Lesson 03 (in progress), not Lesson 01');
+  assert.ok(banner.textContent.includes('2/5 started'), 'Banner must show started progress ratio');
+  assert.ok(banner.textContent.includes('2 learning') && banner.textContent.includes('3 new'), 'Practiced cards must decrement new count');
+
+  const folderToggle = document.querySelector('.library-folder-toggle');
+  assert.ok(folderToggle.textContent.includes('Active: Lesson 03'), 'Folder header must reflect dynamic Active lesson');
+
+  // Expand compact lesson list and verify clutter removal
+  folderToggle.click();
+  const rows = [...document.querySelectorAll('.shoho-lesson-row')];
+  assert.equal(rows.length, 2);
+  assert.ok(rows.every(r => !r.textContent.includes('Nihongo Shoho')), 'Lesson rows must not repeat Nihongo Shoho');
+  assert.ok(rows.every(r => !r.querySelector('.deck-study')), 'Open buttons must be removed in favor of clickable rows');
+  assert.equal(rows[0].querySelector('.practice-bar-container'), null, 'Untouched lesson row must collapse empty progress bar');
+  assert.ok(rows[1].querySelector('.practice-bar-container'), 'In-progress lesson row must show single segmented progress bar');
+  assert.ok(rows[1].classList.contains('is-active-lesson'), 'Active lesson row must be highlighted');
+  assert.ok(rows[1].textContent.includes('2 learning') && rows[1].textContent.includes('3 new'), 'Lesson 03 must show 2 learning and 3 new');
+
+  // Clicking the row itself opens mode chooser
+  rows[1].click();
+  await sleep(20);
+  assert.ok(document.getElementById('koto-deck-mode-modal'));
+  document.getElementById('btn-dmm-close').click();
+  localStorage.removeItem('koto-practice-progress-v1');
+  localStorage.removeItem('koto-last-studied-deck-v1');
+});
+
+await test('Insights, Kanji Lab, Roadmap, Study card, and Preferences polish checks', async () => {
+  const analyticsUi = await import('../js/analytics-ui.js');
+  const { initKanjiLab } = await import('../js/kanji-lab.js');
+  const { initRoadmap } = await import('../js/roadmap.js');
+
+  // 1. Insights: 935 new cards with app-new-cap=0 must NOT dump onto Today's bar; 0 tricky cards hides bottom section; zero-state velocity is "—"
+  await db.clearDatabase();
+  const bulkNew = Array.from({ length: 40 }, (_, i) => ({ ...original(`bulk-${i}`), folder: 'Nihongo Shoho', deck: 'Lesson 03 · Locations, Rooms & Existence', suspended: true }));
+  await db.saveCards(bulkNew);
+  await cards.loadCardsFromDB();
+  localStorage.setItem('app-new-cap', '0');
+  analyticsUi.renderStudyForecast(state.allCards);
+  assert.equal(document.querySelector('#insights-forecast-bars .forecast-count')?.textContent, '0', 'Uncapped new cards must not dump onto Today bar');
+  assert.ok(document.getElementById('forecast-total-7d').textContent.includes('40 unscheduled new'));
+
+  localStorage.setItem('app-new-cap', '15');
+  localStorage.removeItem(`app-new-introduced-${new Date().toISOString().slice(0, 10)}`);
+  analyticsUi.renderStudyForecast(state.allCards);
+  assert.equal(document.querySelector('#insights-forecast-bars .forecast-count')?.textContent, '15', 'Forecast Today bar must respect Daily New Cards cap');
+
+  analyticsUi.renderTrickyCardsList([]);
+  assert.ok(document.getElementById('insights-tricky-section').classList.contains('hidden'), 'Bottom Tricky Cards section must hide when empty');
+  analyticsUi.renderTrickyCardsList([{ id: 'bulk-0', front: 'Q', deck: 'D', lapses: 3 }]);
+  assert.ok(!document.getElementById('insights-tricky-section').classList.contains('hidden'), 'Bottom Tricky Cards section must show when leeches exist');
+
+  await analyticsUi.renderAnalyticsView();
+  assert.equal(document.getElementById('analytics-kpi-velocity').textContent, '—', 'Memory Strength must show clean dash before first review');
+  assert.ok(!document.getElementById('analytics-kpi-velocity-sub').textContent.includes('D —'));
+
+  // 2. Kanji Lab: default to Level 1, no floating NEW badges, explicit Start Lesson CTA
+  localStorage.removeItem('anamnesis_kanji_progress_v1');
+  initKanjiLab();
+  assert.equal(document.querySelector('.kanji-level-tabs .secondary-tab.active')?.getAttribute('data-level'), '1', 'Kanji Lab must default to Level 1');
+  assert.ok(document.getElementById('btn-kanji-start-lessons').textContent.includes('Start Lesson'), 'LESSONS card must show explicit Start Lesson CTA');
+  const stageBadges = [...document.querySelectorAll('.kanji-tile-stage')].map(el => el.textContent.trim());
+  assert.ok(!stageBadges.includes('New'), 'Unlearned tiles must not show floating NEW badges');
+
+  // 3. Roadmap: stripped row badges, synced Words counter, inline + SRS button
+  minimal.setCardPracticeStreak('bulk-0', 2);
+  minimal.setCardPracticeStreak('bulk-1', 1);
+  initRoadmap();
+  const rmText = document.getElementById('view-roadmap').textContent;
+  assert.ok(rmText.includes('2/40 cards'), 'Roadmap Words counter must sync practiced/total cards with Library');
+  assert.equal(document.querySelectorAll('.grammar-xp-chip, .grammar-lv-chip').length, 0, 'Grammar rows must not repeat level or XP chips');
+  assert.ok(document.querySelectorAll('.grammar-row-srs-btn').length > 0, 'Roadmap rows must surface + SRS button directly');
+
+  // 4. Today (Study View): hide duplicate front deck pill while keeping element ID; Practice vs FSRS intervals
+  study.startStudySession(true, [state.allCards[0]], 'Practice Test', false);
+  assert.ok(document.getElementById('card-front-tag').classList.contains('hidden'), 'Duplicate front deck pill must be hidden when top bar badge is shown');
+  assert.ok(document.getElementById('grade-interval-1').textContent.includes('Reset 0/3'), 'Practice mode must show streak labels');
+  study.exitStudySession();
+
+  const dueCard = { ...original('srs-due'), fsrs_stats: { state: 2, repetitions: 2, stability: 4, difficulty: 5, next_review: Date.now() - 1000, interval: 4 } };
+  study.startStudySession(false, [dueCard], 'Memorize Test', true);
+  assert.ok(!document.getElementById('grade-interval-3').textContent.includes('/3'), 'Memorize mode must show FSRS time intervals, not practice streak labels');
+  assert.ok(/\d+[dmy]|<\s*10m/.test(document.getElementById('grade-interval-3').textContent), 'Memorize mode Good button must display a real FSRS interval');
+  study.exitStudySession();
+
+  // 5. Preferences: dynamic workload estimate updates with Daily New Cards & Retention, never stuck at ~18 min/day
+  const retSlider = document.getElementById('settings-target-retention');
+  retSlider.value = '90';
+  localStorage.setItem('app-new-cap', '15');
+  document.querySelector('#segmented-new-cap [data-new-cap="15"]').click();
+  const est15 = document.getElementById('retention-workload-preview').textContent;
+  document.querySelector('#segmented-new-cap [data-new-cap="30"]').click();
+  const est30 = document.getElementById('retention-workload-preview').textContent;
+  document.querySelector('#segmented-new-cap [data-new-cap="0"]').click();
+  const estAll = document.getElementById('retention-workload-preview').textContent;
+  assert.notEqual(est15, est30, 'Workload estimate must scale with Daily New Cards');
+  assert.ok(estAll.includes('Uncapped'), 'Workload estimate must honestly reflect uncapped mode');
+
+  localStorage.removeItem('app-new-cap');
+  localStorage.removeItem('koto-practice-progress-v1');
+});
+
+await test('Japanese cards share .jp-term + lang=ja, strip emojis, and differentiate Easy vs Got it graduation', async () => {
+  study.exitStudySession();
+  await db.clearDatabase();
+  const shohoCard = {
+    id: 'shoho-gakusei',
+    front: '学生',
+    back: 'student<br><ruby>学生<rt>がくせい</rt></ruby>',
+    folder: 'Nihongo Shoho',
+    deck: 'Lesson 01 · Introductions & Basics',
+    suspended: true,
+    last_modified: 100
+  };
+  await db.saveCard(shohoCard);
+  await cards.loadCardsFromDB();
+
+  study.startStudySession(true, [shohoCard], shohoCard.deck, false);
+  const frontEl = document.getElementById('card-front-content');
+  const backPromptEl = document.getElementById('card-back-prompt');
+  assert.ok(frontEl.classList.contains('jp-term'), 'Front Shoho card must use shared .jp-term class');
+  assert.equal(frontEl.getAttribute('lang'), 'ja', 'Front Shoho card must set lang="ja"');
+  assert.ok(backPromptEl.classList.contains('jp-term'), 'Back Shoho prompt must use shared .jp-term class');
+  assert.equal(backPromptEl.getAttribute('lang'), 'ja', 'Back Shoho prompt must set lang="ja"');
+
+  // Advance streak to 2/3 and check Got it vs Easy labels at graduation
+  await study.submitCardGrade(3); await sleep(220);
+  await study.submitCardGrade(3); await sleep(220);
+  const goodLabel = document.getElementById('grade-interval-3').textContent.trim();
+  const easyLabel = document.getElementById('grade-interval-4').textContent.trim();
+  assert.ok(!goodLabel.includes('🎉') && !easyLabel.includes('🎉'), 'Practice completion labels must not contain party emoji');
+  assert.ok(goodLabel.includes('Complete'), `Expected Complete label on Got it, got: ${goodLabel}`);
+  assert.ok(easyLabel.includes('Complete'), `Expected Complete label on Easy, got: ${easyLabel}`);
+  assert.notEqual(goodLabel, easyLabel, 'Got it and Easy graduation labels must show distinct FSRS intervals');
+
+  // Verify Easy graduates with a strictly longer FSRS interval than Good
+  await study.submitCardGrade(4); await sleep(220);
+  const graduated = (await db.getCards()).find(c => c.id === 'shoho-gakusei');
+  assert.ok(graduated.fsrs_stats && graduated.fsrs_stats.interval >= 4, `Easy graduation should grant longer interval, got ${graduated.fsrs_stats?.interval}d`);
+  assert.ok(!graduated.suspended, 'Graduated card must be unsuspended');
+
+  localStorage.removeItem('koto-practice-progress-v1');
+  localStorage.removeItem('koto-last-studied-deck-v1');
 });
 
 await window.happyDOM.abort();

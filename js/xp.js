@@ -13,6 +13,16 @@ import { cardState } from './state.js';
 
 export const KANJI_PROGRESS_KEY = 'anamnesis_kanji_progress_v1';
 export const GRAMMAR_PROGRESS_KEY = 'anamnesis_grammar_progress_v1';
+const PRACTICE_PROGRESS_KEY = 'koto-practice-progress-v1';
+
+function readPracticeProgress() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(PRACTICE_PROGRESS_KEY) || '{}');
+    return raw && typeof raw === 'object' ? raw : {};
+  } catch {
+    return {};
+  }
+}
 
 const RANK_TITLES = [
   [1, 'Beginner'],
@@ -103,22 +113,28 @@ export function calculateSkillXP() {
     }
   }
 
-  // 2. Words Track also rewards FSRS flashcard deck progress
+  // 2. Words Track also rewards FSRS flashcard deck progress and Practice-buffer starts
   const activeCards = (cardState.allCards || []).filter(c => !c.deleted);
+  const practiceProg = readPracticeProgress();
   let reviewedCards = 0;
+  let practicedCards = 0;
   let masteredCards = 0;
   let cardXp = 0;
   for (const card of activeCards) {
     const stats = card.fsrs_stats;
-    if (!stats) continue;
-    const reps = Number(stats.repetitions || 0);
+    const reps = Number(stats?.repetitions || 0);
+    const practiceStreak = Number(practiceProg[card.id] || 0);
     if (reps > 0) {
       reviewedCards++;
+      practicedCards++;
       cardXp += Math.min(reps, 5) * 6;
       if (stats.state >= 2 && Number(stats.stability || 0) >= 21) {
         masteredCards++;
         cardXp += 15;
       }
+    } else if (practiceStreak > 0) {
+      practicedCards++;
+      cardXp += 4;
     }
   }
   vocabXp += cardXp;
@@ -157,6 +173,8 @@ export function calculateSkillXP() {
         ...computeLevelFromXP(vocabXp, 40),
         vocabLearned,
         reviewedCards,
+        practicedCards,
+        totalCards: activeCards.length,
         masteredCards
       },
       grammar: {

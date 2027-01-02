@@ -600,8 +600,8 @@ function renderNextImportChunk() {
   nextSlice.forEach(card => {
     const row = document.createElement("tr");
     [
-      card.folder ? `📁 ${escapeHTML(card.folder)}` : "-",
-      `🗂️ ${escapeHTML(card.deck || "Default")}`,
+      card.folder ? escapeHTML(card.folder) : "-",
+      escapeHTML(card.deck || "Default"),
       sanitizeHTML(card.front),
       sanitizeHTML(card.back),
       card.sub ? escapeHTML(card.sub) : "-",

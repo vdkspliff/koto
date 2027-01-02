@@ -9,8 +9,36 @@ import * as db from '../db.js';
 
 const DECK_PAGE_SIZE = 40;
 const PRACTICE_PROGRESS_KEY = 'koto-practice-progress-v1';
+const LAST_STUDIED_DECK_KEY = 'koto-last-studied-deck-v1';
 let deckLimit = DECK_PAGE_SIZE;
 let shohoExpanded = false;
+
+export function getLastStudiedDeck() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(LAST_STUDIED_DECK_KEY) || 'null');
+    if (raw && typeof raw === 'object' && typeof raw.deck === 'string' && raw.deck.trim()) {
+      return {
+        folder: typeof raw.folder === 'string' ? raw.folder : '',
+        deck: raw.deck,
+        timestamp: Number(raw.timestamp) || 0
+      };
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
+
+export function recordLastStudiedDeck(folder = '', deck = '') {
+  if (!deck) return;
+  try {
+    localStorage.setItem(LAST_STUDIED_DECK_KEY, JSON.stringify({
+      folder: folder || '',
+      deck,
+      timestamp: Date.now()
+    }));
+  } catch {}
+}
 
 export function getPracticeProgressMap() {
   try {
@@ -28,33 +56,148 @@ export function setCardPracticeStreak(cardId, streak) {
   if (clamped === 0) delete map[cardId];
   else map[cardId] = clamped;
   try { localStorage.setItem(PRACTICE_PROGRESS_KEY, JSON.stringify(map)); } catch {}
+  if (typeof document !== 'undefined') {
+    document.dispatchEvent(new CustomEvent('app:xp-changed', { detail: { delta: 0, label: 'practice' } }));
+  }
 }
 
-function computeDeckPracticeStats(cards, progressMap) {
-  const total = cards.length || 1;
-  let points = 0;
-  let doneCount = 0;
-  let startedCount = 0;
+function computeDeckCardStats(cards, progressMap) {
+  const total = cards.length;
+  const safeTotal = total || 1;
+  let dueCount = 0;
+  let masteredCount = 0;
+  let srsLearningCount = 0;
+  let practicingCount = 0;
+  let unseenCount = 0;
+  let lastReviewTs = 0;
+
   for (const c of cards) {
+    const reviewTs = Number(c.fsrs_stats?.last_review) || 0;
+    if (reviewTs > lastReviewTs) lastReviewTs = reviewTs;
+
     if (!isCardNew(c)) {
-      points += 3;
-      doneCount++;
+      if (isCardDue(c)) dueCount++;
+      const bucket = classifyCardMastery(c);
+      if (bucket === 'mastered') masteredCount++;
+      else srsLearningCount++;
       continue;
     }
+
     const streak = Math.max(0, Math.min(3, Number(progressMap[c.id]) || 0));
-    if (streak >= 3) {
-      points += 3;
-      doneCount++;
-    } else if (streak > 0) {
-      points += streak;
-      startedCount++;
+    if (streak > 0) {
+      practicingCount++;
+    } else {
+      unseenCount++;
     }
   }
+
+  const learningCount = practicingCount + srsLearningCount;
+  const startedCount = masteredCount + learningCount;
+  const pctMastered = total ? Math.round((masteredCount / safeTotal) * 100) : 0;
+  const pctLearning = total ? Math.round((learningCount / safeTotal) * 100) : 0;
+  // Ensure visual segments never overflow 100% due to rounding
+  const cappedPctLearning = Math.min(pctLearning, Math.max(0, 100 - pctMastered));
+  const pctNew = Math.max(0, 100 - pctMastered - cappedPctLearning);
+
   return {
-    pct: Math.round((points / (total * 3)) * 100),
-    doneCount,
-    startedCount
+    total,
+    dueCount,
+    masteredCount,
+    srsLearningCount,
+    practicingCount,
+    learningCount,
+    newCount: unseenCount,
+    startedCount,
+    lastReviewTs,
+    pctMastered,
+    pctLearning: cappedPctLearning,
+    pctNew
   };
+}
+
+function parseShohoLessonTitle(deckName) {
+  const match = /^Lesson\s+(\d+)\s*[·:—–-]\s*(.+)$/i.exec(deckName || '');
+  if (match) {
+    return { num: match[1].padStart(2, '0'), title: match[2].trim() };
+  }
+  const numOnly = /^Lesson\s+(\d+)\b\s*(.*)$/i.exec(deckName || '');
+  if (numOnly) {
+    return { num: numOnly[1].padStart(2, '0'), title: numOnly[2].trim() || deckName };
+  }
+  return { num: '', title: deckName || '' };
+}
+
+function resolveActiveShohoLesson(shohoDecks, statsByKey) {
+  if (!shohoDecks.length) return null;
+  const last = getLastStudiedDeck();
+  if (last && last.folder === 'Nihongo Shoho') {
+    const matched = shohoDecks.find(g => g.deck === last.deck);
+    if (matched) return matched;
+  }
+
+  // Fallback 1: lesson with most recent FSRS review timestamp
+  let newest = null;
+  let newestTs = 0;
+  for (const g of shohoDecks) {
+    const st = statsByKey.get(`${g.folder}\0${g.deck}`);
+    if (st && st.lastReviewTs > newestTs) {
+      newestTs = st.lastReviewTs;
+      newest = g;
+    }
+  }
+  if (newest) return newest;
+
+  // Fallback 2: lesson with any started/practiced progress (prefer most progress, then latest chapter)
+  let bestProgress = null;
+  let bestCount = 0;
+  for (const g of shohoDecks) {
+    const st = statsByKey.get(`${g.folder}\0${g.deck}`);
+    if (st && st.startedCount > 0 && st.startedCount >= bestCount) {
+      bestCount = st.startedCount;
+      bestProgress = g;
+    }
+  }
+  if (bestProgress) return bestProgress;
+
+  // Fallback 3: first lesson with due cards
+  const withDue = shohoDecks.find(g => (statsByKey.get(`${g.folder}\0${g.deck}`)?.dueCount || 0) > 0);
+  if (withDue) return withDue;
+
+  return shohoDecks[0];
+}
+
+function renderProgressBarHTML(stats, { collapseWhenEmpty = false } = {}) {
+  const isEmpty = stats.startedCount === 0;
+  if (collapseWhenEmpty && isEmpty) {
+    return '';
+  }
+  const title = `${stats.masteredCount} mastered · ${stats.learningCount} learning · ${stats.newCount} new`;
+  return `
+    <div class="practice-bar-container deck-single-bar ${isEmpty ? 'is-empty' : ''}" role="img" aria-label="${escapeHTML(title)}" title="${escapeHTML(title)}">
+      ${stats.pctMastered > 0 ? `<div class="mastery-segment mastered" style="width:${stats.pctMastered}%;"></div>` : ''}
+      ${stats.pctLearning > 0 ? `<div class="practice-segment" style="width:${stats.pctLearning}%;"></div>` : ''}
+    </div>
+  `;
+}
+
+function renderAnkiCountersHTML(stats, { compact = false } = {}) {
+  const parts = [];
+  if (stats.dueCount > 0) {
+    parts.push(`<span class="deck-due deck-stat-pill is-due" title="${stats.dueCount} SRS ${stats.dueCount === 1 ? 'review' : 'reviews'} due today">${stats.dueCount} due</span>`);
+  }
+  if (stats.learningCount > 0) {
+    parts.push(`<span class="deck-stat-pill is-learning" title="${stats.learningCount} ${stats.learningCount === 1 ? 'card' : 'cards'} in practice or SRS learning">${stats.learningCount} learning</span>`);
+  }
+  if (stats.newCount > 0) {
+    parts.push(`<span class="deck-stat-pill is-new" title="${stats.newCount} untouched new ${stats.newCount === 1 ? 'card' : 'cards'}">${stats.newCount} new</span>`);
+  }
+  if (!compact && stats.masteredCount > 0) {
+    parts.push(`<span class="deck-stat-pill is-mastered" title="${stats.masteredCount} mastered (SRS ≥ 21d)">${stats.masteredCount} mastered</span>`);
+  }
+  if (parts.length === 0) {
+    parts.push(`<span class="deck-due deck-stat-pill is-mastered">Up to date</span>`);
+  }
+  return parts.join('');
 }
 
 export function getDailyNewCap() {
@@ -278,10 +421,13 @@ function renderHeroDeckDropdown(choices, currentSelection) {
 /**
  * Opens a clean Practice vs Review chooser before starting a deck session.
  */
-function openDeckModeModal(group, due, newCount) {
+function openDeckModeModal(group, stats) {
   document.getElementById('koto-deck-mode-modal')?.remove();
+  const due = group.cards.filter(c => isCardDue(c) && !isCardNew(c));
   const practicePool = group.cards.filter(c => isCardNew(c));
   const effectivePracticePool = practicePool.length ? practicePool : group.cards;
+  const practiceCount = stats ? (stats.newCount + stats.practicingCount) : practicePool.length;
+  const dueCount = stats ? stats.dueCount : due.length;
 
   const overlay = document.createElement('div');
   overlay.id = 'koto-deck-mode-modal';
@@ -289,20 +435,20 @@ function openDeckModeModal(group, due, newCount) {
   overlay.setAttribute('role', 'dialog');
   overlay.setAttribute('aria-modal', 'true');
   overlay.innerHTML = `
-    <div class="modal-content" style="max-width:400px;">
+    <div class="modal-content" style="max-width:420px;">
       <div class="modal-head" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
         <h3 style="margin:0;font-size:18px;">${escapeHTML(group.deck)}</h3>
         <button type="button" class="btn-icon-overflow" id="btn-dmm-close" aria-label="Close">×</button>
       </div>
-      <p style="margin:0 0 16px;font-size:13.5px;color:var(--text-secondary);">Choose how you want to study this deck:</p>
+      <p style="margin:0 0 14px;font-size:13.5px;color:var(--text-secondary);">Choose how you want to study this deck:</p>
       <div style="display:flex;flex-direction:column;gap:10px;">
-        <button type="button" class="btn btn-primary" id="btn-dmm-practice" style="justify-content:space-between;width:100%;padding:12px 14px;display:flex;align-items:center;">
-          <span><strong>Practice</strong> <small style="opacity:0.85;">· 3 in a row → Review</small></span>
-          <span>${newCount || group.cards.length}</span>
+        <button type="button" class="btn btn-primary" id="btn-dmm-practice" style="justify-content:space-between;width:100%;padding:12px 14px;display:flex;align-items:center;text-align:left;">
+          <span><strong>Practice</strong><br><small style="opacity:0.85;font-weight:400;">Drill new cards · 3 in a row graduates to SRS</small></span>
+          <span>${practiceCount || group.cards.length}</span>
         </button>
-        <button type="button" class="btn btn-secondary" id="btn-dmm-review" ${due.length === 0 ? 'disabled' : ''} style="justify-content:space-between;width:100%;padding:12px 14px;display:flex;align-items:center;">
-          <span><strong>Review</strong> <small style="opacity:0.75;">· FSRS scheduled</small></span>
-          <span>${due.length} due</span>
+        <button type="button" class="btn btn-secondary" id="btn-dmm-review" ${dueCount === 0 ? 'disabled' : ''} style="justify-content:space-between;width:100%;padding:12px 14px;display:flex;align-items:center;text-align:left;">
+          <span><strong>Review</strong><br><small style="opacity:0.75;font-weight:400;">Scheduled SRS reviews due today</small></span>
+          <span>${dueCount} due</span>
         </button>
       </div>
     </div>
@@ -313,6 +459,7 @@ function openDeckModeModal(group, due, newCount) {
   overlay.querySelector('#btn-dmm-close')?.addEventListener('click', close);
   overlay.querySelector('#btn-dmm-practice')?.addEventListener('click', async () => {
     close();
+    recordLastStudiedDeck(group.folder, group.deck);
     const { startStudySession } = await import('./study.js');
     switchView('view-review');
     // Practice mode: force=true (3 in a row), recordFSRS=false until card hits 3/3 graduation
@@ -321,6 +468,7 @@ function openDeckModeModal(group, due, newCount) {
   overlay.querySelector('#btn-dmm-review')?.addEventListener('click', async () => {
     if (!due.length) return;
     close();
+    recordLastStudiedDeck(group.folder, group.deck);
     const { startStudySession } = await import('./study.js');
     switchView('view-review');
     startStudySession(false, due, group.deck, true);
@@ -363,97 +511,30 @@ export function renderSimpleDecks() {
 
   let totalDueInLibrary = 0;
   const practiceProgressMap = getPracticeProgressMap();
+  const statsByKey = new Map();
+  for (const group of decks) {
+    const stats = computeDeckCardStats(group.cards, practiceProgressMap);
+    statsByKey.set(`${group.folder}\0${group.deck}`, stats);
+    totalDueInLibrary += stats.dueCount;
+  }
 
-  const createDeckCardEl = (group) => {
-    const due = group.cards.filter(c => isCardDue(c) && !isCardNew(c));
-    const newCount = group.cards.filter(c => isCardNew(c)).length;
-    totalDueInLibrary += due.length;
+  const attachDeckActions = (el, group, selectionKey, stats) => {
+    const openStudy = () => openDeckModeModal(group, stats);
 
-    let masteredCount = 0;
-    let learningCount = 0;
-    for (const c of group.cards) {
-      const bucket = classifyCardMastery(c);
-      if (bucket === 'mastered') masteredCount++;
-      else if (bucket === 'learning') learningCount++;
-    }
-
-    const total = group.cards.length || 1;
-    const pctMastered = Math.round((masteredCount / total) * 100);
-    const pctLearning = Math.round((learningCount / total) * 100);
-    const pctNew = Math.max(0, 100 - pctMastered - pctLearning);
-    const reviewCount = masteredCount + learningCount;
-    const practiceStats = computeDeckPracticeStats(group.cards, practiceProgressMap);
-    const selectionKey = `deck:${group.folder ? `${group.folder} / ` : ''}${group.deck}`;
-    const isStandaloneKanji = /JLPT N5 Kanji/i.test(group.deck);
-
-    const cardEl = document.createElement('article');
-    cardEl.className = 'simple-deck-row';
-    cardEl.innerHTML = `
-      <div class="deck-card-top">
-        <div class="deck-card-info">
-          <button type="button" class="deck-open">
-            <strong>${escapeHTML(group.deck)}${isStandaloneKanji ? ' <span class="deck-origin-pill" title="Standalone card deck — separate from the radical-gated Kanji Lab track">Standalone · Non-gated</span>' : ''}</strong>
-            <span>${group.folder ? escapeHTML(group.folder) + ' · ' : ''}${group.cards.length} ${group.cards.length === 1 ? 'card' : 'cards'}</span>
-          </button>
-        </div>
-        <div class="deck-menu-anchor">
-          <button type="button" class="btn-icon-overflow deck-row-menu-btn" title="Deck options" aria-label="Deck options">
-            <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor">
-              <circle cx="5" cy="12" r="2"></circle>
-              <circle cx="12" cy="12" r="2"></circle>
-              <circle cx="19" cy="12" r="2"></circle>
-            </svg>
-          </button>
-          <div class="deck-overflow-menu hidden" role="menu">
-            <button type="button" class="menu-action-item deck-action-add" role="menuitem">Add Cards</button>
-            <button type="button" class="menu-action-item deck-action-export" role="menuitem">Export Deck</button>
-            <button type="button" class="menu-action-item deck-action-rename" role="menuitem">Rename</button>
-            <button type="button" class="menu-action-item danger deck-action-delete" role="menuitem">Delete</button>
-          </div>
-        </div>
-      </div>
-
-      <div class="deck-progress-stack">
-        <div class="deck-progress-row" title="Practice mode: ${practiceStats.doneCount} graduated, ${practiceStats.startedCount} in progress (${practiceStats.pct}%)">
-          <span class="deck-progress-label">Practice</span>
-          <div class="practice-bar-container">
-            <div class="practice-segment" style="width: ${practiceStats.pct}%;"></div>
-          </div>
-          <span class="deck-progress-value">${practiceStats.doneCount}/${group.cards.length}</span>
-        </div>
-        <div class="deck-progress-row" title="Memorize: ${pctMastered}% Mastered, ${pctLearning}% Learning, ${pctNew}% New">
-          <span class="deck-progress-label">Memorize</span>
-          <div class="mastery-bar-container">
-            <div class="mastery-segment mastered" style="width: ${pctMastered}%;"></div>
-            <div class="mastery-segment learning" style="width: ${pctLearning}%;"></div>
-            <div class="mastery-segment new" style="width: ${pctNew}%;"></div>
-          </div>
-          <span class="deck-progress-value">${reviewCount}/${group.cards.length}</span>
-        </div>
-      </div>
-
-      <div class="deck-card-bottom">
-        <span class="deck-due deck-due-pill ${due.length ? 'terracotta' : 'sage'}">${due.length ? `${due.length} review` : (newCount ? `${newCount} new` : 'Up to date')}</span>
-        <button type="button" class="btn ${due.length ? 'btn-primary' : 'btn-secondary'} deck-study">
-          Open
-          <span class="sr-only"> ${escapeHTML(group.deck)}</span>
-        </button>
-      </div>
-    `;
-
-    cardEl.querySelector('.deck-open').addEventListener('click', async () => {
-      const { setBrowserDeckSelection } = await import('./browser.js');
-      const { switchDecksTab } = await import('./explorer.js');
-      setBrowserDeckSelection(selectionKey);
-      switchDecksTab('tab-browser');
+    el.addEventListener('click', e => {
+      if (e.target.closest('.deck-menu-anchor, .deck-overflow-menu, .continue-study-btn')) return;
+      openStudy();
+    });
+    el.addEventListener('keydown', e => {
+      if (e.target !== el) return;
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        openStudy();
+      }
     });
 
-    cardEl.querySelector('.deck-study').addEventListener('click', () => {
-      openDeckModeModal(group, due, newCount);
-    });
-
-    const menuBtn = cardEl.querySelector('.deck-row-menu-btn');
-    const menuDropdown = cardEl.querySelector('.deck-overflow-menu');
+    const menuBtn = el.querySelector('.deck-row-menu-btn');
+    const menuDropdown = el.querySelector('.deck-overflow-menu');
     menuBtn?.addEventListener('click', e => {
       e.stopPropagation();
       const willOpen = menuDropdown?.classList.contains('hidden');
@@ -461,30 +542,126 @@ export function renderSimpleDecks() {
       if (willOpen) menuDropdown?.classList.remove('hidden');
     });
 
-    cardEl.querySelector('.deck-action-add')?.addEventListener('click', () => {
+    el.querySelector('.deck-action-browse')?.addEventListener('click', async e => {
+      e.stopPropagation();
+      closeAllDropdowns();
+      const { setBrowserDeckSelection } = await import('./browser.js');
+      const { switchDecksTab } = await import('./explorer.js');
+      setBrowserDeckSelection(selectionKey);
+      switchDecksTab('tab-browser');
+    });
+
+    el.querySelector('.deck-action-add')?.addEventListener('click', e => {
+      e.stopPropagation();
       closeAllDropdowns();
       openAddCardModal(selectionKey);
     });
 
-    cardEl.querySelector('.deck-action-export')?.addEventListener('click', async () => {
+    el.querySelector('.deck-action-export')?.addEventListener('click', async e => {
+      e.stopPropagation();
       closeAllDropdowns();
       const { openExportModal } = await import('./explorer-actions.js');
       openExportModal(group.folder, group.deck);
     });
 
-    cardEl.querySelector('.deck-action-rename')?.addEventListener('click', async () => {
+    el.querySelector('.deck-action-rename')?.addEventListener('click', async e => {
+      e.stopPropagation();
       closeAllDropdowns();
       const { promptRenameDeck } = await import('./explorer-actions.js');
       promptRenameDeck(group.folder, group.deck);
     });
 
-    cardEl.querySelector('.deck-action-delete')?.addEventListener('click', async () => {
+    el.querySelector('.deck-action-delete')?.addEventListener('click', async e => {
+      e.stopPropagation();
       closeAllDropdowns();
       const { promptDeleteDeck } = await import('./explorer-actions.js');
       promptDeleteDeck(group.folder, group.deck, group.cards.length);
     });
+  };
 
+  const renderOverflowMenuHTML = () => `
+    <div class="deck-menu-anchor">
+      <button type="button" class="btn-icon-overflow deck-row-menu-btn" title="Deck options" aria-label="Deck options">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor">
+          <circle cx="5" cy="12" r="2"></circle>
+          <circle cx="12" cy="12" r="2"></circle>
+          <circle cx="19" cy="12" r="2"></circle>
+        </svg>
+      </button>
+      <div class="deck-overflow-menu hidden" role="menu">
+        <button type="button" class="menu-action-item deck-action-browse" role="menuitem">Browse cards</button>
+        <button type="button" class="menu-action-item deck-action-add" role="menuitem">Add Cards</button>
+        <button type="button" class="menu-action-item deck-action-export" role="menuitem">Export Deck</button>
+        <button type="button" class="menu-action-item deck-action-rename" role="menuitem">Rename</button>
+        <button type="button" class="menu-action-item danger deck-action-delete" role="menuitem">Delete</button>
+      </div>
+    </div>
+  `;
+
+  const createDeckCardEl = (group) => {
+    const stats = statsByKey.get(`${group.folder}\0${group.deck}`);
+    const selectionKey = `deck:${group.folder ? `${group.folder} / ` : ''}${group.deck}`;
+    const isStandaloneKanji = /JLPT N5 Kanji/i.test(group.deck);
+    const isStarted = stats.startedCount > 0;
+    const isMasteredAll = stats.total > 0 && stats.masteredCount === stats.total;
+    const stateClass = stats.dueCount > 0
+      ? 'is-due'
+      : (isMasteredAll ? 'is-complete' : (isStarted ? 'is-in-progress' : 'is-untouched'));
+
+    const cardEl = document.createElement('article');
+    cardEl.className = `simple-deck-row ${stateClass}`;
+    cardEl.setAttribute('role', 'button');
+    cardEl.setAttribute('tabindex', '0');
+    cardEl.setAttribute('aria-label', `Study ${group.deck}`);
+    cardEl.innerHTML = `
+      <div class="deck-card-top">
+        <div class="deck-card-info">
+          <strong class="deck-card-title">${escapeHTML(group.deck)}${isStandaloneKanji ? ' <span class="deck-origin-pill" title="Standalone card deck — separate from the radical-gated Kanji Lab track">Standalone</span>' : ''}</strong>
+          <span class="deck-card-meta">${group.folder ? escapeHTML(group.folder) + ' · ' : ''}${stats.total} ${stats.total === 1 ? 'card' : 'cards'}${isStarted ? ` · ${stats.startedCount}/${stats.total} started` : ''}</span>
+        </div>
+        ${renderOverflowMenuHTML()}
+      </div>
+      ${isStarted ? `<div class="deck-progress-stack">${renderProgressBarHTML(stats)}</div>` : ''}
+      <div class="deck-card-bottom">
+        <div class="deck-counters-row">${renderAnkiCountersHTML(stats)}</div>
+      </div>
+    `;
+
+    attachDeckActions(cardEl, group, selectionKey, stats);
     return cardEl;
+  };
+
+  const createShohoLessonRowEl = (group, isActive) => {
+    const stats = statsByKey.get(`${group.folder}\0${group.deck}`);
+    const selectionKey = `deck:${group.folder} / ${group.deck}`;
+    const parsed = parseShohoLessonTitle(group.deck);
+    const isStarted = stats.startedCount > 0;
+    const isMasteredAll = stats.total > 0 && stats.masteredCount === stats.total;
+    const stateClass = isActive
+      ? 'is-active-lesson'
+      : (stats.dueCount > 0 ? 'is-due' : (isMasteredAll ? 'is-complete' : (isStarted ? 'is-in-progress' : 'is-untouched')));
+
+    const rowEl = document.createElement('article');
+    rowEl.className = `simple-deck-row shoho-lesson-row ${stateClass}`;
+    rowEl.setAttribute('role', 'button');
+    rowEl.setAttribute('tabindex', '0');
+    rowEl.setAttribute('aria-label', `Study ${group.deck}`);
+    rowEl.innerHTML = `
+      <div class="lesson-row-title-col">
+        ${parsed.num ? `<span class="lesson-row-num">${escapeHTML(parsed.num)}</span>` : ''}
+        <span class="lesson-row-name">${escapeHTML(parsed.title)}</span>
+        ${isActive ? `<span class="lesson-active-badge">Active</span>` : ''}
+      </div>
+      <div class="lesson-row-bar-col">
+        ${renderProgressBarHTML(stats, { collapseWhenEmpty: true })}
+      </div>
+      <div class="lesson-row-count-col">${isStarted ? `${stats.startedCount}/${stats.total}` : `${stats.total} cards`}</div>
+      <div class="lesson-row-counters-col">${renderAnkiCountersHTML(stats, { compact: true })}</div>
+      <div class="lesson-row-menu-col">${renderOverflowMenuHTML()}</div>
+    `;
+
+    attachDeckActions(rowEl, group, selectionKey, stats);
+    return rowEl;
   };
 
   // Group Nihongo Shoho textbook lessons into one collapsible folder (auto-expanded while searching)
@@ -496,60 +673,91 @@ export function renderSimpleDecks() {
   }
   shohoDecks.sort((a, b) => a.deck.localeCompare(b.deck, undefined, { numeric: true }));
 
+  const activeShohoLesson = shohoDecks.length > 0 ? resolveActiveShohoLesson(shohoDecks, statsByKey) : null;
+
+  // Pin "Continue Studying" highlight banner at the top when browsing (not searching)
+  if (!query && activeShohoLesson) {
+    const activeStats = statsByKey.get(`${activeShohoLesson.folder}\0${activeShohoLesson.deck}`);
+    const hasProgress = activeStats.startedCount > 0 || activeStats.dueCount > 0;
+    const parsed = parseShohoLessonTitle(activeShohoLesson.deck);
+    const eyebrow = hasProgress ? 'Continue studying' : 'Start here';
+
+    const banner = document.createElement('section');
+    banner.className = 'continue-studying-card';
+    banner.innerHTML = `
+      <div class="continue-studying-main">
+        <div class="continue-studying-eyebrow">
+          <span>${eyebrow}</span>
+          <span class="continue-studying-dot">·</span>
+          <span>Nihongo Shoho</span>
+        </div>
+        <h3 class="continue-studying-title">${parsed.num ? `<span class="lesson-row-num is-banner">${escapeHTML(parsed.num)}</span>` : ''}${escapeHTML(parsed.title)}</h3>
+        <div class="continue-studying-progress">
+          ${renderProgressBarHTML(activeStats)}
+          <span class="continue-studying-ratio">${activeStats.startedCount}/${activeStats.total} started</span>
+        </div>
+        <div class="deck-counters-row">${renderAnkiCountersHTML(activeStats)}</div>
+      </div>
+      <div class="continue-studying-action">
+        <button type="button" class="btn btn-primary continue-study-btn">Study</button>
+      </div>
+    `;
+
+    banner.querySelector('.continue-study-btn')?.addEventListener('click', () => {
+      openDeckModeModal(activeShohoLesson, activeStats);
+    });
+    banner.addEventListener('click', e => {
+      if (e.target.closest('.continue-study-btn')) return;
+      openDeckModeModal(activeShohoLesson, activeStats);
+    });
+    list.append(banner);
+  }
+
   for (const group of otherDecks.slice(0, deckLimit)) {
     list.append(createDeckCardEl(group));
   }
 
   if (shohoDecks.length > 0) {
     const shohoCards = shohoDecks.flatMap(g => g.cards);
-    const shohoDue = shohoCards.filter(c => isCardDue(c) && !isCardNew(c)).length;
-    const shohoMastered = shohoCards.filter(c => classifyCardMastery(c) === 'mastered').length;
-    const shohoLearning = shohoCards.filter(c => classifyCardMastery(c) === 'learning').length;
-    const shohoTotal = shohoCards.length || 1;
-    const shohoPractice = computeDeckPracticeStats(shohoCards, practiceProgressMap);
-    const shohoReviewed = shohoMastered + shohoLearning;
-    const activeLesson = shohoDecks.find(g => g.cards.some(c => isCardDue(c) && !isCardNew(c))) || shohoDecks[0];
+    const shohoStats = computeDeckCardStats(shohoCards, practiceProgressMap);
     const isOpen = shohoExpanded || Boolean(query);
+    const activeLessonLabel = activeShohoLesson
+      ? (parseShohoLessonTitle(activeShohoLesson.deck).num
+          ? `Lesson ${parseShohoLessonTitle(activeShohoLesson.deck).num}`
+          : activeShohoLesson.deck)
+      : '';
 
     const folderWrap = document.createElement('section');
     folderWrap.className = `library-folder-group ${isOpen ? 'is-open' : ''}`;
     folderWrap.innerHTML = `
       <button type="button" class="library-folder-toggle" aria-expanded="${isOpen}">
         <span class="library-folder-left">
-          <span class="library-folder-icon" aria-hidden="true">📘</span>
+          <span class="library-folder-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg></span>
           <span>
             <strong>Nihongo Shoho</strong>
-            <small>${shohoDecks.length} lessons · ${shohoCards.length} cards · Active: ${escapeHTML(activeLesson.deck)}</small>
+            <small>${shohoDecks.length} ${shohoDecks.length === 1 ? 'lesson' : 'lessons'} · ${shohoStats.total} cards${activeLessonLabel ? ` · Active: ${escapeHTML(activeLessonLabel)}` : ''}</small>
           </span>
         </span>
         <span class="library-folder-right">
-          <span class="deck-due deck-due-pill ${shohoDue ? 'terracotta' : 'sage'}">${shohoDue ? `${shohoDue} review` : 'Textbook'}</span>
+          <span class="deck-counters-row">${renderAnkiCountersHTML(shohoStats, { compact: true })}</span>
           <span class="library-folder-chevron" aria-hidden="true">${isOpen ? '▾' : '▸'}</span>
         </span>
       </button>
-      <div class="deck-progress-stack library-folder-bar">
-        <div class="deck-progress-row" title="Practice mode: ${shohoPractice.doneCount} graduated, ${shohoPractice.startedCount} in progress (${shohoPractice.pct}%)">
-          <span class="deck-progress-label">Practice</span>
-          <div class="practice-bar-container">
-            <div class="practice-segment" style="width:${shohoPractice.pct}%;"></div>
-          </div>
-          <span class="deck-progress-value">${shohoPractice.doneCount}/${shohoCards.length}</span>
-        </div>
-        <div class="deck-progress-row" title="Memorize: ${Math.round((shohoMastered / shohoTotal) * 100)}% Mastered, ${Math.round((shohoLearning / shohoTotal) * 100)}% Learning">
-          <span class="deck-progress-label">Memorize</span>
-          <div class="mastery-bar-container">
-            <div class="mastery-segment mastered" style="width:${Math.round((shohoMastered / shohoTotal) * 100)}%;"></div>
-            <div class="mastery-segment learning" style="width:${Math.round((shohoLearning / shohoTotal) * 100)}%;"></div>
-            <div class="mastery-segment new" style="width:${Math.max(0, 100 - Math.round((shohoMastered / shohoTotal) * 100) - Math.round((shohoLearning / shohoTotal) * 100))}%;"></div>
-          </div>
-          <span class="deck-progress-value">${shohoReviewed}/${shohoCards.length}</span>
+      <div class="library-folder-bar">
+        ${renderProgressBarHTML(shohoStats)}
+        <div class="srs-legend" aria-label="Card status legend">
+          <span><i class="legend-dot is-new"></i>New (untouched)</span>
+          <span><i class="legend-dot is-learning"></i>Learning (practice / young SRS)</span>
+          <span><i class="legend-dot is-mastered"></i>Mastered (≥21d)</span>
+          <span><i class="legend-dot is-due"></i>Due today</span>
         </div>
       </div>
-      <div class="library-folder-grid ${isOpen ? '' : 'hidden'}"></div>
+      <div class="library-folder-list ${isOpen ? '' : 'hidden'}"></div>
     `;
-    const grid = folderWrap.querySelector('.library-folder-grid');
+    const listWrap = folderWrap.querySelector('.library-folder-list');
     for (const g of shohoDecks) {
-      grid.append(createDeckCardEl(g));
+      const isActive = activeShohoLesson && g.deck === activeShohoLesson.deck;
+      listWrap.append(createShohoLessonRowEl(g, isActive));
     }
     folderWrap.querySelector('.library-folder-toggle')?.addEventListener('click', () => {
       shohoExpanded = !shohoExpanded;
@@ -560,6 +768,17 @@ export function renderSimpleDecks() {
 
   const totalDueEl = document.getElementById('library-total-due-count');
   if (totalDueEl) totalDueEl.textContent = String(totalDueInLibrary);
+
+  const studyAllBtn = document.getElementById('btn-library-study-all');
+  if (studyAllBtn) {
+    const hasDue = totalDueInLibrary > 0;
+    studyAllBtn.disabled = !hasDue;
+    studyAllBtn.classList.toggle('btn-primary', hasDue);
+    studyAllBtn.classList.toggle('btn-secondary', !hasDue);
+    studyAllBtn.title = hasDue
+      ? `Study ${totalDueInLibrary} due SRS ${totalDueInLibrary === 1 ? 'review' : 'reviews'}`
+      : 'No SRS reviews due right now — select a deck below to practice new cards';
+  }
 
   if (!decks.length) {
     list.innerHTML = query
@@ -653,6 +872,28 @@ function initPreferencesSegmentedControls() {
   const savedNewCap = localStorage.getItem('app-new-cap') ?? '15';
   if (newCapSelect) newCapSelect.value = savedNewCap;
 
+  const retentionSlider = document.getElementById('settings-target-retention');
+  const workloadPreview = document.getElementById('retention-workload-preview');
+  const updateWorkloadPreview = () => {
+    if (!workloadPreview) return;
+    const rawCap = parseInt(localStorage.getItem('app-new-cap') ?? '15', 10);
+    const dailyNew = Number.isFinite(rawCap) && rawCap >= 0 ? rawCap : 15;
+    const retentionPct = retentionSlider ? parseInt(retentionSlider.value, 10) : 90;
+    const r = Math.min(0.97, Math.max(0.7, (Number.isFinite(retentionPct) ? retentionPct : 90) / 100));
+
+    if (dailyNew === 0) {
+      const unseenCount = cardState.allCards.filter(c => !c.deleted && isCardNew(c)).length;
+      workloadPreview.textContent = unseenCount > 0 ? `Uncapped (${unseenCount} new queued)` : 'Uncapped';
+      return;
+    }
+
+    // Relative steady-state workload scales with ln(0.9)/ln(r) (~1.0x at 90%, ~2.05x at 95%)
+    const retentionMult = Math.min(4, Math.max(0.35, Math.log(0.9) / Math.log(r)));
+    const steadyDailyCards = dailyNew + dailyNew * 6 * retentionMult;
+    const minEst = Math.max(2, Math.round(steadyDailyCards * 0.1));
+    workloadPreview.textContent = `~${minEst} min/day at steady state`;
+  };
+
   const syncNewCapButtons = value => {
     newCapButtons.forEach(btn => btn.classList.toggle('active', btn.getAttribute('data-new-cap') === value));
   };
@@ -666,6 +907,10 @@ function initPreferencesSegmentedControls() {
       if (newCapSelect) newCapSelect.value = val;
       syncNewCapButtons(val);
       updateMinimalHome();
+      updateWorkloadPreview();
+      if (document.getElementById('view-analytics')?.classList.contains('active')) {
+        import('./analytics-ui.js').then(m => m.renderStudyForecast(cardState.allCards)).catch(() => {});
+      }
       showToast(val === '0' ? 'Daily new cards: Unlimited' : `Daily new cards: ${val}/day`, 'info');
     });
   });
@@ -694,16 +939,12 @@ function initPreferencesSegmentedControls() {
     });
   });
 
-  const retentionSlider = document.getElementById('settings-target-retention');
-  const workloadPreview = document.getElementById('retention-workload-preview');
   if (retentionSlider && workloadPreview) {
-    const updatePreview = () => {
-      const val = parseInt(retentionSlider.value, 10);
-      const minEst = Math.round(10 + (val - 80) * 0.8);
-      workloadPreview.textContent = `~${Math.max(5, minEst)} min/day`;
-    };
-    retentionSlider.addEventListener('input', updatePreview);
-    updatePreview();
+    retentionSlider.addEventListener('input', updateWorkloadPreview);
+    document.addEventListener('app:view-changed', event => {
+      if (event.detail?.viewId === 'view-settings') updateWorkloadPreview();
+    });
+    updateWorkloadPreview();
   }
 }
 
@@ -811,13 +1052,17 @@ export function initMinimalUI() {
     setActiveDeckSelection(value);
   });
 
-  // Library: Study All Button
+  // Library: Study Due Button (strictly due SRS reviews — disabled when 0 due)
   document.getElementById('btn-library-study-all')?.addEventListener('click', async () => {
-    const { startStudySession } = await import('./study.js');
     const allActive = cardState.allCards.filter(c => !c.deleted);
     const dueCards = allActive.filter(c => isCardDue(c) && !isCardNew(c));
+    if (!dueCards.length) {
+      showToast('No SRS reviews due right now. Pick a lesson to practice new cards.', 'info');
+      return;
+    }
+    const { startStudySession } = await import('./study.js');
     switchView('view-review');
-    startStudySession(dueCards.length === 0, dueCards.length ? dueCards : allActive, 'All Decks', dueCards.length > 0);
+    startStudySession(false, dueCards, 'Due Reviews', true);
   });
 
   // Library: + New dropdown toggle

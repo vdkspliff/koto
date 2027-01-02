@@ -117,7 +117,7 @@ test('deck search preserves direct study and gives a useful empty result', async
   await expect(page.locator('#simple-deck-list')).toContainText('No matching decks.');
   await page.getByLabel('Find a deck').fill('Tests');
   await expect(page.locator('.simple-deck-row')).toHaveCount(1);
-  await page.locator('.deck-study').click();
+  await page.locator('.simple-deck-row').click();
   await expect(page.locator('#koto-deck-mode-modal')).toBeVisible();
   await page.locator('#btn-dmm-practice').click();
   await expect(page.locator('#subview-study')).toHaveClass(/active/);

@@ -19,7 +19,7 @@ const STORAGE_KEY = 'anamnesis_kanji_progress_v1';
 const LESSON_BATCH_SIZE = 5;
 
 let progress = {};
-let activeLevel = 'all';
+let activeLevel = null; // Resolved to user's current level (default: 1)
 let mode = 'dashboard'; // 'dashboard' | 'lesson' | 'review'
 let sessionQueue = [];
 let sessionIndex = 0;
@@ -326,7 +326,16 @@ function renderComponentBadges(item) {
   return `<div class="kanji-comp-row">${badges}</div>`;
 }
 
+function getCurrentKanjiLevel() {
+  for (const lvl of [1, 2, 3]) {
+    const hasUnfinished = KANJI_CURRICULUM.some(i => i.level === lvl && getItemStage(i) < 2);
+    if (hasUnfinished) return lvl;
+  }
+  return 1;
+}
+
 function renderDashboard(root) {
+  if (activeLevel === null) activeLevel = getCurrentKanjiLevel();
   const counts = getCounts();
   const due = getDueReviews();
   const availableLessons = getAvailableLessons();
@@ -345,13 +354,16 @@ function renderDashboard(root) {
       const isLocked = stage === 0;
       const isReady = stage === 1;
       const isBurned = stage >= 10;
-      const stateCls = isLocked ? 'is-locked' : (isBurned ? 'is-burned' : (isReady ? 'is-lesson' : 'is-learned'));
+      const dueNow = isItemDue(item);
+      const stateCls = isLocked ? 'is-locked' : (isBurned ? 'is-burned' : (isReady ? 'is-lesson' : (dueNow ? 'is-learned is-due' : 'is-learned')));
+      const badgeHtml = dueNow
+        ? '<span class="kanji-tile-stage is-due">Due</span>'
+        : (stage >= 2 && stage < 10 ? `<span class="kanji-tile-stage">${escapeHTML(stageInfo.short)}</span>` : '');
       return `
         <button type="button" class="kanji-tile type-${item.type} ${stateCls}" data-kanji-id="${escapeHTML(item.id)}" title="${escapeHTML(item.meaning)} · ${escapeHTML(stageInfo.name)}">
           <span class="kanji-tile-char">${escapeHTML(item.char)}</span>
           <span class="kanji-tile-label">${escapeHTML(isLocked ? 'Locked' : item.meaning)}</span>
-          ${stage >= 2 && stage < 10 ? `<span class="kanji-tile-stage">${escapeHTML(stageInfo.short)}</span>` : ''}
-          ${isReady ? '<span class="kanji-tile-stage">New</span>' : ''}
+          ${badgeHtml}
         </button>
       `;
     }).join('');
@@ -387,6 +399,7 @@ function renderDashboard(root) {
         </div>
         <div class="kanji-action-title">${availableLessons.length ? 'Learn new items' : 'All caught up'}</div>
         <div class="kanji-action-sub">${availableLessons.length ? `Next batch: ${availableLessons.slice(0, LESSON_BATCH_SIZE).map(i => `<span class="kanji-batch-chip">${escapeHTML(i.char)}</span>`).join('<span class="kanji-batch-sep" aria-hidden="true">·</span>')}` : 'Pass reviews to unlock the next tier.'}</div>
+        <span class="kanji-action-cta ${availableLessons.length ? 'is-primary' : 'is-muted'}">${availableLessons.length ? 'Start Lesson →' : 'No lessons waiting'}</span>
       </button>
 
       <button type="button" class="kanji-action-card is-reviews ${due.length ? '' : 'is-empty'}" id="btn-kanji-start-reviews">
@@ -396,6 +409,7 @@ function renderDashboard(root) {
         </div>
         <div class="kanji-action-title">${due.length ? 'Start review session' : (counts.learned ? 'Practice learned' : 'Unlock after lesson')}</div>
         <div class="kanji-action-sub">${due.length ? 'Type English meaning & hiragana reading.' : (counts.learned ? `${counts.learned} learned items ready to drill.` : 'Complete your first radical lesson first.')}</div>
+        <span class="kanji-action-cta ${due.length ? 'is-review' : 'is-muted'}">${due.length ? 'Start Reviews →' : (counts.learned ? 'Practice Learned →' : 'Locked until learned')}</span>
       </button>
     </div>
 
@@ -423,6 +437,7 @@ function renderDashboard(root) {
   });
   root.querySelector('#btn-kanji-reset')?.addEventListener('click', () => {
     progress = {};
+    activeLevel = 1;
     saveProgress();
     showToast('Kanji Lab progress reset', 'info');
     render();

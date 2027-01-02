@@ -624,7 +624,7 @@ function renderGridCanvas(items) {
       <div class="tile-top-row">
         <div class="tile-icon-wrap">${iconSvg}</div>
         <div class="tile-badge-wrap">
-          ${dueCount > 0 ? `<span class="tile-due-badge">🔥 ${dueCount} due</span>` : `<span class="tile-clean-badge">✓ Caught up</span>`}
+          ${dueCount > 0 ? `<span class="tile-due-badge">${dueCount} due</span>` : `<span class="tile-clean-badge">✓ Caught up</span>`}
         </div>
       </div>
       <div class="tile-main-info">
@@ -762,7 +762,7 @@ function renderDetailsCanvas(items) {
       <td><span class="type-pill ${isFolder ? "type-folder" : "type-deck"}">${isFolder ? "Folder" : "Collection"}</span></td>
       <td><strong>${item.total || 0}</strong></td>
       <td>
-        ${(item.due || 0) > 0 ? `<span class="status-badge status-due">🔥 ${item.due} due</span>` : `<span class="status-badge status-new">0 due</span>`}
+        ${(item.due || 0) > 0 ? `<span class="status-badge status-due">${item.due} due</span>` : `<span class="status-badge status-new">0 due</span>`}
       </td>
       <td style="text-align: right;">
         <div class="table-actions-group">
@@ -875,7 +875,7 @@ function renderDeckDetailCanvas(folder, deck, stats) {
   detailView.innerHTML = `
     <div class="deck-detail-hero">
       <div class="deck-hero-left">
-        <div class="deck-hero-badge">${folder ? `📁 ${escapeHTML(folder)}` : "Standalone Collection"}</div>
+        <div class="deck-hero-badge">${folder ? escapeHTML(folder) : "Standalone Collection"}</div>
         <h2 class="deck-hero-title">${escapeHTML(deck)}</h2>
         <div class="deck-hero-stats-row">
           <span class="hero-stat-pill total"><strong>${total}</strong> Total</span>

@@ -14,7 +14,7 @@
 import { cardState } from "./state.js";
 import { showToast, showModal, switchView } from "./ui.js";
 import { getCardFolder, getCardDeck, escapeHTML, limitText, formatDeckSelectionLabel, matchesDeckSelection } from "./utils.js";
-import { getTargetRetention } from "../fsrs.js";
+import { getTargetRetention, isCardNew } from "../fsrs.js";
 import * as db from "../db.js";
 import { openEditCardModal } from "./browser.js";
 import { executeResetCardsFSRS } from "./dashboard.js";
@@ -307,7 +307,7 @@ function populateAnalyticsDeckDropdown(cards = []) {
   });
 
   const sortedDecks = Array.from(uniqueDecks).sort();
-  select.innerHTML = `<option value="all">📁 All Collections (${cards.length} cards)</option>`;
+  select.innerHTML = `<option value="all">All Collections (${cards.length} cards)</option>`;
 
   sortedDecks.forEach(d => {
     const opt = document.createElement("option");
@@ -374,10 +374,10 @@ function renderKPICards(summary, targetRetention, leechCount = 0) {
     } else {
       const delta = summary.calibrationDelta;
       if (Math.abs(delta) <= 0.04) {
-        calStatusEl.textContent = "🎯 On Track";
+        calStatusEl.textContent = "On Track";
         calStatusEl.className = "kpi-badge success";
       } else if (delta < -0.04) {
-        calStatusEl.textContent = "⚠️ Below Target";
+        calStatusEl.textContent = "Below Target";
         calStatusEl.className = "kpi-badge danger";
       } else {
         calStatusEl.textContent = "Over-reviewing";
@@ -390,8 +390,8 @@ function renderKPICards(summary, targetRetention, leechCount = 0) {
   // 3. Memory Strength (distinct Stability S vs Difficulty D)
   if (stabEl && stabSubEl) {
     if (!summary.reviewedCardCount && summary.totalReviews === 0) {
-      stabEl.textContent = "0.0 days";
-      stabSubEl.textContent = "Average stability (S) · D —";
+      stabEl.textContent = "—";
+      stabSubEl.textContent = "Log a review to measure stability";
     } else {
       const days = (summary.avgStability ?? 0).toFixed(1);
       const diffLabel = summary.avgDifficulty !== null && summary.avgDifficulty !== undefined
@@ -424,14 +424,16 @@ function renderKPICards(summary, targetRetention, leechCount = 0) {
 export function renderStudyForecast(cards = []) {
   const container = document.getElementById("insights-forecast-bars");
   const totalCountEl = document.getElementById("forecast-total-7d");
+  const subtitleEl = document.querySelector("#insights-forecast-section .forecast-subtitle");
   if (!container) return;
 
-  const validCards = (cards || []).filter(c => !c.deleted);
   const now = new Date();
   const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
   const ONE_DAY_MS = 24 * 60 * 60 * 1000;
   const rawNewCap = parseInt(localStorage.getItem("app-new-cap") ?? "15", 10);
   const dailyNewCap = Number.isFinite(rawNewCap) && rawNewCap >= 0 ? rawNewCap : 15;
+  const todayKey = `app-new-introduced-${new Date().toISOString().slice(0, 10)}`;
+  const introducedToday = Math.max(0, parseInt(localStorage.getItem(todayKey) || "0", 10) || 0);
 
   const dayBuckets = [0, 0, 0, 0, 0, 0, 0];
   const dayNames = [];
@@ -442,57 +444,75 @@ export function renderStudyForecast(cards = []) {
     dayNames.push(dayLabel);
   }
 
-  let total7d = 0;
+  let due7d = 0;
   let newCardTotal = 0;
-  for (const card of validCards) {
-    if (!card.fsrs_stats || card.fsrs_stats.state === 0) {
+  for (const card of (cards || []).filter(c => !c.deleted)) {
+    if (isCardNew(card)) {
       newCardTotal++;
-    } else if (card.fsrs_stats?.next_review) {
+      continue;
+    }
+    if (card.suspended) continue;
+    if (card.fsrs_stats?.next_review) {
       const nextTime = card.fsrs_stats.next_review;
       if (nextTime <= startOfToday + ONE_DAY_MS) {
         dayBuckets[0]++;
-        total7d++;
+        due7d++;
       } else {
         const diffDays = Math.floor((nextTime - startOfToday) / ONE_DAY_MS);
         if (diffDays >= 1 && diffDays < 7) {
           dayBuckets[diffDays]++;
-          total7d++;
+          due7d++;
         }
       }
     }
   }
 
-  // Spread unseen new cards across the 7-day window using the daily new-card cap
-  if (newCardTotal > 0) {
-    if (dailyNewCap === 0) {
-      dayBuckets[0] += newCardTotal;
-      total7d += newCardTotal;
-    } else {
-      let remaining = newCardTotal;
-      for (let i = 0; i < 7 && remaining > 0; i++) {
-        const add = Math.min(remaining, dailyNewCap);
-        dayBuckets[i] += add;
-        total7d += add;
-        remaining -= add;
-      }
+  // Only add capped daily new cards to the 7-day bars; never dump an uncapped backlog onto Today
+  let new7d = 0;
+  if (newCardTotal > 0 && dailyNewCap > 0) {
+    let remaining = newCardTotal;
+    for (let i = 0; i < 7 && remaining > 0; i++) {
+      const dayCap = i === 0 ? Math.max(0, dailyNewCap - introducedToday) : dailyNewCap;
+      const add = Math.min(remaining, dayCap);
+      dayBuckets[i] += add;
+      new7d += add;
+      remaining -= add;
     }
   }
 
-  if (totalCountEl) totalCountEl.textContent = `${total7d} ${total7d === 1 ? 'card' : 'cards'} scheduled`;
+  const total7d = due7d + new7d;
+  if (totalCountEl) {
+    if (dailyNewCap === 0 && newCardTotal > 0) {
+      totalCountEl.textContent = `${due7d} due · ${newCardTotal} unscheduled new`;
+    } else if (new7d > 0) {
+      totalCountEl.textContent = `${due7d} due · ${new7d} new`;
+    } else {
+      totalCountEl.textContent = `${total7d} ${total7d === 1 ? 'card' : 'cards'} scheduled`;
+    }
+  }
+  if (subtitleEl) {
+    if (dailyNewCap === 0 && newCardTotal > 0) {
+      subtitleEl.textContent = "Showing due reviews only — set a Daily New Cards cap in Preferences to pace unseen cards";
+    } else if (new7d > 0) {
+      subtitleEl.textContent = `Scheduled reviews + up to ${dailyNewCap} new cards/day`;
+    } else {
+      subtitleEl.textContent = "Estimated daily review workload based on memory stability";
+    }
+  }
 
   const maxVal = Math.max(...dayBuckets, 1);
   container.replaceChildren();
 
   for (let i = 0; i < 7; i++) {
     const count = dayBuckets[i];
-    const heightPct = Math.max(6, Math.round((count / maxVal) * 88));
+    const heightPct = count === 0 ? 0 : Math.max(8, Math.round((count / maxVal) * 88));
 
     const col = document.createElement("div");
     col.className = "forecast-col";
     col.innerHTML = `
       <span class="forecast-count">${count}</span>
-      <div class="forecast-bar-wrap" title="${count} cards due ${dayNames[i]}">
-        <div class="forecast-bar-fill ${i === 0 ? 'today-bar' : ''}" style="height: ${heightPct}%;"></div>
+      <div class="forecast-bar-wrap" title="${count} ${count === 1 ? 'card' : 'cards'} ${dayNames[i]}">
+        <div class="forecast-bar-fill ${i === 0 && count > 0 ? 'today-bar' : ''}" style="height: ${heightPct}%;"></div>
       </div>
       <span class="forecast-day-label">${dayNames[i]}</span>
     `;
@@ -504,18 +524,17 @@ export function renderStudyForecast(cards = []) {
  * Render Tricky Cards List with 1-Click Practice Drill
  */
 export function renderTrickyCardsList(frictions = []) {
+  const section = document.getElementById("insights-tricky-section");
   const container = document.getElementById("insights-tricky-list");
   if (!container) return;
 
   const items = Array.isArray(frictions) ? frictions : [];
   if (!items.length) {
-    container.innerHTML = `
-      <div class="simple-list-empty" style="padding: 20px;">
-        <p style="margin: 0; color: var(--text-secondary);">All clear! No tricky cards detected in your reviews.</p>
-      </div>
-    `;
+    if (section) section.classList.add("hidden");
+    container.replaceChildren();
     return;
   }
+  if (section) section.classList.remove("hidden");
 
   container.replaceChildren();
   for (const item of items.slice(0, 5)) {
@@ -565,7 +584,7 @@ function renderPrescriptions(prescriptions = []) {
   if (!prescriptions || prescriptions.length === 0) {
     container.innerHTML = `
       <div class="prescription-empty-card">
-        <span class="prescription-icon">🧠</span>
+        <span class="prescription-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="m9 12 2 2 4-4"></path></svg></span>
         <div class="prescription-content">
           <h4>Memory Stream Clean</h4>
           <p>Your study cadence and card designs are balanced. No cognitive traps or significant calibration errors detected.</p>
@@ -580,11 +599,11 @@ function renderPrescriptions(prescriptions = []) {
     const card = document.createElement("div");
     card.className = `prescription-card ${p.type}`;
 
-    let icon = "💡";
-    if (p.type === "danger") icon = "⚠️";
-    else if (p.type === "warning") icon = "🚨";
-    else if (p.type === "kudos") icon = "🏆";
-    else if (p.type === "insight") icon = "⚡";
+    let icon = "";
+    if (p.type === "danger") icon = "!";
+    else if (p.type === "warning") icon = "!";
+    else if (p.type === "kudos") icon = "✓";
+    else if (p.type === "insight") icon = "•";
 
     card.innerHTML = `
       <div class="prescription-header">
@@ -680,7 +699,7 @@ function renderDeckHealthTable(decks = []) {
       <td class="col-deck-name">
         <div class="deck-name-wrap">
           <span class="deck-title-main">${escapeHTML(deck.deck)}</span>
-          ${deck.folder ? `<span class="deck-folder-sub">📁 ${escapeHTML(deck.folder)}</span>` : ""}
+          ${deck.folder ? `<span class="deck-folder-sub">${escapeHTML(deck.folder)}</span>` : ""}
         </div>
       </td>
       <td class="col-cards-count">${deck.totalCards}</td>
@@ -761,7 +780,7 @@ function renderLeechRadar(frictionCards = []) {
   if (!frictionCards || frictionCards.length === 0) {
     container.innerHTML = `
       <div class="leech-empty-state">
-        <span class="leech-empty-icon">🛡️</span>
+        <span class="leech-empty-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><path d="m9 12 2 2 4-4"></path></svg></span>
         <h4>No Cognitive Traps Detected</h4>
         <p>No cards with recurring lapses or excessive dwell latency found in this selection.</p>
       </div>
@@ -784,7 +803,7 @@ function renderLeechRadar(frictionCards = []) {
     item.innerHTML = `
       <div class="leech-card-main">
         <div class="leech-card-header">
-          <div class="leech-card-deck-tag">📁 ${escapeHTML(card.deck)}</div>
+          <div class="leech-card-deck-tag">${escapeHTML(card.deck)}</div>
           <div class="leech-card-flags">${flagTags}</div>
         </div>
         <div class="leech-card-content">
@@ -793,7 +812,7 @@ function renderLeechRadar(frictionCards = []) {
           <div class="leech-answer">${escapeHTML(limitText(card.back, 80))}</div>
         </div>
         <div class="leech-card-prescription">
-          <span class="rx-icon">🩺</span>
+          <span class="rx-icon" aria-hidden="true">Note:</span>
           <span>${escapeHTML(card.prescription)}</span>
         </div>
       </div>
@@ -819,10 +838,10 @@ function renderLeechRadar(frictionCards = []) {
 
       <div class="leech-card-actions">
         <button type="button" class="btn-leech-action btn-leech-edit" title="Edit and simplify card prompt">
-          ✏️ Edit
+          Edit
         </button>
         <button type="button" class="btn-leech-action btn-leech-reset" title="Erase tangled FSRS history to relearn clean">
-          🔄 Reset FSRS
+          Reset FSRS
         </button>
       </div>
     `;
@@ -874,8 +893,8 @@ function renderCircadianChart(circadian) {
   if (insightEl) {
     if (circadian.peakRetention !== null) {
       insightEl.innerHTML = `
-        <span class="insight-badge success">⚡ Peak: ${circadian.peakWindow} (${circadian.peakRetention}% Recall)</span>
-        ${circadian.fatigueRetention !== null ? `<span class="insight-badge danger">🌙 Fatigue: ${circadian.fatigueWindow} (${circadian.fatigueRetention}% Recall)</span>` : ""}
+        <span class="insight-badge success">Peak: ${circadian.peakWindow} (${circadian.peakRetention}% Recall)</span>
+        ${circadian.fatigueRetention !== null ? `<span class="insight-badge danger">Fatigue: ${circadian.fatigueWindow} (${circadian.fatigueRetention}% Recall)</span>` : ""}
       `;
     } else {
       insightEl.innerHTML = `<span class="insight-badge neutral">Collecting circadian review data</span>`;

@@ -219,13 +219,13 @@ function updateSelectionLabel() {
   const deck = pickerState.selectedDeck;
 
   if (!folder && (deck === "all" || !deck)) {
-    selectedLabelEl.innerHTML = `<span class="picker-pill-highlight">📁 <strong>All Collections</strong> (Entire Library)</span>`;
+    selectedLabelEl.innerHTML = `<span class="picker-pill-highlight"><strong>All Collections</strong> (Entire Library)</span>`;
   } else if (folder && (deck === "all" || !deck)) {
-    selectedLabelEl.innerHTML = `<span class="picker-pill-highlight">📁 <strong>${escapeHTML(folder)}</strong> (All Decks in Folder)</span>`;
+    selectedLabelEl.innerHTML = `<span class="picker-pill-highlight"><strong>${escapeHTML(folder)}</strong> (All Decks in Folder)</span>`;
   } else if (folder) {
-    selectedLabelEl.innerHTML = `<span class="picker-pill-highlight">📁 <strong>${escapeHTML(folder)}</strong> / 🗂️ <strong>${escapeHTML(deck || "Default")}</strong></span>`;
+    selectedLabelEl.innerHTML = `<span class="picker-pill-highlight"><strong>${escapeHTML(folder)}</strong> / <strong>${escapeHTML(deck || "Default")}</strong></span>`;
   } else {
-    selectedLabelEl.innerHTML = `<span class="picker-pill-highlight">🗂️ <strong>${escapeHTML(deck || "Default")}</strong> <span style="opacity:0.6">(Standalone)</span></span>`;
+    selectedLabelEl.innerHTML = `<span class="picker-pill-highlight"><strong>${escapeHTML(deck || "Default")}</strong> <span style="opacity:0.6">(Standalone)</span></span>`;
   }
 }
 
@@ -341,7 +341,7 @@ function renderPickerTree() {
     allItem.innerHTML = `
       <div class="tree-item-content">
         <svg class="tree-icon-svg" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
-        <span class="tree-item-label">📁 All Collections</span>
+        <span class="tree-item-label">All Collections</span>
       </div>
     `;
     allItem.addEventListener("click", () => {
@@ -523,7 +523,7 @@ function renderPickerCanvas() {
       items.push({
         type: "folder_all",
         folder: folderName,
-        name: `📁 All in ${folderName}`,
+        name: `All in ${folderName}`,
         count: `${dMap.size} collections • ${folderTotal} cards`
       });
     }
@@ -544,7 +544,7 @@ function renderPickerCanvas() {
       items.push({
         type: "root",
         folder: undefined,
-        name: "📁 All Collections",
+        name: "All Collections",
         count: `Entire Flashcard Library • ${totalAll} cards`
       });
     }
@@ -579,7 +579,7 @@ function renderPickerItemList(items) {
     canvasEl.innerHTML = `
       <div class="picker-empty-state">
         <p>No collections found.</p>
-        <button class="btn btn-primary btn-sm" id="btn-create-first-deck">➕ Create New Deck Here</button>
+        <button class="btn btn-primary btn-sm" id="btn-create-first-deck">+ Create New Deck Here</button>
       </div>
     `;
     canvasEl.querySelector("#btn-create-first-deck")?.addEventListener("click", promptCreateDeckInPicker);

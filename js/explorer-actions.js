@@ -625,7 +625,7 @@ function populateExportScopeOptions(initialFolder, initialDeck) {
   // 1. All collections option
   const allOpt = document.createElement("option");
   allOpt.value = "all";
-  allOpt.textContent = "🌐 All Collections (Entire Library)";
+  allOpt.textContent = "All Collections (Entire Library)";
   exportScopeSelect.appendChild(allOpt);
 
   let targetValue = "all";
@@ -640,12 +640,12 @@ function populateExportScopeOptions(initialFolder, initialDeck) {
   // 2. Folders
   if (folderMap && folderMap.size > 0) {
     const folderGroup = document.createElement("optgroup");
-    folderGroup.label = "📁 Folders (All Decks in Folder)";
+    folderGroup.label = "Folders (All Decks in Folder)";
 
     Array.from(folderMap.keys()).sort().forEach(folderName => {
       const opt = document.createElement("option");
       opt.value = `folder:${folderName}`;
-      opt.textContent = `📁 Folder: ${folderName}`;
+      opt.textContent = `Folder: ${folderName}`;
       folderGroup.appendChild(opt);
     });
     exportScopeSelect.appendChild(folderGroup);
@@ -653,14 +653,14 @@ function populateExportScopeOptions(initialFolder, initialDeck) {
 
   // 3. Decks / Collections
   const deckGroup = document.createElement("optgroup");
-  deckGroup.label = "🗂️ Individual Collections / Decks";
+  deckGroup.label = "Individual Collections / Decks";
 
   // Standalone decks
   if (standaloneMap) {
     Array.from(standaloneMap.keys()).sort().forEach(deckName => {
       const opt = document.createElement("option");
       opt.value = `deck:${deckName}`;
-      opt.textContent = `🗂️ ${deckName}`;
+      opt.textContent = `${deckName}`;
       deckGroup.appendChild(opt);
     });
   }
@@ -673,7 +673,7 @@ function populateExportScopeOptions(initialFolder, initialDeck) {
         Array.from(dMap.keys()).sort().forEach(deckName => {
           const opt = document.createElement("option");
           opt.value = `deck:${folderName} / ${deckName}`;
-          opt.textContent = `🗂️ ${folderName} / ${deckName}`;
+          opt.textContent = `${folderName} / ${deckName}`;
           deckGroup.appendChild(opt);
         });
       }

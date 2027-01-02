@@ -165,7 +165,7 @@
                 <div class="deck-pill-wrapper">
                   <button type="button" id="btn-hero-deck-pill" class="deck-switcher-pill" aria-haspopup="listbox"
                     aria-expanded="false" title="Switch deck">
-                    <span class="deck-pill-icon" aria-hidden="true">🗂</span>
+                    <span class="deck-pill-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg></span>
                     <span id="hero-deck-pill-label" class="deck-pill-text">All Decks</span>
                     <svg class="chevron-svg" viewBox="0 0 24 24" width="14" height="14" fill="none"
                       stroke="currentColor" stroke-width="2">
@@ -344,7 +344,7 @@
               <!-- Front Face -->
               <div class="card-face card-front" aria-hidden="false">
                 <div class="card-tag-row">
-                  <div class="card-tag" id="card-front-tag">QUESTION</div>
+                  <div class="card-tag hidden" id="card-front-tag">QUESTION</div>
                   <div class="card-mastery-pill hidden" id="practice-mastery-pill-front"
                     title="In-session practice mastery progress">
                     <span class="mastery-dots">○ ○ ○</span>
@@ -470,8 +470,7 @@
               </div>
             </div>
             <button type="button" class="btn btn-secondary btn-sm" data-view="view-import">Import</button>
-            <button type="button" id="btn-library-study-all" class="btn btn-primary btn-sm">Study all (<span
-                id="library-total-due-count">0</span>)</button>
+            <button type="button" id="btn-library-study-all" class="btn btn-secondary btn-sm" disabled title="No SRS reviews due right now — select a deck below to practice new cards">Study due (<span id="library-total-due-count">0</span>)</button>
           </div>
         </div>
 
@@ -919,8 +918,8 @@
                 <span>Memory Strength</span>
                 <span class="kpi-badge info">Half-life</span>
               </div>
-              <div class="insight-metric-val" id="analytics-kpi-velocity">0.0 days</div>
-              <div class="insight-metric-sub" id="analytics-kpi-velocity-sub">0.0 days average interval</div>
+              <div class="insight-metric-val" id="analytics-kpi-velocity">—</div>
+              <div class="insight-metric-sub" id="analytics-kpi-velocity-sub">Log a review to measure stability</div>
             </div>
 
             <div class="insight-metric-card">
@@ -949,8 +948,8 @@
               </div>
             </div>
 
-            <!-- Tricky Cards Practice List -->
-            <div class="tricky-cards-card" id="insights-tricky-section">
+            <!-- Tricky Cards Practice List (hidden when 0 leeches) -->
+            <div class="tricky-cards-card hidden" id="insights-tricky-section">
               <div class="forecast-header">
                 <div>
                   <h3>Tricky Cards</h3>
@@ -1251,13 +1250,13 @@
                   <button type="button" class="segmented-btn" data-cap="custom">Custom</button>
                 </div>
                 <select id="settings-review-cap" class="sr-only">
-                  <option value="10">10 cards</option>
+                  <option value="10" selected="">10 cards</option>
                   <option value="15">15 cards</option>
                   <option value="25">25 cards</option>
                   <option value="35">35 cards</option>
                   <option value="50">50 cards</option>
                   <option value="100">100 cards</option>
-                  <option value="0" selected="">Unlimited (All ready cards)</option>
+                  <option value="0">Unlimited (All ready cards)</option>
                 </select>
                 <small class="help-text">A manageable cap keeps study streaks sustainable without burnout.</small>
               </div>

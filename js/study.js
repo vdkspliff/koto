@@ -1,13 +1,13 @@
 import { cardState, selectionState, studyState, gestureState } from "./state.js";
 import { dom, showToast, showModal, showPracticeModeModal, switchView } from "./ui.js";
-import { sanitizeHTML, shuffle, formatDeckSelectionLabel, limitText } from "./utils.js";
+import { sanitizeHTML, shuffle, formatDeckSelectionLabel, limitText, getCardFolder, getCardDeck } from "./utils.js";
 import { Rating, calculateProjectedIntervals, getTargetRetention } from "../fsrs.js";
 import { PRACTICE_CONFIG, createPracticeSession, pickNextPracticeCard, processPracticeGrade, skipPracticeCard } from "./domain/practice.js";
 export { PRACTICE_CONFIG, createPracticeSession, pickNextPracticeCard, processPracticeGrade, skipPracticeCard } from "./domain/practice.js";
 import { gradeReview, undoReview } from "./services/reviews.js";
 import { loadCardsFromDB } from "./cards.js";
 import { recordDailyReview, filterCards, invalidateStatsCache } from "./dashboard.js";
-import { getDailyNewCap, getIntroducedNewTodayCount, recordNewCardIntroducedToday, setCardPracticeStreak } from "./minimal-ui.js";
+import { getDailyNewCap, getIntroducedNewTodayCount, recordNewCardIntroducedToday, setCardPracticeStreak, recordLastStudiedDeck } from "./minimal-ui.js";
 
 let onSyncRequest = () => {};
 export function onSyncNeeded(cb) { onSyncRequest = cb; }
@@ -151,6 +151,14 @@ export function startStudySession(force = false, customCards = null, sessionTitl
       : rawTitle;
   }
 
+  if (pool.length > 0) {
+    const firstFolder = getCardFolder(pool[0]);
+    const firstDeck = getCardDeck(pool[0]);
+    if (firstDeck && pool.every(c => getCardFolder(c) === firstFolder && getCardDeck(c) === firstDeck)) {
+      recordLastStudiedDeck(firstFolder, firstDeck);
+    }
+  }
+
   if (currentSessionIsForce) {
     const shuffledPool = shuffle([...pool]);
     practiceSession = createPracticeSession(shuffledPool, { ...PRACTICE_CONFIG, TARGET_STREAK: 3 });
@@ -193,6 +201,14 @@ export function restartStudySession() {
   updateUndoButtonState();
 
   const isPracticeOnly = studyState.studySessionInfo && studyState.studySessionInfo.recordFSRS === false;
+
+  if (pool.length > 0) {
+    const firstFolder = getCardFolder(pool[0]);
+    const firstDeck = getCardDeck(pool[0]);
+    if (firstDeck && pool.every(c => getCardFolder(c) === firstFolder && getCardDeck(c) === firstDeck)) {
+      recordLastStudiedDeck(firstFolder, firstDeck);
+    }
+  }
 
   if (currentSessionIsForce) {
     const shuffledPool = shuffle([...pool]);
@@ -244,16 +260,26 @@ function updateGradeButtonIntervals(card) {
     const st = practiceSession.cardStates.get(cardId) || { streak: 0 };
     const s = st.streak || 0;
     const target = practiceSession.targetStreak || 3;
+    const gradProj = calculateProjectedIntervals({ ...card, suspended: false }, Date.now(), getTargetRetention());
+    const checkSvg = '<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:3px;" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>';
 
     if (int1) int1.textContent = "Reset 0/3";
     if (int2) int2.textContent = `${s}/${target} Repeat`;
     if (int3) {
       const nextS = s + 1;
-      int3.textContent = nextS >= target ? "Master 🎉" : `+1 (${nextS}/${target})`;
+      if (nextS >= target) {
+        int3.innerHTML = `${checkSvg}Complete · ${gradProj.good}`;
+      } else {
+        int3.textContent = `+1 (${nextS}/${target})`;
+      }
     }
     if (int4) {
       const nextS = s + 2;
-      int4.textContent = nextS >= target ? "Master 🎉" : `+2 (${Math.min(target, nextS)}/${target})`;
+      if (nextS >= target) {
+        int4.innerHTML = `${checkSvg}Complete · ${gradProj.easy}`;
+      } else {
+        int4.textContent = `+2 (${Math.min(target, nextS)}/${target})`;
+      }
     }
     return;
   }
@@ -368,11 +394,12 @@ export function renderCurrentStudyCard() {
     dom.studyDeckBadge.title = card.folder ? `${card.folder} / ${sourceDeck}` : sourceDeck;
   }
 
-  // Replace generic QUESTION pill with the actual source deck name so mixed reviews stay clear
+  // Keep #card-front-tag synced for accessibility/data while hiding it when the top bar badge already displays the deck name
   const frontTagEl = document.getElementById("card-front-tag");
   if (frontTagEl) {
     frontTagEl.textContent = sourceDeck;
     frontTagEl.title = card.folder ? `${card.folder} / ${sourceDeck}` : sourceDeck;
+    frontTagEl.classList.toggle("hidden", Boolean(dom.studyDeckBadge && dom.studyDeckBadge.textContent));
   }
   const backTagEl = document.getElementById("card-back-tag");
   if (backTagEl) {
@@ -408,8 +435,8 @@ export function renderCurrentStudyCard() {
         : rawTail.replace(/<[^>]+>/g, "").trim();
       const hasKanji = plainFront && reading && plainFront !== reading && /[\u4e00-\u9fff]/.test(plainFront);
       shohoPromptHtml = hasKanji
-        ? `<ruby lang="ja">${sanitizeHTML(plainFront)}<rt>${sanitizeHTML(reading)}</rt></ruby>`
-        : `<span lang="ja">${sanitizeHTML(plainFront || reading)}</span>`;
+        ? `<ruby class="jp-term" lang="ja">${sanitizeHTML(plainFront)}<rt>${sanitizeHTML(reading)}</rt></ruby>`
+        : `<span class="jp-term" lang="ja">${sanitizeHTML(plainFront || reading)}</span>`;
       displayBack = `<div class="shoho-answer-meaning">${sanitizeHTML(meaning)}</div>`;
       isShohoStructured = true;
     }
@@ -427,25 +454,36 @@ export function renderCurrentStudyCard() {
   }
 
   if (dom.cardFrontContent) {
-    dom.cardFrontContent.innerHTML = isSingleKanji
-      ? `<span lang="ja">${sanitizeHTML(plainFront)}</span>`
-      : renderCardContent(card.front, false);
+    if (isSingleKanji) {
+      dom.cardFrontContent.innerHTML = `<span class="jp-term" lang="ja">${sanitizeHTML(plainFront)}</span>`;
+      dom.cardFrontContent.setAttribute("lang", "ja");
+    } else if (isShoho) {
+      dom.cardFrontContent.innerHTML = `<span class="jp-term" lang="ja">${renderCardContent(card.front, false)}</span>`;
+      dom.cardFrontContent.setAttribute("lang", "ja");
+    } else {
+      dom.cardFrontContent.innerHTML = renderCardContent(card.front, false);
+      dom.cardFrontContent.removeAttribute("lang");
+    }
     dom.cardFrontContent.classList.toggle("is-kanji-hero", isSingleKanji);
+    dom.cardFrontContent.classList.toggle("jp-term", isSingleKanji || isShoho);
   }
   const backPromptEl = document.getElementById("card-back-prompt");
   const backPromptDivider = document.getElementById("card-back-prompt-divider");
   if (backPromptEl && backPromptDivider) {
     if (isKanjiCard) {
-      backPromptEl.innerHTML = `<span class="kanji-pinned-char" lang="ja">${sanitizeHTML(kanjiData.kanji)}</span><span class="kanji-pinned-meaning">${sanitizeHTML(kanjiData.meaning)}</span>`;
+      backPromptEl.innerHTML = `<span class="kanji-pinned-char jp-term" lang="ja">${sanitizeHTML(kanjiData.kanji)}</span><span class="kanji-pinned-meaning">${sanitizeHTML(kanjiData.meaning)}</span>`;
       backPromptEl.classList.add("is-kanji-pinned-row");
-      backPromptEl.classList.remove("is-kanji-hero", "is-shoho-prompt");
+      backPromptEl.classList.remove("is-kanji-hero", "is-shoho-prompt", "jp-term");
+      backPromptEl.removeAttribute("lang");
     } else if (shohoPromptHtml) {
       backPromptEl.innerHTML = shohoPromptHtml;
+      backPromptEl.setAttribute("lang", "ja");
       backPromptEl.classList.remove("is-kanji-pinned-row", "is-kanji-hero");
-      backPromptEl.classList.add("is-shoho-prompt");
+      backPromptEl.classList.add("is-shoho-prompt", "jp-term");
     } else {
       backPromptEl.innerHTML = renderCardContent(card.front, false);
-      backPromptEl.classList.remove("is-kanji-pinned-row", "is-shoho-prompt");
+      backPromptEl.removeAttribute("lang");
+      backPromptEl.classList.remove("is-kanji-pinned-row", "is-shoho-prompt", "jp-term");
       backPromptEl.classList.toggle("is-kanji-hero", isSingleKanji);
     }
     backPromptEl.classList.remove("hidden");
@@ -585,6 +623,8 @@ export async function submitCardGrade(grade) {
   updateUndoButtonState();
 
   const updated = receipt.updated;
+  const gradedDeck = getCardDeck(card);
+  if (gradedDeck) recordLastStudiedDeck(getCardFolder(card), gradedDeck);
   if (!isPracticeOnly) {
     const wasNewCard = !cardBefore.fsrs_stats || cardBefore.fsrs_stats.state === 0;
     const allIdx = cardState.allCards.findIndex(c => c.id === card.id);
@@ -609,13 +649,14 @@ export async function submitCardGrade(grade) {
     setCardPracticeStreak(card.id || card._id, justGraduated ? 3 : (practiceResult?.newStreak ?? 0));
 
     if (justGraduated) {
-      // Graduate card into the Today/Review queue (unsuspend + schedule with FSRS Good)
+      // Graduate card into the Today/Review queue — Easy grants a longer starting interval than Got it (Good)
+      const gradRating = fsrsRating === Rating.Easy ? Rating.Easy : Rating.Good;
       const gradSource = cardState.allCards.find(c => c.id === card.id) || card;
       const wasNew = !gradSource.fsrs_stats || gradSource.fsrs_stats.state === 0;
       try {
         const gradReceipt = await gradeReview(
-          { ...gradSource, suspended: false },
-          Rating.Good,
+          gradSource,
+          gradRating,
           { now: Date.now(), retention: getTargetRetention() }
         );
         const gIdx = cardState.allCards.findIndex(c => c.id === card.id);
@@ -624,7 +665,7 @@ export async function submitCardGrade(grade) {
         invalidateStatsCache();
         await recordDailyReview();
         onSyncRequest();
-        showToast('3/3! Added to Review tab', 'success');
+        showToast(gradRating === Rating.Easy ? '3/3 — Added to Review (Easy)' : '3/3 — Added to Review', 'success');
       } catch (err) {
         console.warn('Failed to graduate practice card:', err);
       }

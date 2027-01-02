@@ -111,14 +111,14 @@ export function populateDeckDropdown() {
 
   dom.deckSelect.innerHTML = "";
   const optAll = document.createElement("option");
-  optAll.value = "all"; optAll.textContent = "📁 All Collections";
+  optAll.value = "all"; optAll.textContent = "All Collections";
   dom.deckSelect.appendChild(optAll);
 
   Array.from(folderMap.keys()).sort().forEach(folder => {
     const grp = document.createElement("optgroup");
-    grp.label = `📁 ${folder}`;
+    grp.label = folder;
     const oAll = document.createElement("option");
-    oAll.value = `folder:${folder}`; oAll.textContent = `📁 ${folder} (All Collections)`;
+    oAll.value = `folder:${folder}`; oAll.textContent = `${folder} (All Collections)`;
     grp.appendChild(oAll);
     Array.from(folderMap.get(folder)).sort().forEach(deck => {
       const o = document.createElement("option");
@@ -632,7 +632,7 @@ function createFolderTile(folder, totalCards, totalDue, subdeckCount) {
   const titleGroup = document.createElement("div");
   titleGroup.className = "review-tile-title-group";
   titleGroup.innerHTML = `
-    <div class="review-tile-icon">📁</div>
+    <div class="review-tile-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg></div>
     <div class="review-tile-text">
       <div class="review-tile-title">${escapeHTML(folder)}</div>
       <div class="review-tile-sub">${subdeckCount} collection${subdeckCount === 1 ? "" : "s"}</div>
@@ -746,7 +746,7 @@ function createDeckTile(folder, deck, total, due) {
   const titleGroup = document.createElement("div");
   titleGroup.className = "review-tile-title-group";
   titleGroup.innerHTML = `
-    <div class="review-tile-icon">🗃️</div>
+    <div class="review-tile-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="14" rx="2"></rect><line x1="7" y1="20" x2="17" y2="20"></line></svg></div>
     <div class="review-tile-text">
       <div class="review-tile-title">${escapeHTML(deck)}</div>
       <div class="review-tile-sub">${folder ? escapeHTML(folder) : "Standalone collection"}</div>

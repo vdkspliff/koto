@@ -234,15 +234,15 @@ export function populateBrowserDeckFilter() {
   browserDeckFilter.innerHTML = "";
   const optAll = document.createElement("option");
   optAll.value = "all";
-  optAll.textContent = "📁 All Collections";
+  optAll.textContent = "All Collections";
   browserDeckFilter.appendChild(optAll);
 
   Array.from(folderMap.keys()).sort().forEach(folder => {
     const grp = document.createElement("optgroup");
-    grp.label = `📁 ${folder}`;
+    grp.label = folder;
     const oAll = document.createElement("option");
     oAll.value = `folder:${folder}`;
-    oAll.textContent = `📁 ${folder} (All Collections)`;
+    oAll.textContent = `${folder} (All Collections)`;
     grp.appendChild(oAll);
 
     Array.from(folderMap.get(folder)).sort().forEach(deck => {

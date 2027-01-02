@@ -125,7 +125,7 @@ function renderHeroXP() {
           <div class="xp-bar-track"><div class="xp-bar-fill" style="width: ${tracks.words.pct}%;"></div></div>
           <div class="xp-track-meta">
             <span>${tracks.words.xp} XP</span>
-            <span>${tracks.words.vocabLearned} vocab · ${tracks.words.reviewedCards} cards</span>
+            <span>${tracks.words.vocabLearned} vocab · ${tracks.words.practicedCards}/${tracks.words.totalCards} cards</span>
           </div>
         </div>
 
@@ -186,10 +186,11 @@ function renderChapters() {
     const chDone = ch.items.filter(i => grammarProgress[i.id]).length;
     const chAllDone = chDone === ch.items.length;
 
+    const chXpVal = GRAMMAR_LEVEL_XP[ch.level] || 25;
     const rowsHtml = filtered.map(item => {
       const done = Boolean(grammarProgress[item.id]);
       const expanded = expandedIds.has(item.id);
-      const xpVal = GRAMMAR_LEVEL_XP[ch.level] || 25;
+      const inSrs = hasGrammarCard(item.id);
       return `
         <div class="grammar-row ${done ? 'is-done' : ''} ${expanded ? 'is-open' : ''}">
           <div class="grammar-row-main">
@@ -199,12 +200,15 @@ function renderChapters() {
             <button type="button" class="grammar-row-toggle" data-expand-id="${escapeHTML(item.id)}" aria-expanded="${expanded}">
               <span class="grammar-pattern">${escapeHTML(item.pattern)}</span>
               <span class="grammar-meaning">${escapeHTML(item.meaning)}</span>
-              <span class="grammar-row-meta">
-                <span class="grammar-xp-chip ${done ? 'is-earned' : ''}">+${xpVal} XP</span>
-                <span class="grammar-lv-chip lv-${ch.level.toLowerCase()}">${ch.level}</span>
-                <svg class="grammar-chevron" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg>
-              </span>
             </button>
+            <span class="grammar-row-meta">
+              <button type="button" class="grammar-row-srs-btn ${inSrs ? 'is-added' : ''}" data-srs-id="${escapeHTML(item.id)}" ${inSrs ? 'disabled' : ''} title="${inSrs ? 'Already in your Grammar Core SRS deck' : 'Send straight into Today SRS'}" aria-label="${inSrs ? `${escapeHTML(item.pattern)} is in SRS` : `Send ${escapeHTML(item.pattern)} to SRS`}">
+                ${inSrs ? 'In SRS ✓' : '+ SRS'}
+              </button>
+              <button type="button" class="grammar-row-chevron-btn" data-expand-id="${escapeHTML(item.id)}" aria-label="${expanded ? 'Collapse' : 'Expand'} ${escapeHTML(item.pattern)}" aria-expanded="${expanded}">
+                <svg class="grammar-chevron" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg>
+              </button>
+            </span>
           </div>
           ${expanded ? `
             <div class="grammar-row-detail">
@@ -215,8 +219,8 @@ function renderChapters() {
                 <div class="grammar-ex-en">${escapeHTML(item.en)}</div>
               </div>
               <div class="grammar-detail-actions">
-                <button type="button" class="btn ${hasGrammarCard(item.id) ? 'btn-secondary' : 'btn-primary'} btn-sm" data-srs-id="${escapeHTML(item.id)}" ${hasGrammarCard(item.id) ? 'disabled' : ''}>
-                  ${hasGrammarCard(item.id) ? 'In SRS ✓' : 'Send to SRS'}
+                <button type="button" class="btn ${inSrs ? 'btn-secondary' : 'btn-primary'} btn-sm" data-srs-id="${escapeHTML(item.id)}" ${inSrs ? 'disabled' : ''}>
+                  ${inSrs ? 'In SRS ✓' : 'Send to SRS'}
                 </button>
               </div>
             </div>
@@ -237,7 +241,7 @@ function renderChapters() {
               <span class="roadmap-chapter-lv lv-${ch.level.toLowerCase()}">${ch.level}</span>
               <h3>${escapeHTML(ch.title)}</h3>
             </div>
-            <span class="roadmap-chapter-count">${chDone} / ${ch.items.length}</span>
+            <span class="roadmap-chapter-count">${chDone} / ${ch.items.length} · +${chXpVal} XP each</span>
           </div>
           <div class="grammar-list">${rowsHtml}</div>
         </div>
