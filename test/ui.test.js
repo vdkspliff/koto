@@ -462,4 +462,27 @@ await test('Japanese cards share .jp-term + lang=ja, strip emojis, and different
   localStorage.removeItem('koto-last-studied-deck-v1');
 });
 
+await test('Essentials collapsible folder renders right above Nihongo Shoho in Library', async () => {
+  study.exitStudySession();
+  ui.switchView('view-decks');
+  await db.clearDatabase();
+  const deckSearch = document.getElementById('simple-deck-search');
+  if (deckSearch) deckSearch.value = '';
+  await db.saveCards([
+    { ...original('ess-1'), folder: 'Essentials', deck: 'Ko-So-A-Do · Demonstratives', front: '___ ペン', sub: 'this pen', back: 'この', description: 'Must be followed by a noun.', suspended: true },
+    { ...original('ns-1'), folder: 'Nihongo Shoho', deck: 'Lesson 01 · Introductions & Basics', suspended: true }
+  ]);
+  await cards.loadCardsFromDB();
+  minimal.renderSimpleDecks();
+
+  const folders = [...document.querySelectorAll('.library-folder-group')];
+  assert.equal(folders.length, 2);
+  assert.ok(folders[0].classList.contains('is-essentials'), 'Essentials folder must appear above Nihongo Shoho');
+  assert.ok(folders[0].textContent.includes('Essentials'));
+  assert.ok(folders[1].textContent.includes('Nihongo Shoho'));
+  folders[0].querySelector('.library-folder-toggle').click();
+  const essRow = document.querySelector('.essentials-deck-row');
+  assert.ok(essRow && !essRow.textContent.includes('Open'), 'Essentials row must be compact and clickable without Open button');
+});
+
 await window.happyDOM.abort();

@@ -18,8 +18,18 @@ import {
   NIHONGO_SHOHO_LESSONS,
   NIHONGO_SHOHO_AUDIT_STATS
 } from "./nihongo-shoho-data.js";
+import {
+  ESSENTIALS_FOLDER,
+  ESSENTIALS_DECKS
+} from "./essentials-data.js";
 
-export { NIHONGO_SHOHO_FOLDER, NIHONGO_SHOHO_LESSONS, NIHONGO_SHOHO_AUDIT_STATS };
+export {
+  NIHONGO_SHOHO_FOLDER,
+  NIHONGO_SHOHO_LESSONS,
+  NIHONGO_SHOHO_AUDIT_STATS,
+  ESSENTIALS_FOLDER,
+  ESSENTIALS_DECKS
+};
 
 /**
  * Full Canonical JLPT N5 Kanji Dataset (104 characters)
@@ -339,9 +349,79 @@ export async function loadAllNihongoShohoLessons({ priority = "all", notify = tr
   return newCards.length;
 }
 
+function buildEssentialsCard(deck, item, now) {
+  const isCloze = Boolean(item.answer);
+  if (isCloze) {
+    return {
+      id: `preset-ess-${item.id}`,
+      front: item.front,
+      sub: item.sub || undefined,
+      back: item.answer,
+      description: item.note || "",
+      folder: ESSENTIALS_FOLDER,
+      deck: deck.deckName,
+      suspended: true,
+      fsrs_stats: createDefaultFSRSStats(),
+      last_modified: now
+    };
+  }
+
+  const hasKanji = item.front && item.reading && item.front !== item.reading && /[\u4e00-\u9fff]/.test(item.front);
+  const jpWithFurigana = hasKanji
+    ? `<ruby>${item.front}<rt>${item.reading}</rt></ruby>`
+    : (item.reading || item.front);
+
+  return {
+    id: `preset-ess-${item.id}`,
+    front: item.front,
+    sub: undefined,
+    back: `${item.meaning}<br>${jpWithFurigana}`,
+    description: item.note || "",
+    folder: ESSENTIALS_FOLDER,
+    deck: deck.deckName,
+    suspended: true,
+    fsrs_stats: createDefaultFSRSStats(),
+    last_modified: now
+  };
+}
+
+/**
+ * Loads all curated Essentials decks into IndexedDB (idempotent).
+ */
+export async function loadEssentialsDecks({ notify = true } = {}) {
+  const existingCards = await db.getCards();
+  const existingIds = new Set(existingCards.filter(c => !c.deleted).map(c => c.id));
+  const now = Date.now();
+  const newCards = [];
+
+  for (const deck of ESSENTIALS_DECKS) {
+    for (const item of deck.cards) {
+      const card = buildEssentialsCard(deck, item, now);
+      if (!existingIds.has(card.id)) newCards.push(card);
+    }
+  }
+
+  if (newCards.length > 0) {
+    await db.saveCards(newCards);
+  }
+
+  await loadCardsFromDB();
+  setActiveDeckSelection(`folder:${ESSENTIALS_FOLDER}`);
+
+  if (notify) {
+    if (newCards.length > 0) {
+      showToast(`Loaded ${newCards.length} Essentials cards across ${ESSENTIALS_DECKS.length} decks`, "success");
+    } else {
+      showToast("Essentials decks are already up to date", "info");
+    }
+  }
+
+  return newCards.length;
+}
+
 /**
  * Check on startup and seed default starter decks once (N5 Kanji on empty DB,
- * plus Nihongo Shoho Lessons 1–34 for both new and existing installs).
+ * plus Nihongo Shoho Lessons 1–34 and Essentials for both new and existing installs).
  */
 export async function checkAndSeedStarterDecks() {
   const now = Date.now();
@@ -352,9 +432,16 @@ export async function checkAndSeedStarterDecks() {
       shohoCards.push(buildShohoCard(lesson, word, index, now));
     });
   }
+  const essentialsCards = [];
+  for (const deck of ESSENTIALS_DECKS) {
+    for (const item of deck.cards) {
+      essentialsCards.push(buildEssentialsCard(deck, item, now));
+    }
+  }
 
   const seededN5 = await db.seedStarterOnce(n5Cards);
   const seededShoho = await db.seedCollectionOnce("nihongo-shoho-seeded-v1", shohoCards);
+  const seededEssentials = await db.seedCollectionOnce("essentials-seeded-v1", essentialsCards);
 
   // Keep unreviewed Nihongo Shoho cards in Practice Mode and sync card descriptions
   // to the latest restrained notes/examples without resetting user progress.
@@ -409,13 +496,15 @@ export async function checkAndSeedStarterDecks() {
     await db.saveCards(toUpdate);
   }
 
-  if (seededN5 || seededShoho || toUpdate.length > 0) {
+  if (seededN5 || seededShoho || seededEssentials || toUpdate.length > 0) {
     await loadCardsFromDB();
     if (seededN5) {
       setActiveDeckSelection(`deck:${STARTER_FOLDER} / ${STARTER_DECK}`);
-      showToast(`Preloaded ${seededN5} N5 Kanji + ${seededShoho} Nihongo Shoho cards (Practice first)`, "success");
+      showToast(`Preloaded ${seededN5} N5 Kanji + ${seededShoho} Nihongo Shoho + ${seededEssentials} Essentials cards`, "success");
     } else if (seededShoho) {
       showToast(`Added ${seededShoho} Nihongo Shoho cards to Library — learn in Practice mode first!`, "success");
+    } else if (seededEssentials) {
+      showToast(`Added ${seededEssentials} Essentials drill cards to Library`, "success");
     }
   }
 }

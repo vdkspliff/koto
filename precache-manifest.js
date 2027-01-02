@@ -1,4 +1,4 @@
-self.APP_RELEASE = "dev-3ad6724fbfd19b8d";
+self.APP_RELEASE = "dev-477945eb02d546fc";
 self.APP_ASSETS = [
   "./",
   "./index.html",
@@ -38,6 +38,7 @@ self.APP_ASSETS = [
   "./js/domain/data.js",
   "./js/domain/migrations.js",
   "./js/domain/practice.js",
+  "./js/essentials-data.js",
   "./js/explorer-actions.js",
   "./js/explorer-state.js",
   "./js/explorer.js",

@@ -4719,6 +4719,15 @@ body.simple-ui .card-content strong {
   box-shadow: var(--shadow-card);
 }
 
+.library-folder-group.is-essentials {
+  border-left: 3px solid var(--accent-primary);
+}
+
+.essentials-cloze-answer {
+  font-size: clamp(28px, 4.4vw, 42px);
+  color: var(--accent-primary);
+}
+
 .library-folder-toggle {
   width: 100%;
   display: flex;

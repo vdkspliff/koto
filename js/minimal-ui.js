@@ -11,6 +11,7 @@ const DECK_PAGE_SIZE = 40;
 const PRACTICE_PROGRESS_KEY = 'koto-practice-progress-v1';
 const LAST_STUDIED_DECK_KEY = 'koto-last-studied-deck-v1';
 let deckLimit = DECK_PAGE_SIZE;
+let essentialsExpanded = false;
 let shohoExpanded = false;
 
 export function getLastStudiedDeck() {
@@ -664,13 +665,21 @@ export function renderSimpleDecks() {
     return rowEl;
   };
 
-  // Group Nihongo Shoho textbook lessons into one collapsible folder (auto-expanded while searching)
+  // Group Essentials and Nihongo Shoho into collapsible folders (Essentials above Nihongo Shoho)
+  const essentialsDecks = [];
   const shohoDecks = [];
   const otherDecks = [];
   for (const group of decks) {
-    if (group.folder === 'Nihongo Shoho') shohoDecks.push(group);
+    if (group.folder === 'Essentials') essentialsDecks.push(group);
+    else if (group.folder === 'Nihongo Shoho') shohoDecks.push(group);
     else otherDecks.push(group);
   }
+  const essentialsOrder = ['Ko-So-A-Do', 'Days of the Week', 'Casual & Polite Greetings', 'Essential Counters'];
+  essentialsDecks.sort((a, b) => {
+    const ia = essentialsOrder.findIndex(k => a.deck.startsWith(k));
+    const ib = essentialsOrder.findIndex(k => b.deck.startsWith(k));
+    return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib) || a.deck.localeCompare(b.deck);
+  });
   shohoDecks.sort((a, b) => a.deck.localeCompare(b.deck, undefined, { numeric: true }));
 
   const activeShohoLesson = shohoDecks.length > 0 ? resolveActiveShohoLesson(shohoDecks, statsByKey) : null;
@@ -715,6 +724,65 @@ export function renderSimpleDecks() {
 
   for (const group of otherDecks.slice(0, deckLimit)) {
     list.append(createDeckCardEl(group));
+  }
+
+  if (essentialsDecks.length > 0) {
+    const essCards = essentialsDecks.flatMap(g => g.cards);
+    const essStats = computeDeckCardStats(essCards, practiceProgressMap);
+    const isOpen = essentialsExpanded || Boolean(query);
+
+    const essWrap = document.createElement('section');
+    essWrap.className = `library-folder-group is-essentials ${isOpen ? 'is-open' : ''}`;
+    essWrap.innerHTML = `
+      <button type="button" class="library-folder-toggle" aria-expanded="${isOpen}">
+        <span class="library-folder-left">
+          <span class="library-folder-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg></span>
+          <span>
+            <strong>Essentials</strong>
+            <small>${essentialsDecks.length} ${essentialsDecks.length === 1 ? 'deck' : 'decks'} · ${essStats.total} cards · Quick closed-set &amp; contrast drills</small>
+          </span>
+        </span>
+        <span class="library-folder-right">
+          <span class="deck-counters-row">${renderAnkiCountersHTML(essStats, { compact: true })}</span>
+          <span class="library-folder-chevron" aria-hidden="true">${isOpen ? '▾' : '▸'}</span>
+        </span>
+      </button>
+      <div class="library-folder-list ${isOpen ? '' : 'hidden'}"></div>
+    `;
+    const essList = essWrap.querySelector('.library-folder-list');
+    for (const g of essentialsDecks) {
+      const stats = statsByKey.get(`${g.folder}\0${g.deck}`);
+      const selectionKey = `deck:${g.folder} / ${g.deck}`;
+      const isStarted = stats.startedCount > 0;
+      const isMasteredAll = stats.total > 0 && stats.masteredCount === stats.total;
+      const stateClass = stats.dueCount > 0
+        ? 'is-due'
+        : (isMasteredAll ? 'is-complete' : (isStarted ? 'is-in-progress' : 'is-untouched'));
+
+      const rowEl = document.createElement('article');
+      rowEl.className = `simple-deck-row shoho-lesson-row essentials-deck-row ${stateClass}`;
+      rowEl.setAttribute('role', 'button');
+      rowEl.setAttribute('tabindex', '0');
+      rowEl.setAttribute('aria-label', `Study ${g.deck}`);
+      rowEl.innerHTML = `
+        <div class="lesson-row-title-col">
+          <span class="lesson-row-name">${escapeHTML(g.deck)}</span>
+        </div>
+        <div class="lesson-row-bar-col">
+          ${renderProgressBarHTML(stats, { collapseWhenEmpty: true })}
+        </div>
+        <div class="lesson-row-count-col">${isStarted ? `${stats.startedCount}/${stats.total}` : `${stats.total} cards`}</div>
+        <div class="lesson-row-counters-col">${renderAnkiCountersHTML(stats, { compact: true })}</div>
+        <div class="lesson-row-menu-col">${renderOverflowMenuHTML()}</div>
+      `;
+      attachDeckActions(rowEl, g, selectionKey, stats);
+      essList.append(rowEl);
+    }
+    essWrap.querySelector('.library-folder-toggle')?.addEventListener('click', () => {
+      essentialsExpanded = !essentialsExpanded;
+      renderSimpleDecks();
+    });
+    list.append(essWrap);
   }
 
   if (shohoDecks.length > 0) {

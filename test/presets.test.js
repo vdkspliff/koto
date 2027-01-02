@@ -18,7 +18,10 @@ import {
   NIHONGO_SHOHO_LESSONS,
   NIHONGO_SHOHO_AUDIT_STATS,
   loadNihongoShohoLesson,
-  loadAllNihongoShohoLessons
+  loadAllNihongoShohoLessons,
+  ESSENTIALS_FOLDER,
+  ESSENTIALS_DECKS,
+  loadEssentialsDecks
 } from '../js/presets.js';
 
 beforeEach(async () => {
@@ -110,4 +113,24 @@ await test('important Nihongo Shoho words include concise context examples on th
   const america = cards.find(c => c.front === 'アメリカ');
   assert.equal(america.description, '');
   assert.ok(cards.every(c => !/Common country name|Everyday loanword|\bLoanword\b|Basic geography|In book:/i.test(c.description || '')));
+});
+
+await test('Essentials closed-set decks load idempotently with usage notes and Ko-So-A-Do blanks', async () => {
+  const totalExpected = ESSENTIALS_DECKS.reduce((sum, d) => sum + d.cards.length, 0);
+  const first = await loadEssentialsDecks({ notify: false });
+  assert.equal(first, totalExpected);
+
+  const cards = await db.getCards();
+  validateCards(cards);
+  assert.ok(cards.every(c => c.folder === ESSENTIALS_FOLDER));
+  assert.ok(cards.every(c => c.suspended === true && !isCardDue(c)), 'Essentials cards must start Practice-first');
+  assert.ok(cards.every(c => String(c.description || '').trim().length > 0), 'Every Essentials card must include a usage rule note');
+
+  const kosoado = cards.filter(c => c.deck.startsWith('Ko-So-A-Do'));
+  assert.ok(kosoado.length >= 16);
+  assert.ok(kosoado.every(c => c.front.includes('___') && Boolean(c.sub)), 'Ko-So-A-Do cards must be fill-in-the-blank with English cue in sub');
+
+  const second = await loadEssentialsDecks({ notify: false });
+  assert.equal(second, 0);
+  assert.equal((await db.getCards()).length, totalExpected);
 });

@@ -381,10 +381,12 @@ export function renderCurrentStudyCard() {
     updatePracticeMasteryBadges(0);
   }
 
+  const isEssentials = String(card.id || "").startsWith("preset-ess-") || card.folder === "Essentials";
   const isShoho = String(card.id || "").startsWith("preset-ns-") || card.folder === "Nihongo Shoho";
+  const isJpDrill = isShoho || isEssentials;
   const plainFront = String(card.front || card.kanji || "").replace(/<[^>]+>/g, "").trim();
-  const isSingleKanji = /^[\u4e00-\u9fff]{1,2}$/.test(plainFront) && !isShoho;
-  const kanjiData = (!isShoho && isSingleKanji) ? extractKanjiCardData(card) : null;
+  const isSingleKanji = /^[\u4e00-\u9fff]{1,2}$/.test(plainFront) && !isJpDrill;
+  const kanjiData = (!isJpDrill && isSingleKanji) ? extractKanjiCardData(card) : null;
   const isKanjiCard = Boolean(kanjiData);
   const sourceDeck = card.deck || studyState.studySessionInfo?.name || "Default";
 
@@ -421,11 +423,12 @@ export function renderCurrentStudyCard() {
   let isShohoStructured = false;
   let shohoPromptHtml = null;
 
-  if (isShoho) {
+  if (isJpDrill) {
     // Strip legacy "Reading:" header or split "<meaning><br><jp>" so kanji appears ONCE
     // with furigana above it in the pinned prompt, and clean meaning stands below the divider.
-    const readMatch = displayBack.match(/^(.*?)<br\s*\/?>\s*(?:<strong>\s*)?Reading:\s*(?:<\/strong>\s*)?(.*)$/i);
-    const splitMatch = !readMatch ? displayBack.match(/^(.*?)<br\s*\/?>\s*([\s\S]+)$/i) : null;
+    const isClozeFront = plainFront.includes("___");
+    const readMatch = !isClozeFront ? displayBack.match(/^(.*?)<br\s*\/?>\s*(?:<strong>\s*)?Reading:\s*(?:<\/strong>\s*)?(.*)$/i) : null;
+    const splitMatch = (!isClozeFront && !readMatch) ? displayBack.match(/^(.*?)<br\s*\/?>\s*([\s\S]+)$/i) : null;
     if (readMatch || splitMatch) {
       const meaning = (readMatch ? readMatch[1] : splitMatch[1]).replace(/<[^>]+>/g, "").trim();
       const rawTail = (readMatch ? readMatch[2] : splitMatch[2]).trim();
@@ -438,6 +441,9 @@ export function renderCurrentStudyCard() {
         ? `<ruby class="jp-term" lang="ja">${sanitizeHTML(plainFront)}<rt>${sanitizeHTML(reading)}</rt></ruby>`
         : `<span class="jp-term" lang="ja">${sanitizeHTML(plainFront || reading)}</span>`;
       displayBack = `<div class="shoho-answer-meaning">${sanitizeHTML(meaning)}</div>`;
+      isShohoStructured = true;
+    } else if (isClozeFront) {
+      displayBack = `<div class="jp-term essentials-cloze-answer" lang="ja">${sanitizeHTML(displayBack.replace(/<[^>]+>/g, "").trim())}</div>`;
       isShohoStructured = true;
     }
     // Strip Priority / JLPT / POS / Source boilerplate and filler notes
@@ -457,7 +463,7 @@ export function renderCurrentStudyCard() {
     if (isSingleKanji) {
       dom.cardFrontContent.innerHTML = `<span class="jp-term" lang="ja">${sanitizeHTML(plainFront)}</span>`;
       dom.cardFrontContent.setAttribute("lang", "ja");
-    } else if (isShoho) {
+    } else if (isJpDrill) {
       dom.cardFrontContent.innerHTML = `<span class="jp-term" lang="ja">${renderCardContent(card.front, false)}</span>`;
       dom.cardFrontContent.setAttribute("lang", "ja");
     } else {
@@ -465,7 +471,7 @@ export function renderCurrentStudyCard() {
       dom.cardFrontContent.removeAttribute("lang");
     }
     dom.cardFrontContent.classList.toggle("is-kanji-hero", isSingleKanji);
-    dom.cardFrontContent.classList.toggle("jp-term", isSingleKanji || isShoho);
+    dom.cardFrontContent.classList.toggle("jp-term", isSingleKanji || isJpDrill);
   }
   const backPromptEl = document.getElementById("card-back-prompt");
   const backPromptDivider = document.getElementById("card-back-prompt-divider");
@@ -477,6 +483,11 @@ export function renderCurrentStudyCard() {
       backPromptEl.removeAttribute("lang");
     } else if (shohoPromptHtml) {
       backPromptEl.innerHTML = shohoPromptHtml;
+      backPromptEl.setAttribute("lang", "ja");
+      backPromptEl.classList.remove("is-kanji-pinned-row", "is-kanji-hero");
+      backPromptEl.classList.add("is-shoho-prompt", "jp-term");
+    } else if (isJpDrill) {
+      backPromptEl.innerHTML = `<span class="jp-term" lang="ja">${renderCardContent(card.front, false)}</span>`;
       backPromptEl.setAttribute("lang", "ja");
       backPromptEl.classList.remove("is-kanji-pinned-row", "is-kanji-hero");
       backPromptEl.classList.add("is-shoho-prompt", "jp-term");
@@ -1076,8 +1087,13 @@ function renderKanjiMetaAndReadingsHTML(data) {
 export function getSpeechTextForCard(card, flipped) {
   if (!card) return "";
   const isShoho = String(card.id || "").startsWith("preset-ns-") || card.folder === "Nihongo Shoho";
+  const isEssentials = String(card.id || "").startsWith("preset-ess-") || card.folder === "Essentials";
   const plainFront = String(card.front || card.kanji || "").replace(/<[^>]+>/g, "").trim();
-  if (isShoho) {
+  if (isEssentials && plainFront.includes("___")) {
+    const answer = String(card.back || "").replace(/<[^>]+>/g, "").trim();
+    return flipped ? plainFront.replace("___", answer) : plainFront.replace("___", " ");
+  }
+  if (isShoho || isEssentials) {
     const rawBack = String(card.back || "");
     const rtMatch = rawBack.match(/<rt[^>]*>([\s\S]*?)<\/rt>/i);
     if (rtMatch) {
